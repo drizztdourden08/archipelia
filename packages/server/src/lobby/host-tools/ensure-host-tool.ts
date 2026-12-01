@@ -21,7 +21,7 @@ const ensureHostTool = async (deps: HostToolDeps, tool: HostTool): Promise<Ready
     await deps.files.writeJson(`${base}/${READY_MARKER}`, { sha256: asset.sha256, exe });
     return { tool, exePath: deps.files.path(`${base}/${exe}`), dir: deps.files.path(base) };
   } catch (error) {
-    throw new Error(`${label} could not be prepared: ${error instanceof Error ? error.message : String(error)}.`);
+    throw new Error(`${label} could not be prepared: ${error instanceof Error ? error.message : String(error)}.`, { cause: error });
   }
 };
 

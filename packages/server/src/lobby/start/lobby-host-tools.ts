@@ -10,7 +10,4 @@ const lobbyHostTools = async (ctx: LobbyContext, players: Participant[]): Promis
   return tools.length === 0 ? [] : ctx.deps.hostTools(tools);
 };
 
-const hostOptionsOf = (ready: ReadyHostTool[]): Record<string, string> =>
-  Object.fromEntries(ready.map(({ tool, exePath }) => [tool.option, exePath]));
-
-export { hostOptionsOf, lobbyHostTools };
+export { lobbyHostTools };

@@ -1,6 +1,5 @@
 /* @layer core @kind logic */
-
-type OptionTree = { value?: string; children: Map<string, OptionTree> };
+import type { OptionTree } from './host-option-lines.type';
 
 const treeOf = (options: Record<string, string>): OptionTree => {
   const root: OptionTree = { children: new Map() };
