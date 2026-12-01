@@ -75,6 +75,21 @@
         "kind": "builds",
         "bundle": "oot_soh.apworld.sigstore.json"
       }
+    },
+    {
+      "game": "OOTRR",
+      "module": "ootrr",
+      "displayName": "Triforce Archipelia",
+      "home": "https://github.com/drizztdourden08/triforce-archipelia",
+      "tags": ["action", "adventure"],
+      "client": "triforce-archipelia",
+      "release": {
+        "repo": "drizztdourden08/triforce-archipelia",
+        "world": "ootrr.apworld",
+        "manifest": "ootrr.apworld.json",
+        "kind": "builds",
+        "bundle": "ootrr.apworld.sigstore.json"
+      }
     }
   ]
 }
