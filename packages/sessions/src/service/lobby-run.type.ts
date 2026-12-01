@@ -12,6 +12,7 @@ type LobbyRun = {
   hostRuntime?: EngineRuntime;
   confine?: (runDir: string) => SpawnWrap | undefined;
   timeoutMs?: number;
+  hostOptions?: Record<string, string>;
   disk?: DiskLimit;
 };
 

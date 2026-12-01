@@ -4,6 +4,7 @@ import { DOMAIN } from '@archipelia/model';
 import type { LobbyRun } from '@archipelia/sessions';
 import { sessionEngineOf } from '@archipelia/sessions';
 import { createLobbyService } from '../lobby/create-lobby-service';
+import { createHostTools } from '../lobby/host-tools/create-host-tools';
 import { buildOverlay } from '../lobby/overlay/build-overlay';
 import { createLobbyStore } from '../lobby/store/create-lobby-store';
 import { createLobbyTrust } from '../lobby/trust/create-lobby-trust';
@@ -22,6 +23,7 @@ const createCoreLobbies = ({ ports, sessions, runtime, runtimeFor, sessionFiles,
     trust: createLobbyTrust(ports.domain(DOMAIN.cache)),
     runner: { run: runOf, stop: (id) => sessions().stop(id), command: (id, line) => sessions().command(id, line), running: (id) => sessions().running(id), runtimeFor, output: sessionFiles },
     overlay: buildOverlay,
+    hostTools: createHostTools(ports.domain(DOMAIN.hostTools)),
     sandbox,
     secrets: ports.secrets,
     activeEngine: () => runtime().then(sessionEngineOf, () => undefined),

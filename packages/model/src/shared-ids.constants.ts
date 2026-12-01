@@ -11,6 +11,7 @@ const DOMAIN = {
   lobbyServers: 'lobbyServers',
   joins: 'joins',
   tools: 'tools',
+  hostTools: 'hostTools',
 } as const;
 
 const ENGINE_JOB = 'archipelia-engine-setup';

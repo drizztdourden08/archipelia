@@ -1,0 +1,17 @@
+/* @layer core @kind types */
+import type { DataFiles } from '@archipelia/model';
+import type { HostTool } from '@archipelia/trust';
+
+type FetchBytes = (url: string) => Promise<Uint8Array>;
+
+type HostToolDeps = { files: DataFiles; fetchBytes: FetchBytes; platform: string };
+
+type UnpackedFile = { name: string; bytes: Uint8Array };
+
+type ArchiveKind = 'zip' | 'tar.gz';
+
+type ReadyHostTool = { tool: HostTool; exePath: string; dir: string };
+
+type EnsureHostTools = (tools: HostTool[]) => Promise<ReadyHostTool[]>;
+
+export type { ArchiveKind, EnsureHostTools, FetchBytes, HostToolDeps, ReadyHostTool, UnpackedFile };

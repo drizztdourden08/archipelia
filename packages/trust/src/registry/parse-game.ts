@@ -3,6 +3,7 @@ import { isRecord } from '@archipelia/model';
 import { isText } from './is-text';
 import { isTextList } from './is-text-list';
 import { MODULE_PATTERN } from './parse-game.constants';
+import { parseHostTools } from './parse-host-tools';
 import { parseRelease } from './parse-release';
 import type { Parsed } from './parsed.type';
 import type { RegistryGame } from './registry.type';
@@ -17,7 +18,10 @@ const parseGame = (value: unknown): Parsed<RegistryGame> => {
   }
   const release = parseRelease(value.release);
   if (!release) return { problem: `game ${game} release needs repo, world, manifest and bundle` };
-  return { value: { game, module, displayName, home, tags, client, release } };
+  if (value.hostTools === undefined) return { value: { game, module, displayName, home, tags, client, release } };
+  const hostTools = parseHostTools(value.hostTools);
+  if (!hostTools) return { problem: `game ${game} hostTools need id, version, option, exe and a sized, hashed https asset per platform` };
+  return { value: { game, module, displayName, home, tags, client, release, hostTools } };
 };
 
 export { parseGame };

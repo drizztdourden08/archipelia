@@ -32,10 +32,12 @@ const generateIn = async (deps: ServiceDeps, session: Session, run: ProduceRun, 
   const workDir = deps.files.path(base);
   await writePlayers(setPlayers(session.snapshot.players), `${base}/players`, deps);
   const baked = bakesPassword(session.snapshot.host) ? await roomPasswordOf(deps, session) : undefined;
-  if (baked) await writeSessionSettings(workDir, baked);
+  const options = run.hostOptions ?? {};
+  const hasSettings = Boolean(baked) || Object.keys(options).length > 0;
+  if (hasSettings) await writeSessionSettings(workDir, baked, options);
   const limit = timeLimit(run.signal, run.timeoutMs);
   const disk = watchDisk(run.disk, [workDir], limit.signal);
-  const generating = runGenerator(deps, session, { runtime: run.runtime, signal: disk.signal, wrap: run.confine?.(workDir), settingsDir: baked ? workDir : undefined, base });
+  const generating = runGenerator(deps, session, { runtime: run.runtime, signal: disk.signal, wrap: run.confine?.(workDir), settingsDir: hasSettings ? workDir : undefined, base });
   return generating.then(async (result) => {
     await disk.check();
     return result;

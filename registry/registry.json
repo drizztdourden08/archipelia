@@ -89,7 +89,27 @@
         "manifest": "ootrr.apworld.json",
         "kind": "builds",
         "bundle": "ootrr.apworld.sigstore.json"
-      }
+      },
+      "hostTools": [
+        {
+          "id": "ootrr",
+          "version": "0.9.0-nightly.20261130.35",
+          "option": "ootrr_options.ootrr_exe",
+          "exe": "ootrr.exe",
+          "assets": {
+            "win32": {
+              "url": "https://github.com/drizztdourden08/triforce-archipelia/releases/download/ootrr-0.9.0-nightly.20261130.35/OOTRR-0.9.0-nightly.20261130.35-windows-x64-portable.zip",
+              "size": 6153075,
+              "sha256": "425e887c2989b71a410b7f524341a3e058a35496c8be1049745a9e334c05055d"
+            },
+            "linux": {
+              "url": "https://github.com/drizztdourden08/triforce-archipelia/releases/download/ootrr-0.9.0-nightly.20261130.35/OOTRR-0.9.0-nightly.20261130.35-linux-x86_64.tar.gz",
+              "size": 6027104,
+              "sha256": "012dbe68bf4f5687084f2b906588901e77f4eea704b73af3fc48eed9f67a92de"
+            }
+          }
+        }
+      ]
     }
   ]
 }

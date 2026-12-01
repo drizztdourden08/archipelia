@@ -74,7 +74,35 @@
             "bundle": { "$ref": "#/$defs/text" },
             "kind": { "const": "builds" }
           }
+        },
+        "hostTools": { "type": "array", "items": { "$ref": "#/$defs/hostTool" } }
+      }
+    },
+    "hostTool": {
+      "type": "object",
+      "required": ["id", "version", "option", "exe", "assets"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "version": { "$ref": "#/$defs/text" },
+        "option": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*$" },
+        "exe": { "type": "string", "pattern": "^[^/\\\\]+$" },
+        "assets": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "enum": ["win32", "linux", "darwin"] },
+          "additionalProperties": { "$ref": "#/$defs/hostToolAsset" }
         }
+      }
+    },
+    "hostToolAsset": {
+      "type": "object",
+      "required": ["url", "size", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "pattern": "^https://.+\\.(zip|tar\\.gz|tgz)$" },
+        "size": { "type": "integer", "minimum": 1 },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
       }
     }
   }

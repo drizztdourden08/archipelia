@@ -1,0 +1,28 @@
+/* @layer core @kind logic */
+import { isRecord } from '@archipelia/model';
+import type { HostTool } from '@archipelia/trust';
+import { READY_MARKER } from './host-tools.constants';
+import type { HostToolDeps, ReadyHostTool } from './host-tools.type';
+import { installHostTool } from './install-host-tool';
+
+const reusable = async ({ files }: HostToolDeps, base: string, sha256: string): Promise<string | null> => {
+  const marker = await files.readJson<unknown>(`${base}/${READY_MARKER}`, null);
+  if (!isRecord(marker) || marker.sha256 !== sha256 || typeof marker.exe !== 'string') return null;
+  return (await files.exists(`${base}/${marker.exe}`)) ? marker.exe : null;
+};
+
+const ensureHostTool = async (deps: HostToolDeps, tool: HostTool): Promise<ReadyHostTool> => {
+  const asset = tool.assets[deps.platform as keyof HostTool['assets']];
+  const label = `The host tool ${tool.id} ${tool.version}`;
+  if (!asset) throw new Error(`${label} has no build for ${deps.platform}.`);
+  const base = `${tool.id}/${tool.version}`;
+  try {
+    const exe = (await reusable(deps, base, asset.sha256)) ?? await installHostTool(deps, tool, asset, base);
+    await deps.files.writeJson(`${base}/${READY_MARKER}`, { sha256: asset.sha256, exe });
+    return { tool, exePath: deps.files.path(`${base}/${exe}`), dir: deps.files.path(base) };
+  } catch (error) {
+    throw new Error(`${label} could not be prepared: ${error instanceof Error ? error.message : String(error)}.`);
+  }
+};
+
+export { ensureHostTool };

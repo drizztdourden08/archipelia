@@ -5,6 +5,7 @@ import type { DataFiles, EngineRuntime, Lobby, LobbyOptions, LobbySource, Sessio
 import type { LobbyRun } from '@archipelia/sessions';
 import type { ProofVerdict, Registry, RegistryClient, WorldVerdict } from '@archipelia/trust';
 import type { SandboxRunner } from '../sandbox/sandbox.type';
+import type { EnsureHostTools } from './host-tools/host-tools.type';
 
 type LobbyStore = {
   load: () => Promise<Lobby[]>;
@@ -42,6 +43,7 @@ type LobbyServiceDeps = {
   trust: LobbyTrust;
   runner: LobbyRunner;
   overlay: (input: OverlayInput) => Promise<EngineRuntime>;
+  hostTools: EnsureHostTools;
   sandbox: () => Promise<SandboxRunner>;
   secrets: SecretStore;
   activeEngine: () => Promise<SessionEngine | undefined>;

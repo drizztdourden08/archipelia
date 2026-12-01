@@ -14,6 +14,7 @@ const DATA_DOMAINS: DataDomainDef[] = [
   { domain: DOMAIN.lobbyServers, label: 'Archipelia servers', dir: 'lobby-servers', description: 'The remote Archipelia servers whose lobbies this app manages. Their admin tokens stay in the vault.', portable: false },
   { domain: DOMAIN.joins, label: 'Joined sessions', dir: 'joins', description: 'The sessions this app joined as a player, with the token to come back and the files the host sent.', portable: false },
   { domain: DOMAIN.tools, label: 'Build tools', dir: 'tools', description: 'The tools Archipelia installed to build packages, such as Rust, and the installers it downloaded.', portable: false },
+  { domain: DOMAIN.hostTools, label: 'Host tools', dir: 'host-tools', description: 'The pinned programs a game needs on the host to generate, such as the OOTRR randomizer, downloaded and checked on first use.', portable: false },
 ];
 
 export { DATA_DOMAINS };

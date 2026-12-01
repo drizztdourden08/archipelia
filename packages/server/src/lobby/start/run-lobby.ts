@@ -7,7 +7,9 @@ import type { OverlayWorld } from '../lobby-service.type';
 import { OVERLAY_DIR } from '../lobby.constants';
 import { GENERATE_DISK_BYTES, GENERATE_TIMEOUT_MS } from './start.constants';
 import { failLobby } from './fail-lobby';
+import type { ReadyHostTool } from '../host-tools/host-tools.type';
 import { hostLobby } from './host-lobby';
+import { hostOptionsOf, lobbyHostTools } from './lobby-host-tools';
 import { lobbyTemplate } from './lobby-template';
 import { participantWorlds } from './participant-worlds';
 import { participants } from './participants';
@@ -21,12 +23,12 @@ const overlayWorlds = (ctx: LobbyContext, lobby: Lobby, owned: WorldUpload[]): P
     return { module, sha256, bytes };
   }));
 
-const lobbyRun = async (ctx: LobbyContext, lobby: Lobby, engine: EngineRuntime, { owned, players }: { owned: WorldUpload[]; players: Participant[] }): Promise<LobbyRun> => {
+const lobbyRun = async (ctx: LobbyContext, lobby: Lobby, engine: EngineRuntime, { owned, players, tools }: { owned: WorldUpload[]; players: Participant[]; tools: ReadyHostTool[] }): Promise<LobbyRun> => {
   const worlds = await overlayWorlds(ctx, lobby, owned);
   const overlay = await ctx.deps.overlay({ lobbyId: lobby.id, dir: `${ctx.deps.store.dir(lobby.id)}/${OVERLAY_DIR}`, runtime: engine, worlds });
-  const run = { lobbyId: lobby.id, worlds: owned.map(({ game, sha256 }) => ({ game, sha256 })), runtime: overlay, timeoutMs: GENERATE_TIMEOUT_MS, ...runRecordOf(lobby, players) };
+  const run = { lobbyId: lobby.id, worlds: owned.map(({ game, sha256 }) => ({ game, sha256 })), runtime: overlay, timeoutMs: GENERATE_TIMEOUT_MS, ...(tools.length > 0 ? { hostOptions: hostOptionsOf(tools) } : {}), ...runRecordOf(lobby, players) };
   if (!owned.some((world) => world.trust.level === 'unlisted')) return run;
-  const readOnly = [pythonHome(engine)];
+  const readOnly = [pythonHome(engine), ...tools.map(({ dir }) => dir)];
   const sandbox = await ctx.deps.sandbox();
   return {
     ...run, hostRuntime: engine, disk: { bytes: GENERATE_DISK_BYTES, extraDirs: [overlay.root] },
@@ -39,7 +41,8 @@ const generateAndHost = async (ctx: LobbyContext, lobby: Lobby) => {
   if (!runtime) return failLobby(ctx, lobby.id, { stage: 'generate', message: `Archipelago ${lobby.engine.ap} is not installed on this server.` });
   const players = participants(lobby);
   const owned = await participantWorlds(ctx, lobby, players);
-  const run = await lobbyRun(ctx, lobby, runtime, { owned, players });
+  const tools = await lobbyHostTools(ctx, players);
+  const run = await lobbyRun(ctx, lobby, runtime, { owned, players, tools });
   const template = await lobbyTemplate(ctx, lobby, players);
   const session = await ctx.deps.runner.run(template, run);
   if (session.status === 'hosting') return hostLobby(ctx, lobby.id, session, players);
