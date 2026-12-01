@@ -4,6 +4,7 @@ import type { HostTool, HostToolAsset } from '@archipelia/trust';
 import { checkToolBytes } from './check-tool-bytes';
 import { UNPACKED_DIR } from './host-tools.constants';
 import type { ArchiveKind, HostToolDeps, UnpackedFile } from './host-tools.type';
+import { obtainToolBytes } from './obtain-tool-bytes';
 import { safeEntryName } from './safe-entry-name';
 import { unpackArchive } from './unpack-archive';
 
@@ -16,8 +17,9 @@ const exeOf = (files: UnpackedFile[], exe: string): string => {
   return found.name;
 };
 
-const installHostTool = async ({ files, fetchBytes, platform }: HostToolDeps, tool: HostTool, asset: HostToolAsset, base: string): Promise<string> => {
-  const bytes = await fetchBytes(asset.url);
+const installHostTool = async (deps: HostToolDeps, tool: HostTool, asset: HostToolAsset, base: string): Promise<string> => {
+  const { files, platform } = deps;
+  const bytes = await obtainToolBytes(deps, asset);
   checkToolBytes(bytes, asset);
   const unpacked = unpackArchive(archiveKindOf(asset.url), bytes).flatMap((file) => {
     const name = safeEntryName(file.name);

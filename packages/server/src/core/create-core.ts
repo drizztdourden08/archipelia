@@ -17,6 +17,7 @@ import { createRoomSecrets } from './room-secrets/create-room-secrets';
 import { roomBinding } from './room-binding';
 import { lobbyPasswords } from './room-secrets/lobby-passwords';
 import type { NetworkMode } from '../network';
+import { isOffline, offlineFetch, onlineFetch } from '../offline';
 
 const createCore = (ports: CorePorts) => {
   const { domain, job, emit, log, network, environment = {} } = ports;
@@ -35,7 +36,7 @@ const createCore = (ports: CorePorts) => {
   const usage = createEngineUsage();
   const engine = createEngineService({
     root: engineFiles.dir(), games, cache, size: (id) => engineFiles.size(id), feedStore: createFeedStore(cache),
-    fetch: environment.fetch ?? ((url, init) => fetch(url, init)), target: environment.target ?? currentTarget(),
+    fetch: environment.fetch ?? onlineFetch(), target: environment.target ?? currentTarget(),
     platform: environment.platform ?? process.platform, startJob: job,
     emit: (event) => emit({ kind: 'engine', event }), sessions: () => runs.list(), inUse: usage.inUse,
   });
@@ -43,7 +44,7 @@ const createCore = (ports: CorePorts) => {
   const sandbox = coreSandbox(environment.platform ?? process.platform, log);
   const toolFiles = domain(DOMAIN.tools);
   const catalog = createCatalogService({
-    games, cache, engineDir: engine.engineDir, build: ports.build, buildSandbox: sandbox, tools: { dir: () => Promise.resolve(toolFiles.dir()), run: ports.tool }, log: (message) => log(message),
+    games, cache, engineDir: engine.engineDir, ...(isOffline() ? { fetch: offlineFetch } : {}), build: ports.build, buildSandbox: sandbox, tools: { dir: () => Promise.resolve(toolFiles.dir()), run: ports.tool }, log: (message) => log(message),
   });
   const installed = () => listInstalled(games);
   const schemaOf = async (game: string): Promise<GameSchema | undefined> =>

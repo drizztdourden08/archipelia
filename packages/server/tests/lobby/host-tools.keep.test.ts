@@ -1,5 +1,8 @@
 /* @layer tests @kind test */
 import { createHash } from 'node:crypto';
+import { mkdtemp, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, test } from 'vitest';
 import { strToU8, zipSync } from 'fflate';
@@ -93,5 +96,46 @@ describe('K4 I-179: host tools are fetched, checked and unpacked before generati
     const other = zipSync({ 'a.txt': strToU8('x') });
     await expect(createHostTools(files, () => Promise.resolve(other), 'win32')([toolOf(other, 'https://x.test/a.zip')])).rejects.toThrow('holds no demo.exe');
     await expect(createHostTools(files, () => Promise.resolve(other), 'linux')([toolOf(other, 'https://x.test/a.zip')])).rejects.toThrow('no build for linux');
+  });
+});
+
+describe('K5 I-181: offline mode makes no request for host tools', { tags: ['critical'] }, () => {
+  const refuse = () => Promise.reject(new Error('a request was made'));
+  const tool = toolOf(zipped, 'https://x.test/files/demo.zip');
+  const offline = { ARCHIPELIA_OFFLINE: '1' };
+
+  const seeded = async (name: string, bytes: Uint8Array) => {
+    const dir = await mkdtemp(join(tmpdir(), 'host-tools-'));
+    await writeFile(join(dir, name), bytes);
+    return dir;
+  };
+
+  test('offline with nothing cached fails with the named message and never fetches', async () => {
+    const run = createHostTools(memory(), refuse, 'win32', offline)([tool]);
+    await expect(run).rejects.toThrow('The host tool demo 1.0.0 could not be prepared: offline and not cached (set ARCHIPELIA_HOST_TOOLS_DIR)');
+  });
+
+  test('offline uses a verified cached copy without a request', async () => {
+    const files = memory();
+    await createHostTools(files, () => Promise.resolve(zipped), 'win32')([tool]);
+    const ready = await createHostTools(files, refuse, 'win32', offline)([tool]);
+    expect(ready[0]?.exePath).toBe('/data/demo/1.0.0/files/demo-1/bin/demo.exe');
+  });
+
+  test('offline unpacks the archive found in the host tools folder by its file name', async () => {
+    const env = { ...offline, ARCHIPELIA_HOST_TOOLS_DIR: await seeded('demo.zip', zipped) };
+    const ready = await createHostTools(memory(), refuse, 'win32', env)([tool]);
+    expect(ready[0]?.exePath).toBe('/data/demo/1.0.0/files/demo-1/bin/demo.exe');
+  });
+
+  test('a seeded archive is checked like a download', async () => {
+    const env = { ...offline, ARCHIPELIA_HOST_TOOLS_DIR: await seeded('demo.zip', strToU8('not the archive')) };
+    await expect(createHostTools(memory(), refuse, 'win32', env)([tool])).rejects.toThrow('the registry says');
+  });
+
+  test('online, the host tools folder is read before any download', async () => {
+    const env = { ARCHIPELIA_HOST_TOOLS_DIR: await seeded('demo.zip', zipped) };
+    const ready = await createHostTools(memory(), refuse, 'win32', env)([tool]);
+    expect(ready).toHaveLength(1);
   });
 });

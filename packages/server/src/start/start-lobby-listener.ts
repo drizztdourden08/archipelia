@@ -6,13 +6,14 @@ import { SERVER_VERSION } from '../core/core-lobbies.constants';
 import { LOOPBACK_HOST } from '../listener/listener.constants';
 import { startListener } from '../listener/start-listener';
 import { createNodeMappingPorts, createNodeNetworkPorts, createPublicLookup, DEFAULT_NETWORK_MODE } from '../network';
+import { isOffline } from '../offline';
 import type { ReachPorts } from './reach/reach.type';
 import { serverIdentity } from './reach/server-identity';
 import { startReach } from './reach/start-reach';
 import type { LobbyEndpoint, LobbyListen, ListenPorts } from './start-core.type';
 
 const nodeReachPorts = (lookupOn: boolean): ReachPorts => {
-  const lookup = lookupOn ? createPublicLookup() : null;
+  const lookup = lookupOn && !isOffline() ? createPublicLookup() : null;
   return { network: createNodeNetworkPorts(), mapping: createNodeMappingPorts(lookup), lookup };
 };
 

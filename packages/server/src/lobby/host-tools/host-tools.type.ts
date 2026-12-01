@@ -4,7 +4,7 @@ import type { HostTool } from '@archipelia/trust';
 
 type FetchBytes = (url: string) => Promise<Uint8Array>;
 
-type HostToolDeps = { files: DataFiles; fetchBytes: FetchBytes; platform: string };
+type HostToolDeps = { files: DataFiles; fetchBytes: FetchBytes; platform: string; offline: boolean; seedDir: string | undefined };
 
 type UnpackedFile = { name: string; bytes: Uint8Array };
 
