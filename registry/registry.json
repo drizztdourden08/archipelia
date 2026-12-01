@@ -32,12 +32,12 @@
     {
       "id": "triforce-archipelia",
       "name": "Triforce Archipelia",
-      "homepage": "https://github.com/drizztdourden08/kaeporalia",
+      "homepage": "https://github.com/drizztdourden08/triforce-archipelia",
       "games": ["OOTRR"],
       "status": "active",
       "trust": {
         "method": "github-attestation",
-        "repo": "drizztdourden08/kaeporalia",
+        "repo": "drizztdourden08/triforce-archipelia",
         "workflow": ".github/workflows/release.yml",
         "refs": ["refs/tags/v*"],
         "issuer": "https://token.actions.githubusercontent.com"
