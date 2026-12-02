@@ -1,5 +1,6 @@
 /* @layer core @kind logic */
 import { buildVersionsOf } from './build-versions-of';
+import { carryingAsset } from './carrying-asset';
 import { checkRelease } from './check-release';
 import { choicesOf } from './choices-of';
 import type { ReleaseListDeps } from './list-release-versions.type';
@@ -14,8 +15,10 @@ const listReleaseVersions = async ({ files, request, readReleases }: ReleaseList
   const repo = entry.firstParty?.repo;
   if (!repo) return { by: 'tag', choices: [] };
   try {
-    const { releases, limitedUntil } = await readReleases(repo);
+    const read = await readReleases(repo);
     const game = registryGameOf(registry, entry);
+    const { limitedUntil } = read;
+    const releases = carryingAsset(read.releases, game?.release.kind === 'builds' ? game.release.manifest : undefined);
     const plans = releases.map((release, at) => ({
       release, asset: manifestAssetOf(release, game), builds: buildVersionsOf(entry.apworld, release), checked: at < MAX_CHECKED_RELEASES,
     }));
