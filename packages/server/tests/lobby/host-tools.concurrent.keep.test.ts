@@ -24,7 +24,7 @@ const memory = (): DataFiles => {
 };
 
 describe('K4 I-185: host tool installs are serialized per tool and version', { tags: ['critical'] }, () => {
-  test('two concurrent ensure calls fetch once and return the same exe path', async () => {
+  test('two concurrent calls to ensureHostTool fetch once and return the same exe path', async () => {
     const archive = zipSync({ 'demo-1/bin/demo.exe': strToU8('MZ') });
     const tool: HostTool = {
       id: 'demo', version: '1.0.0', option: 'demo_options.demo_exe', exe: 'demo.exe',
