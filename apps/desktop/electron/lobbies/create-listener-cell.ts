@@ -1,9 +1,7 @@
 /* @layer electron-main @kind logic */
-import { DEFAULT_PORT } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { LobbyEndpoint } from '@archipelia/server';
 import type { LobbyServerOptions, LobbyServerState } from '../../src/lobbies/lobbies.type';
 import { createRetryTimer } from './create-retry-timer';
-import { LISTEN_HOST } from './lobbies.constants';
 import type { LobbyServerDeps, ListenerCell } from './lobbies.type';
 
 const createListenerCell = ({ listen, automation, log }: Pick<LobbyServerDeps, 'listen' | 'automation' | 'log'>): ListenerCell => {
@@ -33,7 +31,7 @@ const createListenerCell = ({ listen, automation, log }: Pick<LobbyServerDeps, '
         return;
       }
       const wait = retry.schedule(() => void attempt(options, mine));
-      log(`lobby server could not listen on ${LISTEN_HOST}:${DEFAULT_PORT}: ${failure}; retrying in ${wait / 1000} s`);
+      log(`lobby server could not listen: ${failure}; retrying in ${wait / 1000} s`);
     }
   };
 
