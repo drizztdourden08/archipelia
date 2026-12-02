@@ -8,7 +8,7 @@ import type { EnsureHostTools, FetchBytes } from './host-tools.type';
 const createHostTools = (files: DataFiles, fetchBytes: FetchBytes = fetchToolBytes, platform: string = process.platform, env: NodeJS.ProcessEnv = process.env): EnsureHostTools =>
   async (tools) => {
     const ready = [];
-    const deps = { files, fetchBytes, platform, offline: isOffline(env), seedDir: env[HOST_TOOLS_DIR_ENV] || undefined };
+    const deps = { files, fetchBytes, platform, offline: isOffline(env), seedDir: env[HOST_TOOLS_DIR_ENV] };
     for (const tool of tools) ready.push(await ensureHostTool(deps, tool));
     return ready;
   };

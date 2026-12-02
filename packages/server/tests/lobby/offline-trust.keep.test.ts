@@ -41,7 +41,7 @@ describe('K6 I-181: ARCHIPELIA_OFFLINE keeps the lobby trust off the network', {
 
   test('with no cached trusted root, proof checks fail with the offline reason', async () => {
     const trust = createLobbyTrust(empty(), { ARCHIPELIA_OFFLINE: '1' });
-    const run = trust.verifyProof('0'.repeat(64), {} as never, {} as never);
+    const run = trust.verifyProof('0'.repeat(64), {}, {} as never);
     await expect(run).rejects.toThrow('offline');
   });
 });
