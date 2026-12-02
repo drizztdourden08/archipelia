@@ -8,11 +8,13 @@ const fileNameOf = (url: string): string | null => {
   return name === '' || name === '..' || name.includes('/') || name.includes('\\') ? null : name;
 };
 
-const readSeededBytes = async (dir: string | undefined, asset: HostToolAsset): Promise<Uint8Array | null> => {
+const readSeededBytes = async (dir: string | undefined, asset: HostToolAsset, log: (message: string) => void): Promise<Uint8Array | null> => {
   const name = dir ? fileNameOf(asset.url) : null;
   if (!dir || !name) return null;
   try {
-    return new Uint8Array(await readFile(join(dir, name)));
+    const bytes = new Uint8Array(await readFile(join(dir, name)));
+    log(`host tool seeded archive: ${join(dir, name)}`);
+    return bytes;
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === 'ENOENT') return null;
     throw new Error(`the archive ${name} in the host tools folder could not be read`, { cause: error });

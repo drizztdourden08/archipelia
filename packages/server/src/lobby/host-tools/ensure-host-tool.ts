@@ -14,14 +14,21 @@ const reusable = async ({ files }: HostToolDeps, base: string, sha256: string): 
 const ensureHostTool = async (deps: HostToolDeps, tool: HostTool): Promise<ReadyHostTool> => {
   const asset = tool.assets[deps.platform as keyof HostTool['assets']];
   const label = `The host tool ${tool.id} ${tool.version}`;
-  if (!asset) throw new Error(`${label} has no build for ${deps.platform}.`);
+  if (!asset) {
+    deps.log(`host tool ${tool.id} ${tool.version}: failed: no build for ${deps.platform}`);
+    throw new Error(`${label} has no build for ${deps.platform}.`);
+  }
   const base = `${tool.id}/${tool.version}`;
   try {
-    const exe = (await reusable(deps, base, asset.sha256)) ?? await installHostTool(deps, tool, asset, base);
+    const cached = await reusable(deps, base, asset.sha256);
+    if (cached) deps.log(`host tool ${tool.id} ${tool.version}: cache hit at ${deps.files.path(base)}`);
+    const exe = cached ?? await installHostTool(deps, tool, asset, base);
     await deps.files.writeJson(`${base}/${READY_MARKER}`, { sha256: asset.sha256, exe });
     return { tool, exePath: deps.files.path(`${base}/${exe}`), dir: deps.files.path(base) };
   } catch (error) {
-    throw new Error(`${label} could not be prepared: ${error instanceof Error ? error.message : String(error)}.`, { cause: error });
+    const reason = error instanceof Error ? error.message : String(error);
+    deps.log(`host tool ${tool.id} ${tool.version}: failed: ${reason}`);
+    throw new Error(`${label} could not be prepared: ${reason}.`, { cause: error });
   }
 };
 

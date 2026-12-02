@@ -4,7 +4,9 @@ import type { HostTool } from '@archipelia/trust';
 
 type FetchBytes = (url: string) => Promise<Uint8Array>;
 
-type HostToolDeps = { files: DataFiles; fetchBytes: FetchBytes; platform: string; offline: boolean; seedDir: string | undefined };
+type HostToolPorts = { files: DataFiles; log?: (message: string) => void };
+
+type HostToolDeps = { files: DataFiles; log: (message: string) => void; fetchBytes: FetchBytes; platform: string; offline: boolean; seedDir: string | undefined };
 
 type UnpackedFile = { name: string; bytes: Uint8Array };
 
@@ -14,4 +16,4 @@ type ReadyHostTool = { tool: HostTool; exePath: string; dir: string };
 
 type EnsureHostTools = (tools: HostTool[]) => Promise<ReadyHostTool[]>;
 
-export type { ArchiveKind, EnsureHostTools, FetchBytes, HostToolDeps, ReadyHostTool, UnpackedFile };
+export type { ArchiveKind, EnsureHostTools, FetchBytes, HostToolDeps, HostToolPorts, ReadyHostTool, UnpackedFile };

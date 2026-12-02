@@ -21,6 +21,7 @@ const installHostTool = async (deps: HostToolDeps, tool: HostTool, asset: HostTo
   const { files, platform } = deps;
   const bytes = await obtainToolBytes(deps, asset);
   checkToolBytes(bytes, asset);
+  deps.log(`host tool ${tool.id} ${tool.version}: checked ${asset.size} bytes, sha256 ok`);
   const unpacked = unpackArchive(archiveKindOf(asset.url), bytes).flatMap((file) => {
     const name = safeEntryName(file.name);
     return name ? [{ name, bytes: file.bytes }] : [];
@@ -29,6 +30,7 @@ const installHostTool = async (deps: HostToolDeps, tool: HostTool, asset: HostTo
   await files.remove(base);
   for (const file of unpacked) await files.writeBytes(`${base}/${UNPACKED_DIR}/${file.name}`, file.bytes);
   if (platform !== 'win32') await chmod(files.path(`${base}/${UNPACKED_DIR}/${exePath}`), 0o755);
+  deps.log(`host tool ${tool.id} ${tool.version}: unpacked to ${files.path(`${base}/${UNPACKED_DIR}`)}`);
   return `${UNPACKED_DIR}/${exePath}`;
 };
 

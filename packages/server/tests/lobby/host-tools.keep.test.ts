@@ -55,7 +55,7 @@ const zipped = zipSync({ 'demo-1/bin/demo.exe': strToU8('MZ'), 'demo-1/readme.tx
 describe('K4 I-179: host tools are fetched, checked and unpacked before generation', { tags: ['critical'] }, () => {
   test('a zip is downloaded, checked, unpacked and its exe found anywhere inside', async () => {
     const files = memory();
-    const ready = await createHostTools(files, () => Promise.resolve(zipped), 'win32')([toolOf(zipped, 'https://x.test/demo.zip')]);
+    const ready = await createHostTools({ files }, () => Promise.resolve(zipped), 'win32')([toolOf(zipped, 'https://x.test/demo.zip')]);
     expect(ready[0]?.exePath).toBe('/data/demo/1.0.0/files/demo-1/bin/demo.exe');
     expect(files.bytes.has('demo/1.0.0/files/demo-1/readme.txt')).toBe(true);
   });
@@ -63,14 +63,14 @@ describe('K4 I-179: host tools are fetched, checked and unpacked before generati
   test('a tar.gz is unpacked the same way', async () => {
     const files = memory();
     const archive = tarOf({ 'demo/demo.exe': 'ELF' });
-    const ready = await createHostTools(files, () => Promise.resolve(archive), 'win32')([toolOf(archive, 'https://x.test/demo.tar.gz')]);
+    const ready = await createHostTools({ files }, () => Promise.resolve(archive), 'win32')([toolOf(archive, 'https://x.test/demo.tar.gz')]);
     expect(ready[0]?.exePath).toBe('/data/demo/1.0.0/files/demo/demo.exe');
   });
 
   test('a verified tool is reused without another download', async () => {
     const files = memory();
     let fetched = 0;
-    const ensure = createHostTools(files, () => {
+    const ensure = createHostTools({ files }, () => {
       fetched += 1;
       return Promise.resolve(zipped);
     }, 'win32');
@@ -85,17 +85,30 @@ describe('K4 I-179: host tools are fetched, checked and unpacked before generati
     ['a wrong hash', { sha256: '0'.repeat(64) }, 'SHA-256'],
   ])('%s stops the start and names the tool', async (_name, patch, reason) => {
     const files = memory();
-    const run = createHostTools(files, () => Promise.resolve(zipped), 'win32')([toolOf(zipped, 'https://x.test/demo.zip', patch)]);
+    const run = createHostTools({ files }, () => Promise.resolve(zipped), 'win32')([toolOf(zipped, 'https://x.test/demo.zip', patch)]);
     await expect(run).rejects.toThrow(/host tool demo 1\.0\.0 could not be prepared/);
     await expect(run).rejects.toThrow(reason);
     expect(files.bytes.size).toBe(0);
   });
 
+  test('each step logs one line, and a failure logs its reason', async () => {
+    const lines: string[] = [];
+    const ports = { files: memory(), log: (line: string) => void lines.push(line) };
+    const tool = toolOf(zipped, 'https://x.test/demo.zip');
+    await createHostTools(ports, () => Promise.resolve(zipped), 'win32')([tool]);
+    await createHostTools(ports, () => Promise.resolve(zipped), 'win32')([tool]);
+    expect(lines.map((line) => line.split(':')[0])).toEqual(['host tool download', 'host tool demo 1.0.0', 'host tool demo 1.0.0', 'host tool demo 1.0.0']);
+    expect(lines.some((line) => line.includes('cache hit'))).toBe(true);
+    const bad = toolOf(zipped, 'https://x.test/demo.zip', { sha256: '0'.repeat(64) });
+    await expect(createHostTools({ files: memory(), log: (line) => void lines.push(line) }, () => Promise.resolve(zipped), 'win32')([bad])).rejects.toThrow();
+    expect(lines.at(-1)).toContain('failed: the download does not match');
+  });
+
   test('an archive without the exe, and a platform without a build, both fail loudly', async () => {
     const files = memory();
     const other = zipSync({ 'a.txt': strToU8('x') });
-    await expect(createHostTools(files, () => Promise.resolve(other), 'win32')([toolOf(other, 'https://x.test/a.zip')])).rejects.toThrow('holds no demo.exe');
-    await expect(createHostTools(files, () => Promise.resolve(other), 'linux')([toolOf(other, 'https://x.test/a.zip')])).rejects.toThrow('no build for linux');
+    await expect(createHostTools({ files }, () => Promise.resolve(other), 'win32')([toolOf(other, 'https://x.test/a.zip')])).rejects.toThrow('holds no demo.exe');
+    await expect(createHostTools({ files }, () => Promise.resolve(other), 'linux')([toolOf(other, 'https://x.test/a.zip')])).rejects.toThrow('no build for linux');
   });
 });
 
@@ -111,31 +124,31 @@ describe('K5 I-181: offline mode makes no request for host tools', { tags: ['cri
   };
 
   test('offline with nothing cached fails with the named message and never fetches', async () => {
-    const run = createHostTools(memory(), refuse, 'win32', offline)([tool]);
+    const run = createHostTools({ files: memory() }, refuse, 'win32', offline)([tool]);
     await expect(run).rejects.toThrow('The host tool demo 1.0.0 could not be prepared: offline and not cached (set ARCHIPELIA_HOST_TOOLS_DIR)');
   });
 
   test('offline uses a verified cached copy without a request', async () => {
     const files = memory();
-    await createHostTools(files, () => Promise.resolve(zipped), 'win32')([tool]);
-    const ready = await createHostTools(files, refuse, 'win32', offline)([tool]);
+    await createHostTools({ files }, () => Promise.resolve(zipped), 'win32')([tool]);
+    const ready = await createHostTools({ files }, refuse, 'win32', offline)([tool]);
     expect(ready[0]?.exePath).toBe('/data/demo/1.0.0/files/demo-1/bin/demo.exe');
   });
 
   test('offline unpacks the archive found in the host tools folder by its file name', async () => {
     const env = { ...offline, ARCHIPELIA_HOST_TOOLS_DIR: await seeded('demo.zip', zipped) };
-    const ready = await createHostTools(memory(), refuse, 'win32', env)([tool]);
+    const ready = await createHostTools({ files: memory() }, refuse, 'win32', env)([tool]);
     expect(ready[0]?.exePath).toBe('/data/demo/1.0.0/files/demo-1/bin/demo.exe');
   });
 
   test('a seeded archive is checked like a download', async () => {
     const env = { ...offline, ARCHIPELIA_HOST_TOOLS_DIR: await seeded('demo.zip', strToU8('not the archive')) };
-    await expect(createHostTools(memory(), refuse, 'win32', env)([tool])).rejects.toThrow('the registry says');
+    await expect(createHostTools({ files: memory() }, refuse, 'win32', env)([tool])).rejects.toThrow('the registry says');
   });
 
   test('online, the host tools folder is read before any download', async () => {
     const env = { ARCHIPELIA_HOST_TOOLS_DIR: await seeded('demo.zip', zipped) };
-    const ready = await createHostTools(memory(), refuse, 'win32', env)([tool]);
+    const ready = await createHostTools({ files: memory() }, refuse, 'win32', env)([tool]);
     expect(ready).toHaveLength(1);
   });
 });
