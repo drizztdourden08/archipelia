@@ -7,6 +7,8 @@ const TLS_TEXT: Record<LobbyRoom['tls'], string> = { yes: 'TLS', no: 'No TLS', a
 
 const SERVER_DOWN = 'The lobby server on this computer is not running, so the session cannot take players. The Servers page says why.';
 
+const SERVER_DOWN_WHY = (error: string): string => `The lobby server on this computer is not running: ${error}. The Servers page says why.`;
+
 const SERVER_STARTING = 'The lobby server on this computer is starting.';
 
 const LOBBY_TEXT = {
@@ -27,4 +29,4 @@ const NETWORK_TEXT = {
   stillOpen: 'This computer is still open to your network. Stop closes it.',
 } as const;
 
-export { LOBBY_TEXT, NETWORK_TEXT, RESULT_PHASES, SERVER_DOWN, SERVER_STARTING, TLS_TEXT };
+export { LOBBY_TEXT, NETWORK_TEXT, RESULT_PHASES, SERVER_DOWN, SERVER_DOWN_WHY, SERVER_STARTING, TLS_TEXT };

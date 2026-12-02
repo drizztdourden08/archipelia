@@ -75,6 +75,7 @@ describe('K1 the lobby of a session', { tags: ['critical'] }, () => {
   test('warns only for the server on this computer, and only when it does not listen', () => {
     const status = { state: 'failed', options: { mode: 'lan', publicLookup: true }, automation: false, roomPasswords: 'vault', lanAddress: '1.2.3.4' } as const;
     expect(serverNotice(true, status)).toContain('not running');
+    expect(serverNotice(true, { ...status, error: 'listen EADDRINUSE' })).toContain('not running: listen EADDRINUSE. The Servers page says why.');
     expect(serverNotice(true, { ...status, state: 'starting' })).toContain('starting');
     expect(serverNotice(true, { ...status, state: 'listening' })).toBeNull();
     expect(serverNotice(true, { ...status, state: 'listening', roomPasswords: 'memory' })).toContain('memory only');
