@@ -7,7 +7,9 @@ const OPTIONS = { mode: 'lan', publicLookup: false } as const;
 
 const busy = () => Object.assign(new Error('listen EADDRINUSE: address already in use :::38290'), { code: 'EADDRINUSE' });
 
-const endpointOf = (): LobbyEndpoint => ({ host: '0.0.0.0', port: 38290, secure: false, stop: () => Promise.resolve(), reach: () => ({}) }) as unknown as LobbyEndpoint;
+const REACH = { mode: 'lan', advertising: false, lobbyPort: null, publicAddress: null, rooms: {}, cgnat: null } as const;
+
+const endpointOf = (): LobbyEndpoint => ({ host: '0.0.0.0', port: 38290, secure: false, stop: () => Promise.resolve(), reach: () => ({ ...REACH, rooms: {} }) });
 
 afterEach(() => {
   vi.useRealTimers();
