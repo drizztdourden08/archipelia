@@ -11,7 +11,8 @@ const fitOne = (entry: CatalogEntry, apVersion: string): CatalogEntry => {
   if (firstParty.builds) {
     const build = pickBuild(firstParty.builds, apVersion);
     if (!build) return { ...entry, unavailable: noBuildReason(entry.displayName, apVersion, firstParty.builds) };
-    return { ...entry, versions: [buildVersion(firstParty, build)] };
+    const unavailable = engineFit(firstParty, apVersion);
+    return unavailable ? { ...entry, unavailable } : { ...entry, versions: [buildVersion(firstParty, build)] };
   }
   const unavailable = engineFit(firstParty, apVersion);
   return unavailable ? { ...entry, unavailable } : entry;

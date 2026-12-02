@@ -65,20 +65,33 @@ describe('fitEntries', () => {
 });
 
 describe('fitEntries with per-version builds', () => {
-  test('K1 picks the build whose Archipelago version equals the engine and makes it the version to install', { tags: ['critical'] }, () => {
+  test('K1 picks the build at the engine version and makes it the version to install', { tags: ['critical'] }, () => {
     const [fitted] = fitEntries([buildsEntry(['0.6.5', '0.6.7', '0.6.9'])], '0.6.7');
     expect(fitted?.unavailable).toBeUndefined();
     expect(fitted?.versions).toEqual([{ version: '0.1.0', url: 'https://x/0.6.7.apworld', sha256: '0.6.7'.padEnd(64, '0'), size: 10 }]);
   });
 
-  test('K1 with no build for the engine it is not available, and the range does not matter', { tags: ['critical'] }, () => {
-    const [fitted] = fitEntries([buildsEntry(['0.6.5', '0.6.9'])], '0.6.7');
-    expect(fitted?.versions).toEqual([]);
-    expect(fitted?.unavailable).toBe('No Relic of the Past build for Archipelago 0.6.7; builds exist for 0.6.5, 0.6.9');
+  test('K1 an engine newer than a build uses that build, since the version is a minimum', { tags: ['critical'] }, () => {
+    const [fitted] = fitEntries([buildsEntry(['0.6.7'], { firstParty: { client: 'c', bundleUrl: 'u', worldVersion: '0.1.0', builds: [build('0.6.7')] } })], '0.6.8');
+    expect(fitted?.unavailable).toBeUndefined();
+    expect(fitted?.versions[0]?.url).toBe('https://x/0.6.7.apworld');
   });
 
-  test('K1 an engine newer than the last build is not available either', { tags: ['critical'] }, () => {
-    expect(fitEntries([buildsEntry(['0.6.5', '0.6.7'])], '0.7.0')[0]?.unavailable).toContain('No Relic of the Past build for Archipelago 0.7.0');
+  test('K1 with builds 0.6.7 and 0.6.8 an engine 0.6.9 picks 0.6.8', { tags: ['critical'] }, () => {
+    const firstParty = { client: 'c', bundleUrl: 'u', worldVersion: '0.1.0', builds: [build('0.6.7'), build('0.6.8')] };
+    expect(fitEntries([buildsEntry([], { firstParty })], '0.6.9')[0]?.versions[0]?.url).toBe('https://x/0.6.8.apworld');
+  });
+
+  test('K1 an engine below every build is not available', { tags: ['critical'] }, () => {
+    const firstParty = { client: 'c', bundleUrl: 'u', worldVersion: '0.1.0', builds: [build('0.6.7')] };
+    const [fitted] = fitEntries([buildsEntry([], { firstParty })], '0.6.6');
+    expect(fitted?.versions).toEqual([]);
+    expect(fitted?.unavailable).toBe('No Relic of the Past build for Archipelago 0.6.6 or older; builds exist for 0.6.7');
+  });
+
+  test('K1 a declared maximumAp still refuses a newer engine', { tags: ['critical'] }, () => {
+    const firstParty = { client: 'c', bundleUrl: 'u', maximumAp: '0.6.7', worldVersion: '0.1.0', builds: [build('0.6.7')] };
+    expect(fitEntries([buildsEntry([], { firstParty })], '0.6.8')[0]?.unavailable).toBe('Needs Archipelago 0.6.7 or older, the active engine is 0.6.8');
   });
 
   test('K1 a build index is untouched when the engine is unknown', { tags: ['critical'] }, () => {

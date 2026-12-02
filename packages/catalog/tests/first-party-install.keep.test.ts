@@ -124,7 +124,7 @@ const buildOf = (ap: string, bytes: Uint8Array, patch: Record<string, unknown> =
 
 const buildsEntry = (builds = [buildOf('0.6.5', at665), buildOf('0.6.7', at667)]): CatalogEntry => entryOf({
   versions: [],
-  firstParty: { client: 'relic-of-the-past', bundleUrl: BUNDLE_URL, minimumAp: '0.6.5', maximumAp: '0.6.7', worldVersion: '0.1.0', builds },
+  firstParty: { client: 'relic-of-the-past', bundleUrl: BUNDLE_URL, worldVersion: '0.1.0', builds },
 });
 
 const installBuild = (entry: CatalogEntry, routes: Record<string, () => Response>) =>
@@ -151,9 +151,9 @@ describe('installing a per-version build', () => {
     expect(committed().trust?.detail).toContain('Not verified yet');
   });
 
-  test('S3 no build for the engine version is refused with the list of builds', { tags: ['standard'] }, async () => {
-    apVersion.value = '0.6.6';
-    await expect(installBuild(buildsEntry(), {})).rejects.toThrow('No Relic of the Past build for Archipelago 0.6.6; builds exist for 0.6.5, 0.6.7');
+  test('S3 an engine below every build is refused with the list of builds', { tags: ['standard'] }, async () => {
+    apVersion.value = '0.6.4';
+    await expect(installBuild(buildsEntry(), {})).rejects.toThrow('No Relic of the Past build for Archipelago 0.6.4 or older; builds exist for 0.6.5, 0.6.7');
     expect(commit).not.toHaveBeenCalled();
   });
 

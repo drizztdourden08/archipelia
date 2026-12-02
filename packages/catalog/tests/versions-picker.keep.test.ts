@@ -71,7 +71,7 @@ describe('the versions of a world found by its topic', () => {
     const [beta, newest, older, odd, builds, bare] = list.choices;
     expect(beta).toMatchObject({ prerelease: true, version: '2.0.0-beta.1' });
     expect(beta?.reason).toBeUndefined();
-    expect(newest?.reason).toBe('No build for Archipelago 0.6.7; builds exist for 0.6.8');
+    expect(newest?.reason).toBe('No build for Archipelago 0.6.7 or older; builds exist for 0.6.8');
     expect(older).toMatchObject({ prerelease: false, version: '1.1.0' });
     expect(older?.reason).toBeUndefined();
     expect(odd?.reason).toMatch(/lists another world/);

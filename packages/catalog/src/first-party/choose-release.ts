@@ -11,6 +11,7 @@ const chooseRelease = (entry: CatalogEntry, version: string, apVersion: string):
   if (release?.builds) {
     const build = pickBuild(release.builds, apVersion);
     if (!build) throw new Error(noBuildReason(entry.displayName, apVersion, release.builds));
+    assertReleaseFits(entry, apVersion);
     const target = buildVersion(release, build);
     if (target.version !== version) throw new Error(`${entry.apworld} has no version ${version}`);
     return { target, bundleUrl: build.bundleUrl };
