@@ -6,7 +6,7 @@ import { engine, startService } from './security-kit';
 
 const ROOM = { seed: '1', zip: 'z', host: 'h', port: 1, tls: 'no', files: [], state: 'hosting' } as const;
 
-const restarted = async (alive: boolean) => {
+const restarted = async (alive = false) => {
   const kit = await startService();
   const lobby = await kit.service.create({ name: 'Friday', engine });
   await kit.store.save({ ...lobby, phase: 'hosting', sessionId: 's1', room: ROOM });
@@ -25,8 +25,11 @@ describe('K6 I-182: a lobby left hosting by a server restart can be started agai
   });
 
   test('a hosting lobby with a live room still refuses to start', async () => {
-    const { kit, lobbyId, service } = await restarted(true);
-    await expect(service.start(lobbyId)).rejects.toThrow('cannot start');
+    const kit = await startService();
+    const lobby = await kit.service.create({ name: 'Friday', engine });
+    const held = await kit.service.get(lobby.id);
+    Object.assign(held ?? {}, { phase: 'hosting', sessionId: 's1', room: ROOM });
+    await expect(kit.service.start(lobby.id)).rejects.toThrow('cannot start');
     await kit.stop();
   });
 
