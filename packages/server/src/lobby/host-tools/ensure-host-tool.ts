@@ -4,6 +4,7 @@ import type { HostTool } from '@archipelia/trust';
 import { READY_MARKER } from './host-tools.constants';
 import type { HostToolDeps, ReadyHostTool } from './host-tools.type';
 import { installHostTool } from './install-host-tool';
+import { withInstallLock } from './install-lock';
 
 const reusable = async ({ files }: HostToolDeps, base: string, sha256: string): Promise<string | null> => {
   const marker = await files.readJson<unknown>(`${base}/${READY_MARKER}`, null);
@@ -20,10 +21,16 @@ const ensureHostTool = async (deps: HostToolDeps, tool: HostTool): Promise<Ready
   }
   const base = `${tool.id}/${tool.version}`;
   try {
-    const cached = await reusable(deps, base, asset.sha256);
-    if (cached) deps.log(`host tool ${tool.id} ${tool.version}: cache hit at ${deps.files.path(base)}`);
-    const exe = cached ?? await installHostTool(deps, tool, asset, base);
-    await deps.files.writeJson(`${base}/${READY_MARKER}`, { sha256: asset.sha256, exe });
+    const exe = await withInstallLock(`${tool.id}@${tool.version}`, async () => {
+      const cached = await reusable(deps, base, asset.sha256);
+      if (cached) {
+        deps.log(`host tool ${tool.id} ${tool.version}: cache hit at ${deps.files.path(base)}`);
+        return cached;
+      }
+      const installed = await installHostTool(deps, tool, asset, base);
+      await deps.files.writeJson(`${base}/${READY_MARKER}`, { sha256: asset.sha256, exe: installed });
+      return installed;
+    });
     return { tool, exePath: deps.files.path(`${base}/${exe}`), dir: deps.files.path(base) };
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
