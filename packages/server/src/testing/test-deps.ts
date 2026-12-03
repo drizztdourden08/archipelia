@@ -13,7 +13,7 @@ const testDeps = ({ store, output, root, trust, run, sandbox = noSandbox('test')
   return {
     store,
     trust,
-    runner: { run, stop: () => Promise.resolve(), command: () => Promise.resolve(), running: () => true, runtimeFor: () => Promise.resolve(runtimeOf(root)), output },
+    runner: { run, stop: () => Promise.resolve(), resume: () => Promise.resolve(), command: () => Promise.resolve(), running: () => true, runtimeFor: () => Promise.resolve(runtimeOf(root)), output },
     overlay: ({ runtime }) => Promise.resolve(runtime),
     hostTools: () => Promise.resolve([]),
     sandbox: () => Promise.resolve(sandbox),

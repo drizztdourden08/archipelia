@@ -10,6 +10,7 @@ import { consentWorld } from './consent-world';
 import { createLobby } from './create-lobby';
 import { lockLobby } from './lock-lobby';
 import { memberYaml } from './member-yaml';
+import { resumeRoom } from './resume-room';
 import { rotateJoinToken } from './rotate-join-token';
 import { sendRoomCommand } from './send-room-command';
 import { unlockLobby } from './unlock-lobby';
@@ -40,6 +41,7 @@ const createLobbyAdmin = (ctx: LobbyContext) => {
     close: (lobbyId: string) => closeLobby(ctx, lobbyId),
     start: (lobbyId: string) => startLobby(ctx, lobbyId),
     stopRoom,
+    resumeRoom: (lobbyId: string) => resumeRoom(ctx, lobbyId),
     sendRoomCommand: (lobbyId: string, line: string) => sendRoomCommand(ctx, lobbyId, line),
     approve: (lobbyId: string, memberId: string) => approveMember(ctx, { lobbyId, memberId }),
     refuse: (lobbyId: string, memberId: string, reason?: string) => dismiss(lobbyId, memberId, 'refused', reason),

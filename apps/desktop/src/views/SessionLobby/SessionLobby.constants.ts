@@ -46,6 +46,7 @@ const LOBBY_SCREEN = {
   code: 'Session code',
   codeCopy: 'Copy session code',
   close: 'Close lobby',
+  resume: 'Resume room',
   closeTab: 'Close tab',
   config: 'Config',
   configEdit: 'Edit',
@@ -70,6 +71,7 @@ const APP_FILE_TEXT = {
 const LOBBY_FAILURE = {
   run: 'Could not start the run.',
   close: 'Could not close the lobby.',
+  resume: 'Could not resume the room.',
   yaml: 'Could not import that YAML file.',
   keep: 'Could not keep the player in the session.',
   preset: 'Could not make a preset for that player.',

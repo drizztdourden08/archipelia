@@ -5,7 +5,9 @@ import { closeTab } from '../../../live/close-tab';
 import { overridesOfDraft } from '../../../live/overrides-of-draft';
 import { useRunLauncher } from '../../../hooks/useRunLauncher';
 import { useSessionStart } from '../../../hooks/useSessionStart';
+import { lobbyRequest } from '../../../lobbies/lobby-request';
 import { seatsLeftOut } from '../../../lobbies/seats-left-out';
+import { useLobbyStore } from '../../../stores/useLobbyStore';
 import { useTabDraftStore } from '../../../stores/useTabDraftStore';
 import type { LobbyActionDeps } from '../SessionLobby.type';
 import { leftOutOptions } from './left-out-options';
@@ -27,12 +29,14 @@ const useLobbyActions = ({ tab, saved, draft, saveTemplate, guard, attemptRun, l
 
   const close = useCallback(() => guard('close', () => closeTab(tabId)), [guard, tabId]);
 
+  const resume = useCallback(() => guard('resume', () => useLobbyStore.getState().act(tab.serverId, lobbyRequest.resumeRoom(tab.lobbyId))), [guard, tab.lobbyId, tab.serverId]);
+
   const keep = useCallback((slot: number) => guard('keep', async () => {
     const player = draft.players.find((entry) => entry.slot === slot);
     if (player) await saveTemplate({ ...saved, players: [...saved.players, { ...structuredClone(player), slot: nextSlot(saved.players) }] });
   }), [draft.players, guard, saveTemplate, saved]);
 
-  return { close, keep, run };
+  return { close, keep, resume, run };
 };
 
 export { useLobbyActions };

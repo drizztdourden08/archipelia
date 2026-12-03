@@ -26,7 +26,7 @@ const SessionLobby = ({ tab, saved, children }: SessionLobbyProps) => {
   return children({
     title: draft.name,
     chips: <StageChips lobby={lobby} serverId={tab.serverId} direct={direct} changes={screen.changes} count={draft.players.length + connected} problems={problems} />,
-    actions: <StageActions live={lobby !== undefined && lobby.phase !== 'closed'} busy={screen.busy} action={action} reasonId={reasonId} onClose={() => void screen.close()} />,
+    actions: <StageActions live={lobby !== undefined && lobby.phase !== 'closed'} busy={screen.busy} action={action} reasonId={reasonId} resumable={lobby?.room?.state === 'stopped'} onClose={() => void screen.close()} onResume={() => void screen.resume()} />,
     codes: lobbyCodes(lobby, place),
     note: action.reason && <Text id={reasonId} variant="caption" tone="dim">{action.reason}</Text>,
     config: { label: LOBBY_SCREEN.config, facts: configFacts(draft), games: stageGames(draft.direct), editLabel: LOBBY_SCREEN.configEdit, onEdit: () => openSessionEditor(saved.id) },

@@ -15,6 +15,7 @@ const lobbyRequest = {
   start: (lobbyId: string): LobbyRequest => ({ type: 'lobby.start', params: { lobbyId } }),
   close: (lobbyId: string): LobbyRequest => ({ type: 'lobby.close', params: { lobbyId } }),
   stopRoom: (lobbyId: string): LobbyRequest => ({ type: 'room.stop', params: { lobbyId } }),
+  resumeRoom: (lobbyId: string): LobbyRequest => ({ type: 'room.resume', params: { lobbyId } }),
   approve: (lobbyId: string, memberId: string): LobbyRequest => ({ type: 'member.approve', params: { lobbyId, memberId } }),
   refuse: (lobbyId: string, memberId: string): LobbyRequest => ({ type: 'member.refuse', params: { lobbyId, memberId } }),
   remove: (lobbyId: string, memberId: string): LobbyRequest => ({ type: 'member.remove', params: { lobbyId, memberId } }),

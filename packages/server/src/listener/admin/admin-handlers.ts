@@ -44,6 +44,7 @@ const lobbyCalls: Record<string, AdminHandler> = {
     return adminView(sandbox, await service.sendRoomCommand(params.text('lobbyId'), params.text('line')));
   },
   'room.stop': async ({ service, sandbox }, request) => adminView(sandbox, await service.stopRoom(adminParams(request).text('lobbyId'))),
+  'room.resume': async ({ service, sandbox }, request) => adminView(sandbox, await service.resumeRoom(adminParams(request).text('lobbyId'))),
 };
 
 const memberCalls: Record<string, AdminHandler> = {
