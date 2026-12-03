@@ -14,7 +14,7 @@ const startServer = async (host: ServerHost<CoreDomains>): Promise<RunningServer
   if (!domains) throw new Error('the server needs the data domains of its host');
   const { config, file } = loadConfig(host.dataDir, host.args, process.env);
   log(file ? `configuration from ${file}` : 'no configuration file: the defaults and the environment apply');
-  const started = startCore(host, createNodeRest(host, { automation: config.loopback, onJob: jobLogger(log) }));
+  const started = startCore(host, createNodeRest(host, { automation: config.loopback, publicHost: config.publicHost, onJob: jobLogger(log) }));
   try {
     const tls = await resolveTls(config.tls, domains.domain(DOMAIN.server));
     if (tls) log(`TLS ${tls.source}: SHA-256 fingerprint ${tls.fingerprint}`);

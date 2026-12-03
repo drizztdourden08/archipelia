@@ -14,6 +14,7 @@ type ConnectionOptions = {
   limiter: RateLimiter;
   transport: Transport;
   address: string;
+  reachedHost?: string | undefined;
   keepAlive?: KeepAlive;
   limit: { bytes: number };
   drained?: () => Promise<void>;

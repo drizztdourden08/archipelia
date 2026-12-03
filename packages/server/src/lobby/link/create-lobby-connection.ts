@@ -26,6 +26,7 @@ const createLobbyConnection = (options: ConnectionOptions) => {
       transport.close(code);
     },
     drain: () => tail,
+    ...(options.reachedHost ? { reachedHost: options.reachedHost } : {}),
   };
   const fail = (failure: Failure, re?: number, welcomed = state.welcomed) => {
     const error = createError(failure, { welcomed, ...(re === undefined ? {} : { re }) });

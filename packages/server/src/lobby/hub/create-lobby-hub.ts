@@ -44,7 +44,9 @@ const createLobbyHub = (serverVersion: string) => {
 
   const connected = (lobbyId: string) => [...entries(lobbyId).keys()];
 
-  return { attach, close, connected, detach, publish, send };
+  const reachedHost = (ref: MemberRef) => entries(ref.lobbyId).get(ref.memberId)?.link.reachedHost;
+
+  return { attach, close, connected, detach, publish, reachedHost, send };
 };
 
 export { createLobbyHub };

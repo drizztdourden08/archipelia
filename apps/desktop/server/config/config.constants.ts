@@ -6,6 +6,7 @@ const DEFAULT_CONFIG: ServerConfig = {
   network: 'lan',
   loopback: false,
   publicLookup: true,
+  publicHost: '',
   engine: { version: '', python: '', auto: true },
   tls: { key: '', cert: '', selfSigned: true },
 };
@@ -16,6 +17,7 @@ const CONFIG_ENV = {
   network: 'ARCHIPELIA_NETWORK',
   loopback: 'ARCHIPELIA_LOOPBACK',
   publicLookup: 'ARCHIPELIA_PUBLIC_LOOKUP',
+  publicHost: 'ARCHIPELIA_PUBLIC_HOST',
   engine: 'ARCHIPELIA_ENGINE',
   python: 'ARCHIPELIA_PYTHON',
   engineAuto: 'ARCHIPELIA_ENGINE_AUTO',

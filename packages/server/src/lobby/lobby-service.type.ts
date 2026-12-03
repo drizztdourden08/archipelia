@@ -49,13 +49,14 @@ type LobbyServiceDeps = {
   secrets: SecretStore;
   activeEngine: () => Promise<SessionEngine | undefined>;
   serverVersion: string;
+  publicHost?: string;
   log: (message: string) => void;
   emit: (lobby: Lobby) => void;
   now?: () => number;
   newCode?: () => string;
 };
 
-type LobbyLink = { send: (message: ServerMessage) => void; close: (code: number) => void; drain?: () => Promise<unknown> };
+type LobbyLink = { send: (message: ServerMessage) => void; close: (code: number) => void; drain?: () => Promise<unknown>; reachedHost?: string };
 
 type MemberRef = { lobbyId: string; memberId: string };
 

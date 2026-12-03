@@ -21,8 +21,9 @@ const USAGE = [
   '  --config=<file>               the configuration file (else ARCHIPELIA_CONFIG, <data>/server.toml, /etc/archipelia/server.toml)',
   '',
   'Settings, in the file or the environment: port (ARCHIPELIA_PORT), network (ARCHIPELIA_NETWORK: off, lan,',
-  'lan-and-internet), loopback (ARCHIPELIA_LOOPBACK), publicLookup (ARCHIPELIA_PUBLIC_LOOKUP), engine.version',
-  '(ARCHIPELIA_ENGINE), engine.python (ARCHIPELIA_PYTHON), engine.auto (ARCHIPELIA_ENGINE_AUTO), tls.key (ARCHIPELIA_TLS_KEY), tls.cert',
+  'lan-and-internet), loopback (ARCHIPELIA_LOOPBACK), publicLookup (ARCHIPELIA_PUBLIC_LOOKUP), publicHost',
+  '(ARCHIPELIA_PUBLIC_HOST), engine.version (ARCHIPELIA_ENGINE), engine.python (ARCHIPELIA_PYTHON), engine.auto',
+  '(ARCHIPELIA_ENGINE_AUTO), tls.key (ARCHIPELIA_TLS_KEY), tls.cert',
   '(ARCHIPELIA_TLS_CERT) and tls.selfSigned (ARCHIPELIA_TLS_SELF_SIGNED).',
 ];
 

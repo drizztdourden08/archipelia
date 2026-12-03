@@ -29,11 +29,21 @@ else `./.user-data`.
 | `network` (`off`, `lan`, `lan-and-internet`) | `ARCHIPELIA_NETWORK` | `lan` |
 | `loopback` (bind 127.0.0.1 only) | `ARCHIPELIA_LOOPBACK` | false |
 | `publicLookup` (public IP lookup) | `ARCHIPELIA_PUBLIC_LOOKUP` | true |
+| `publicHost` (room host given to every player) | `ARCHIPELIA_PUBLIC_HOST` | the host each player used to reach the lobby |
 | `engine.version` | `ARCHIPELIA_ENGINE` | the default engine |
 | `engine.python` | `ARCHIPELIA_PYTHON` | the tested Python |
 | `engine.auto` (install on start) | `ARCHIPELIA_ENGINE_AUTO` | true |
 | `tls.key`, `tls.cert` | `ARCHIPELIA_TLS_KEY`, `ARCHIPELIA_TLS_CERT` | none |
 | `tls.selfSigned` | `ARCHIPELIA_TLS_SELF_SIGNED` | true |
+
+## Room address
+
+A room hosted on this machine is given to each player with a host that player can reach.
+`publicHost` wins when it is set: a host name or an IP, with no port, for a DNS name or a
+reverse proxy. Without it, each player gets the host they typed to reach the lobby, so a LAN
+player gets the LAN address and an internet player the public address, with no setup. A
+player who reached the lobby on loopback gets the address of the network card. A server
+behind a cloud NAT works without `publicHost` as long as the players use its public address.
 
 ## TLS
 

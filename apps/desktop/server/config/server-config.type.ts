@@ -6,6 +6,7 @@ type ServerConfig = {
   network: NetworkMode;
   loopback: boolean;
   publicLookup: boolean;
+  publicHost: string;
   engine: { version: string; python: string; auto: boolean };
   tls: { key: string; cert: string; selfSigned: boolean };
 };

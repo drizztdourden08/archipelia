@@ -7,6 +7,7 @@ type NodeRestOptions = {
   onJob?: EmitJob;
   automation?: boolean;
   lanHost?: () => string;
+  publicHost?: string;
   env?: Readonly<Record<string, string | undefined>>;
   environment?: CoreEnvironment;
 };

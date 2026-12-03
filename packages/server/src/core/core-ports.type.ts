@@ -23,6 +23,7 @@ type CoreLogLevel = 'info' | 'warn' | 'error';
 type CoreNetwork = {
   automation: boolean;
   lanHost: () => string;
+  publicHost?: string;
 };
 
 type CoreEnvironment = {

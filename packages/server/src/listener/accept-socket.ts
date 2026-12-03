@@ -7,6 +7,7 @@ import { ADMIN_MAX_BYTES } from './admin/admin.constants';
 import { createAdminConnection } from './admin/create-admin-connection';
 import { ADMIN_PATH, FORBIDDEN, NOT_FOUND, UPGRADE_REQUIRED } from './listener.constants';
 import type { AcceptDeps, Peer } from './listener.type';
+import { reachedHost } from './reached-host';
 import { readHead } from './read-head';
 
 const acceptSocket = async (socket: Duplex, peer: Peer, deps: AcceptDeps) => {
@@ -29,7 +30,10 @@ const acceptSocket = async (socket: Duplex, peer: Peer, deps: AcceptDeps) => {
   const limit = { bytes: head.path === ADMIN_PATH ? ADMIN_MAX_BYTES : PRE_WELCOME_MAX_MESSAGE_BYTES };
   const transport = createSocketTransport(socket, { maxMessageBytes: () => limit.bytes });
   if (head.path === ADMIN_PATH) createAdminConnection({ ...deps.admin, limiter: deps.limiter }, transport, peer);
-  else createLobbyConnection({ protocol: deps.admin.service.protocol, limiter: deps.limiter, transport, address: peer.address, keepAlive: transport, limit, drained: transport.drained, log: deps.log });
+  else createLobbyConnection({
+    protocol: deps.admin.service.protocol, limiter: deps.limiter, transport, address: peer.address, reachedHost: reachedHost(head.headers.host),
+    keepAlive: transport, limit, drained: transport.drained, log: deps.log,
+  });
   socket.resume();
 };
 

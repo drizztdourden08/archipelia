@@ -13,7 +13,7 @@ const createNodeRest = (host: ServerHost<CoreDomains>, options: NodeRestOptions 
   job: createJobRegistry(options.onJob ?? ignore).start,
   emit: options.onEvent ?? ignore,
   secrets: createNodeSecretStore({ dataDir: host.dataDir, ...(options.env ? { env: options.env } : {}) }),
-  network: { automation: options.automation ?? false, lanHost: options.lanHost ?? nodeLanHost },
+  network: { automation: options.automation ?? false, lanHost: options.lanHost ?? nodeLanHost, ...(options.publicHost ? { publicHost: options.publicHost } : {}) },
   ...(options.environment ? { environment: options.environment } : {}),
 });
 

@@ -18,6 +18,7 @@ const pickConfig = (fileValues: unknown, env: ConfigSource): ServerConfig => {
     network: choose({ key: 'network', env: env[CONFIG_ENV.network], file: file.network, fallback: base.network, read: readNetwork }),
     loopback: choose({ key: 'loopback', env: env[CONFIG_ENV.loopback], file: file.loopback, fallback: base.loopback, read: readFlag }),
     publicLookup: choose({ key: 'publicLookup', env: env[CONFIG_ENV.publicLookup], file: file.publicLookup, fallback: base.publicLookup, read: readFlag }),
+    publicHost: choose({ key: 'publicHost', env: env[CONFIG_ENV.publicHost], file: file.publicHost, fallback: base.publicHost, read: readText }),
     engine: {
       version: choose({ key: 'engine.version', env: env[CONFIG_ENV.engine], file: engine.version, fallback: base.engine.version, read: readText }),
       python: choose({ key: 'engine.python', env: env[CONFIG_ENV.python], file: engine.python, fallback: base.engine.python, read: readText }),

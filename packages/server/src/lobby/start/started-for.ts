@@ -3,6 +3,7 @@ import type { LobbyStarted } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { Lobby, LobbyRoom, SlotUpload } from '@archipelia/model';
 import type { LobbyContext } from '../lobby-context.type';
 import { localAddress } from './local-address';
+import { memberRoomHost } from './member-room-host';
 
 const slotResult = (room: LobbyRoom, slot: SlotUpload) => ({
   name: slot.name,
@@ -17,11 +18,14 @@ const playingSlots = (lobby: Lobby, memberId: string): SlotUpload[] => {
   return member.slots.filter((slot) => slot.state === 'ok');
 };
 
-const roomInfo = async (ctx: LobbyContext, lobby: Lobby, room: LobbyRoom): Promise<LobbyStarted['room']> => {
+const roomInfo = async (ctx: LobbyContext, lobby: Lobby, room: LobbyRoom, memberId: string): Promise<LobbyStarted['room']> => {
   const password = room.passwordRef ? await ctx.deps.secrets.get(room.passwordRef) : null;
-  const local = localAddress(lobby.options.room, room);
+  const target = lobby.options.room;
+  const local = localAddress(target, room);
+  const reachedHost = ctx.hub.reachedHost({ lobbyId: lobby.id, memberId });
+  const host = memberRoomHost({ target, roomHost: room.host, publicHost: ctx.deps.publicHost, reachedHost });
   return {
-    address: `${room.host}:${room.port}`, host: room.host, port: room.port, tls: room.tls,
+    address: `${host}:${room.port}`, host, port: room.port, tls: room.tls,
     ...(password ? { password } : {}), ...(room.roomUrl ? { roomUrl: room.roomUrl } : {}),
     ...(local ? { localAddress: local } : {}),
   };
@@ -35,7 +39,7 @@ const startedFor = async (ctx: LobbyContext, lobby: Lobby, memberId: string): Pr
     type: 'lobby.started',
     seed: room.seed,
     engine: { ap: lobby.engine.ap },
-    room: await roomInfo(ctx, lobby, room),
+    room: await roomInfo(ctx, lobby, room, memberId),
     slots: slots.map((slot) => slotResult(room, slot)),
   };
 };

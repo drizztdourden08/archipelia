@@ -28,6 +28,7 @@ const createCoreLobbies = ({ ports, sessions, runtime, runtimeFor, sessionFiles,
     secrets: ports.secrets,
     activeEngine: () => runtime().then(sessionEngineOf, () => undefined),
     serverVersion: ports.environment?.version ?? SERVER_VERSION,
+    ...(ports.network.publicHost ? { publicHost: ports.network.publicHost } : {}),
     log: (message) => ports.log(message, 'warn'),
     emit: (lobby) => {
       ports.emit({ kind: 'lobby', lobby });
