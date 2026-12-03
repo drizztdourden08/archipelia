@@ -26,6 +26,7 @@ export { playerFileOf } from './player-file-of';
 export type * from './run-record';
 export { UNKNOWN_SOURCE_NAME, buildRun, runOf, runOverridesOf, runPlayersOf } from './run-record';
 export { runJobId } from './run-job-id';
+export { resumeBlock } from './resume-block';
 export { BUILD_JOB, DOMAIN, ENGINE_JOB, RUN_JOB_PREFIX, TOOL_JOB } from './shared-ids.constants';
 export type * from './install-failure';
 export type * from './package-source';

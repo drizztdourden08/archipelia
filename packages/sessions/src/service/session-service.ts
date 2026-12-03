@@ -14,6 +14,7 @@ import { liveEntry } from './live-entry';
 import { saveStopped } from './save-stopped';
 import { updateRun } from './update-run';
 import { recoverRuns } from './recover-runs';
+import { resumeRun } from './resume-run';
 import { CANCELLED, SERVER_LINES } from './session-service.constants';
 
 const createSessionService = (deps: ServiceDeps) => {
@@ -38,6 +39,8 @@ const createSessionService = (deps: ServiceDeps) => {
   };
 
   const recover = () => recoverRuns({ files, runs, live, update });
+
+  const resume = resumeRun({ deps, live, pending, update, onExit: (id) => void serverExited(id) });
 
   const run = async (template: SessionTemplate, outer?: AbortSignal, lobby?: LobbyRun) => {
     let session = await update(startedRun(template, lobby, newId(), Date.now()), {});
@@ -83,7 +86,7 @@ const createSessionService = (deps: ServiceDeps) => {
 
   const itemTypes = sessionItemTypes(deps);
 
-  return { cancel, command, itemTypes, logOf, recover, run, running, stop, stopLocal };
+  return { cancel, command, itemTypes, logOf, recover, resume, run, running, stop, stopLocal };
 };
 
 export { createSessionService };

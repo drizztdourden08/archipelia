@@ -5,6 +5,7 @@ import type { LobbyContext } from '../lobby-context.type';
 import { ROOM_TTL_MS } from '../lobby.constants';
 import { sendApproved } from '../member/send-approved';
 import { hostStep } from './host-step';
+import { roomResumed } from './room-resumed';
 import { ENGINE_STAGES, GENERATE_SHARE, HOSTING_FRACTION } from './start.constants';
 
 const onStatus = async (ctx: LobbyContext, lobbyId: string, session: Session) => {
@@ -13,6 +14,7 @@ const onStatus = async (ctx: LobbyContext, lobbyId: string, session: Session) =>
   if (session.status === 'starting') {
     sendApproved(ctx.hub, lobby, { type: 'lobby.progress', phase: 'hosting', step: hostStep(lobby.options.room), fraction: HOSTING_FRACTION });
   }
+  if (session.status === 'hosting') return roomResumed(ctx, lobby, session);
   if (session.status !== 'stopped' || lobby.sessionId !== session.id || !lobby.room) return;
   const stopped = await ctx.book.commit(lobbyId, (draft) => {
     if (draft.room) draft.room.state = 'stopped';

@@ -17,12 +17,13 @@ const localEngine = ({ deps, runtime }: HostRun, session: Session): Promise<Host
   runtime ? Promise.resolve({ runtime }) : pickHostEngine({ source: deps, session });
 
 const hostSession = async (run: HostRun, session: Session) => {
-  const { deps, live, signal } = run;
+  const { deps, live, signal, history = [] } = run;
   const { server, host: hostTarget } = session.snapshot;
   const picked = hostTarget.kind === 'local' ? await localEngine(run, session) : undefined;
   const target = await hostForSession(deps, session, picked?.runtime);
   const tally = createLiveTally(deps.files, session.id, (session.players ?? []).map((player) => player.name));
-  const entry: LiveSession = { host: target, log: [], tally };
+  history.forEach((line) => { tally.add(line); });
+  const entry: LiveSession = { host: target, log: history.slice(-MAX_LOG_LINES), tally };
   live.set(session.id, entry);
   target.onLog((line) => {
     entry.log.push(line);
