@@ -1,10 +1,14 @@
 /* @layer core @kind logic */
 import type { ServerMessage } from '@drizztdourden08/archipelia-lobby-protocol';
 import { CLOSE_CODES, createError } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { Lobby } from '@archipelia/model';
 import type { LobbyContext } from '../lobby-context.type';
 import type { LobbyLink, MemberRef } from '../lobby-service.type';
 import { startedFor } from '../start/started-for';
 import { REPLACED, TAKEOVER_WAIT_MS } from './join.constants';
+
+const roomStoppedFor = (lobby: Lobby, memberId: string) =>
+  lobby.room?.state === 'stopped' && lobby.members.find((candidate) => candidate.id === memberId)?.admission === 'approved';
 
 const greetMember = async (ctx: LobbyContext, ref: MemberRef, link: LobbyLink, opening: ServerMessage[]) => {
   const previous = ctx.hub.attach(ref, link);
@@ -19,8 +23,7 @@ const greetMember = async (ctx: LobbyContext, ref: MemberRef, link: LobbyLink, o
   ctx.publish(lobby);
   const started = await startedFor(ctx, lobby, ref.memberId);
   if (started) link.send(started);
-  const member = lobby.members.find((candidate) => candidate.id === ref.memberId);
-  if (lobby.room?.state === 'stopped' && member?.admission === 'approved') link.send({ type: 'room.status', state: 'stopped' });
+  if (roomStoppedFor(lobby, ref.memberId)) link.send({ type: 'room.status', state: 'stopped' });
 };
 
 export { greetMember };

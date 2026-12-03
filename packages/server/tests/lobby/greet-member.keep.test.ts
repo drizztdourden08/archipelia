@@ -17,7 +17,7 @@ const greet = async (lobby: ReturnType<typeof lobbyWith>) => {
     deps: {},
     publish: () => undefined,
   };
-  await greetMember(ctx as never, { lobbyId: 'lb_1', memberId: 'm1' }, link as never, [{ type: 'welcome' } as never]);
+  await greetMember(ctx as never, { lobbyId: 'lb_1', memberId: 'm1' }, link, [{ type: 'welcome' } as never]);
   return sent;
 };
 
