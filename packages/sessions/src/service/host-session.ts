@@ -11,7 +11,7 @@ import type { HostEngine } from '../engine/pick-host-engine.type';
 import { hostForSession } from './host-for-session';
 import { hostWarning } from './host-warning';
 import { warnSession } from './warn-session';
-import { createLiveTally } from '../run-end';
+import { historyTally } from './history-tally';
 
 const localEngine = ({ deps, runtime }: HostRun, session: Session): Promise<HostEngine> =>
   runtime ? Promise.resolve({ runtime }) : pickHostEngine({ source: deps, session });
@@ -21,8 +21,7 @@ const hostSession = async (run: HostRun, session: Session) => {
   const { server, host: hostTarget } = session.snapshot;
   const picked = hostTarget.kind === 'local' ? await localEngine(run, session) : undefined;
   const target = await hostForSession(deps, session, picked?.runtime);
-  const tally = createLiveTally(deps.files, session.id, (session.players ?? []).map((player) => player.name));
-  history.forEach((line) => { tally.add(line); });
+  const tally = historyTally(deps, session, history);
   const entry: LiveSession = { host: target, log: history.slice(-MAX_LOG_LINES), tally };
   live.set(session.id, entry);
   target.onLog((line) => {

@@ -20,7 +20,7 @@ const fakeHost = () => {
 describe('K1 a watched local host', { tags: ['critical'] }, () => {
   test('still reports its own exit, so the run is marked stopped', async () => {
     const { host, exits } = fakeHost();
-    const watched = await createEngineUsage().watch(async () => host)({ kind: 'local' } as never, { id: 'e1' } as never);
+    const watched = await createEngineUsage().watch(() => Promise.resolve(host))({ kind: 'local' } as never, { id: 'e1' } as never);
     const stopped = vi.fn();
     watched.onExit?.(stopped);
     exits.forEach((listener) => listener());
