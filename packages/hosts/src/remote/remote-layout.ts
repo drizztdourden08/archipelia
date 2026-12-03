@@ -11,6 +11,8 @@ const remoteLayout = (apPath: string, sessionId: string, zipName: string) => {
     zip: posix.join(dir, posix.basename(zipName)),
     settings: posix.join(dir, 'host.yaml'),
     multiServer: posix.join(apPath, 'MultiServer.py'),
+    apPath,
+    requirementsMarker: posix.join(apPath, 'archipelia', 'requirements.version'),
     unit: `archipelia-${sessionId}`,
   };
 };

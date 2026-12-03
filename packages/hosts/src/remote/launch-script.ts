@@ -3,11 +3,11 @@ import type { LaunchPlan } from './session-scripts.type';
 import { shellJoin } from './shell-join';
 import { shellQuote } from './shell-quote';
 import { enterDir } from './enter-dir';
-import { HEREDOC, RUN_FILE } from './session-scripts.constants';
+import { HEREDOC, RUN_FILE, SKIP_REQUIREMENTS } from './session-scripts.constants';
 
 const serverCommand = ({ layout, python, args }: LaunchPlan) => {
   const run = shellJoin([python, '-u', layout.multiServer, layout.zip, ...args]);
-  return `${enterDir(layout)}; umask 077; echo $$ > server.pid; exec ${run} 0<>console >server.log 2>&1`;
+  return `${enterDir(layout)}; umask 077; echo $$ > server.pid; exec env ${SKIP_REQUIREMENTS} ${run} 0<>console >server.log 2>&1`;
 };
 
 const launchScript = (plan: LaunchPlan) => {

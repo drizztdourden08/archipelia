@@ -1,16 +1,17 @@
 /* @layer tests @kind test */
 import type { ExecResult, SshSession, StreamHandle } from '../src';
 
-type FakeOptions = { probe?: string; hostingLine?: string; tailEndsEarly?: boolean; roomState?: 'kept' | 'gone' | 'noseed' };
+type FakeOptions = { probe?: string; hostingLine?: string; tailEndsEarly?: boolean; roomState?: 'kept' | 'gone' | 'noseed'; marker?: string; installCode?: number };
 
 const PROBE = ['ap=/srv/ap', 'python=/srv/ap/.venv/bin/python', 'pyver=3.12.3', 'multiserver=yes', 'apver=0.6.7', 'systemd=yes', 'linger=yes', 'port=free'].join('\n');
 
-const createFakeSsh = ({ probe = PROBE, hostingLine = 'Hosting game at 0.0.0.0:38281 (Password: hunter2)', tailEndsEarly = false, roomState = 'kept' }: FakeOptions = {}) => {
+const createFakeSsh = ({ probe = PROBE, hostingLine = 'Hosting game at 0.0.0.0:38281 (Password: hunter2)', tailEndsEarly = false, roomState = 'kept', marker = '', installCode = 0 }: FakeOptions = {}) => {
   const calls = { exec: [] as string[], uploads: [] as [string, string][], files: [] as { path: string; data: string; mode: number }[], ended: 0, tailClosed: 0 };
   let open = true;
 
   const stdoutOf = (command: string) => {
     if (command.startsWith('AP=')) return probe;
+    if (command.includes('requirements.version 2>/dev/null')) return marker;
     return command.includes('echo room=kept') ? `room=${roomState}` : '';
   };
 
@@ -21,6 +22,10 @@ const createFakeSsh = ({ probe = PROBE, hostingLine = 'Hosting game at 0.0.0.0:3
 
   const stream = (command: string, onLine: (line: string) => void): Promise<StreamHandle> => {
     calls.exec.push(command);
+    if (command.includes('ModuleUpdate.py')) {
+      onLine('Installing requirements');
+      return Promise.resolve({ done: Promise.resolve<number | null>(installCode), close: () => {} });
+    }
     let finish: (code: number | null) => void = () => {};
     const done = new Promise<number | null>((resolve) => { finish = resolve; });
     setTimeout(() => {
