@@ -26,7 +26,7 @@ const createEngineUsage = () => {
         hosting.delete(host);
       }
     };
-    return { kind: host.kind, start: host.start, resume: host.resume, command: host.command, onLog: host.onLog, stop };
+    return { kind: host.kind, start: host.start, resume: host.resume, command: host.command, onLog: host.onLog, onExit: host.onExit, stop };
   };
 
   const inUse = (id: string): string | undefined => {
