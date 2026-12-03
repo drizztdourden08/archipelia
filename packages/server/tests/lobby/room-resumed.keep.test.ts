@@ -1,0 +1,42 @@
+/* @layer tests @kind test */
+import { describe, expect, test } from 'vitest';
+import type { Endpoint } from '@archipelia/model';
+import { roomResumed } from '../../src/lobby/start/room-resumed';
+
+const WOKE: Endpoint = { host: 'archipelago.gg', port: 51234, roomUrl: 'https://archipelago.gg/room/cm9vbQ' };
+
+const stoppedLobby = () => ({
+  id: 'lb_1', phase: 'hosting', sessionId: 'r1', closesAt: 0,
+  members: [{ id: 'm1', admission: 'approved' }, { id: 'm2', admission: 'pending' }],
+  room: { host: 'archipelago.gg', port: 38281, roomUrl: WOKE.roomUrl, state: 'stopped' },
+});
+
+const contextWith = (lobby: ReturnType<typeof stoppedLobby>) => {
+  const sent: { memberId: string; message: unknown }[] = [];
+  const published: unknown[] = [];
+  const ctx = {
+    now: () => 1000,
+    book: { commit: (_id: string, change: (draft: typeof lobby) => void) => { change(lobby); return Promise.resolve(lobby); } },
+    hub: { connected: () => ['m1', 'm2'], send: (to: { memberId: string }, message: unknown) => { sent.push({ memberId: to.memberId, message }); } },
+    publish: (next: unknown) => { published.push(next); },
+  };
+  return { ctx, sent, published };
+};
+
+describe('K1 I-190 a resumed room tells joined players its address', { tags: ['critical'] }, () => {
+  test('a gg room that woke on a new port updates the lobby room and sends the address in room.status', async () => {
+    const lobby = stoppedLobby();
+    const { ctx, sent, published } = contextWith(lobby);
+    await roomResumed(ctx as never, lobby as never, { id: 'r1', endpoint: WOKE } as never);
+    expect(lobby.room).toMatchObject({ state: 'hosting', host: 'archipelago.gg', port: 51234 });
+    expect(published).toEqual([lobby]);
+    expect(sent).toEqual([{ memberId: 'm1', message: { type: 'room.status', state: 'hosting', address: 'archipelago.gg:51234' } }]);
+  });
+
+  test('a lobby that follows another run sends nothing', async () => {
+    const lobby = { ...stoppedLobby(), sessionId: 'other' };
+    const { ctx, sent } = contextWith(lobby);
+    await roomResumed(ctx as never, lobby as never, { id: 'r1', endpoint: WOKE } as never);
+    expect(sent).toEqual([]);
+  });
+});

@@ -23,7 +23,7 @@ const stoppedRun = (patch: Partial<Session> = {}): Session => ({
 });
 
 const fakeHost = (start: SessionHost['start']): SessionHost => ({
-  kind: 'local', start, command: () => Promise.resolve(), onLog: () => () => undefined, onExit: () => undefined, stop: () => Promise.resolve(),
+  kind: 'local', start, resume: start, command: () => Promise.resolve(), onLog: () => () => undefined, onExit: () => undefined, stop: () => Promise.resolve(),
 });
 
 const serviceWith = (stored: Record<string, unknown>, start: SessionHost['start']) => {
@@ -35,13 +35,13 @@ const serviceWith = (stored: Record<string, unknown>, start: SessionHost['start'
 };
 
 describe('K1 I-189 a stopped room resumes on its own seed', { tags: ['critical'] }, () => {
-  test('only a stopped or failed local run with a seed can resume', () => {
+  test('only a stopped or failed run with a seed can resume', () => {
     expect(resumeBlock(stoppedRun())).toBeUndefined();
     expect(resumeBlock(stoppedRun({ status: 'failed' }))).toBeUndefined();
     expect(resumeBlock(stoppedRun({ status: 'hosting' }))).toMatch('already running');
     expect(resumeBlock(stoppedRun({ output: undefined }))).toMatch('no seed');
     expect(resumeBlock(stoppedRun({ status: 'generating' }))).toMatch('no seed');
-    expect(resumeBlock(stoppedRun({ snapshot: { ...SNAPSHOT, host: { kind: 'remote', serverId: 's' } } }))).toMatch('hosted on this computer');
+    expect(resumeBlock(stoppedRun({ snapshot: { ...SNAPSHOT, host: { kind: 'remote', serverId: 's' } } }))).toBeUndefined();
   });
 
   test('resume hosts the same seed file on the same port, keeps the lobby and the saved log', async () => {

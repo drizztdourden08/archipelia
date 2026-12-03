@@ -26,6 +26,7 @@ const sessionOf = (host: HostTarget, engine?: SessionEngine): Session => ({
 const fakeHost = (kind: HostTarget['kind']): SessionHost => ({
   kind,
   start: () => Promise.resolve({ host: 'h', port: 1 }),
+  resume: () => Promise.resolve({ host: 'h', port: 1 }),
   command: () => Promise.resolve(),
   onLog: () => () => undefined,
   stop: () => Promise.resolve(),

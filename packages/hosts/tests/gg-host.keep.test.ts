@@ -3,7 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import type { ServerSettings } from '@archipelia/model';
+import type { Endpoint, ServerSettings } from '@archipelia/model';
 import { createGgHost } from '../src';
 import type { SessionHost } from '../src';
 import { createFakeGgSite } from './fake-gg-site';
@@ -24,7 +24,7 @@ beforeEach(async () => {
 afterEach(() => rm(dir, { recursive: true, force: true }));
 
 const hostFor = (site: ReturnType<typeof createFakeGgSite>) =>
-  createGgHost({ ownerId: site.owner, baseUrl: site.base, pollMs: 5, stopTimeoutMs: 500, passwordTimeoutMs: 500, fetch: site.fetch });
+  createGgHost({ ownerId: site.owner, baseUrl: site.base, pollMs: 5, stopTimeoutMs: 500, passwordTimeoutMs: 500, wakeTimeoutMs: 500, fetch: site.fetch });
 
 const countingHost = (site: ReturnType<typeof createFakeGgSite>, onLogRead: () => void) =>
   createGgHost({
@@ -102,5 +102,31 @@ describe('S2 archipelago.gg host', { tags: ['standard'] }, () => {
     const lines = logText(host);
     expect(lines.filter((line) => line.includes('half'))).toEqual(['[t]: half a line with é']);
     expect(lines.filter((line) => line === '[t]: next')).toHaveLength(1);
+  });
+});
+
+const resume = (host: SessionHost, previous?: Endpoint) => host.resume({ sessionId: 's1', sessionDir: dir, seedFile, server, previous });
+
+const roomUrlOf = (site: ReturnType<typeof createFakeGgSite>) => `${site.base}/room/${site.room}`;
+
+describe('K1 I-190 a stopped archipelago.gg room wakes on resume', { tags: ['critical'] }, () => {
+  test('wakes the same room with no new upload or room, and returns the port it woke on', async () => {
+    const site = createFakeGgSite({ wakePort: 40123 });
+    const host = hostFor(site);
+    const endpoint = await resume(host, { host: 'gg.test', port: 38281, roomUrl: roomUrlOf(site) });
+    expect(endpoint).toEqual({ host: 'gg.test', port: 40123, roomUrl: roomUrlOf(site) });
+    expect(site.uploads).toEqual([]);
+    expect(site.stopped).toBe(false);
+    expect(logText(host).filter((line) => line.includes('Hosting game at'))).toEqual(['[t]: Hosting game at gg.test:40123']);
+    expect(logText(host).some((line) => line.includes('Strawberry'))).toBe(false);
+    await host.command('/players');
+    await host.stop();
+    expect(site.commands).toEqual(['/players', '/exit']);
+  });
+
+  test('a run with no stored room is refused before any call to archipelago.gg', async () => {
+    const site = createFakeGgSite({ wakePort: 40123 });
+    await expect(resume(hostFor(site), { host: 'gg.test', port: 38281 })).rejects.toThrow('no archipelago.gg room to wake');
+    expect(site.stopped).toBe(true);
   });
 });

@@ -18,13 +18,15 @@ const TAB: LiveTab = {
 };
 
 describe('K1 I-189 Run again on a stopped room is never silent', { tags: ['critical'] }, () => {
-  test('the stopped room a tab holds resumes in that tab', () => {
+  test('the stopped room a tab holds resumes in that tab, on this computer or a remote server', () => {
     expect(againPlan(runOf(), [TAB])).toEqual({ kind: 'resume', tabId: 'tab1' });
+    const remote = runOf({ snapshot: { ...newTemplate('t1'), host: { kind: 'remote', serverId: 's' } } });
+    expect(againPlan(remote, [TAB])).toEqual({ kind: 'resume', tabId: 'tab1' });
   });
 
   test('a held room that cannot resume is refused with a reason, not shown again unchanged', () => {
-    const remote = runOf({ snapshot: { ...newTemplate('t1'), host: { kind: 'remote', serverId: 's' } } });
-    expect(againPlan(remote, [TAB])).toEqual({ kind: 'blocked', reason: HELD_ROOM });
+    const roomless = runOf({ snapshot: { ...newTemplate('t1'), host: { kind: 'archipelago-gg' } } });
+    expect(againPlan(roomless, [TAB])).toEqual({ kind: 'blocked', reason: HELD_ROOM });
   });
 
   test('a run no tab holds, or a failed run, makes a new seed', () => {

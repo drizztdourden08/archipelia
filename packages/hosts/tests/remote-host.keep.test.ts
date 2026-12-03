@@ -88,6 +88,37 @@ describe('S2 remote host', { tags: ['standard'] }, () => {
   });
 });
 
+const resume = (host: SessionHost) =>
+  host.resume({ sessionId: 'abc-1', sessionDir: 'C:/local/abc-1', seedFile: 'C:/local/abc-1/AP_9.zip', server, previous: { host: 'box.example', port: 38281 } });
+
+const launched = (fake: ReturnType<typeof createFakeSsh>) => fake.calls.exec.some((cmd) => cmd.includes('mkfifo'));
+
+describe('K1 I-190 a remote room resumes in its own folder', { tags: ['critical'] }, () => {
+  test('restarts MultiServer in the same folder on the same zip and port, with no new upload', async () => {
+    const fake = createFakeSsh();
+    expect(await resume(hostWith(fake))).toEqual({ host: 'box.example', port: 38281 });
+    expect(fake.calls.uploads).toEqual([]);
+    expect(fake.calls.exec.some((cmd) => cmd.includes(`if [ ! -d ${dir} ]`))).toBe(true);
+    const launch = fake.calls.exec.find((cmd) => cmd.includes('mkfifo')) ?? '';
+    expect(launch).toContain(`/srv/ap/.venv/bin/python -u /srv/ap/MultiServer.py ${dir}/AP_9.zip --host 0.0.0.0 --port 38281`);
+  });
+
+  test('a folder gone from the server fails with a clear sentence and a log line, and launches nothing', async () => {
+    const fake = createFakeSsh({ roomState: 'gone' });
+    const host = hostWith(fake);
+    await expect(resume(host)).rejects.toThrow(`The room folder ${dir} is gone from the server.`);
+    expect(lines(host)).toContain(`The room folder ${dir} is gone from the server. Its saved progress cannot resume. Run again makes a new seed.`);
+    expect(launched(fake)).toBe(false);
+    expect(fake.calls.uploads).toEqual([]);
+  });
+
+  test('a seed file gone from the folder fails the same way', async () => {
+    const fake = createFakeSsh({ roomState: 'noseed' });
+    await expect(resume(hostWith(fake))).rejects.toThrow(`The seed file ${dir}/AP_9.zip is gone from the server.`);
+    expect(launched(fake)).toBe(false);
+  });
+});
+
 describe('S2 testServer', { tags: ['standard'] }, () => {
   test('reports every check and ignores the advisory linger check for the verdict', async () => {
     const fake = createFakeSsh({ probe: PROBE.replace('linger=yes', 'linger=no') });
