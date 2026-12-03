@@ -3,8 +3,8 @@ import type { LogPollerOptions } from './log-poller.type';
 import { MISSING_LOG } from './log-poller.constants';
 import { completeLines } from './complete-lines';
 
-const createLogPoller = ({ client, room, everyMs, onLine }: LogPollerOptions) => {
-  let offset = 0;
+const createLogPoller = ({ client, room, everyMs, onLine, from = 0 }: LogPollerOptions) => {
+  let offset = from;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let running = true;
   let lastError = '';

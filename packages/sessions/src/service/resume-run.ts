@@ -15,8 +15,8 @@ const resumableRun = async ({ deps }: ResumeRun, id: string): Promise<Session> =
   return run;
 };
 
-const portOf = (run: Session): number | undefined =>
-  run.endpoint?.port ?? (run.snapshot.host.kind === 'local' ? run.snapshot.host.port : undefined);
+const localPortOf = ({ snapshot, endpoint }: Session): number | undefined =>
+  (snapshot.host.kind === 'local' ? endpoint?.port ?? snapshot.host.port : undefined);
 
 const hostAgain = async (ctx: ResumeRun, stopped: Session, signal: AbortSignal): Promise<Session> => {
   const { deps, live, update, onExit } = ctx;
@@ -24,14 +24,14 @@ const hostAgain = async (ctx: ResumeRun, stopped: Session, signal: AbortSignal):
   try {
     const history = await deps.files.readJson<HostLogLine[]>(`${id}/${SERVER_LINES}`, []).catch(() => []);
     const session = await update(stopped, { status: 'starting', error: undefined });
-    const endpoint = await hostSession({ deps, live, signal, history }, session);
+    const endpoint = await hostSession({ deps, live, signal, history, resuming: { previous: stopped.endpoint } }, session);
     const hosting = await update(session, { status: 'hosting', endpoint });
     live.get(id)?.host.onExit?.(() => onExit(id));
     return hosting;
   } catch (err) {
     await live.get(id)?.host.stop().catch(() => undefined);
     live.delete(id);
-    const message = RESUME_TEXT.failed(err instanceof Error ? err.message : String(err), portOf(stopped));
+    const message = RESUME_TEXT.failed(err instanceof Error ? err.message : String(err), localPortOf(stopped));
     await update(stopped, { status: 'stopped', error: message });
     throw new Error(message, { cause: err });
   }

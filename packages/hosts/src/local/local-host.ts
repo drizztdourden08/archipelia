@@ -65,7 +65,7 @@ const createLocalHost = ({ runtime, port, bindHost = ALL_INTERFACES, advertiseHo
     child?.once('exit', listener);
   };
 
-  return { kind: 'local', start, command, onLog: hub.subscribe, onExit, stop };
+  return { kind: 'local', start, resume: start, command, onLog: hub.subscribe, onExit, stop };
 };
 
 export { createLocalHost };

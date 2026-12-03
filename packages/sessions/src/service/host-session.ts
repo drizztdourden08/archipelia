@@ -36,7 +36,8 @@ const hostSession = async (run: HostRun, session: Session) => {
   const sessionDir = deps.files.path(session.id);
   const seedFile = join(sessionDir, `output/${session.output?.zip}`);
   const password = bakesPassword(hostTarget) ? undefined : await roomPasswordOf(deps, session);
-  return target.start({ sessionId: session.id, sessionDir, seedFile, server, password, signal });
+  const input = { sessionId: session.id, sessionDir, seedFile, server, password, signal };
+  return run.resuming ? target.resume({ ...input, previous: run.resuming.previous }) : target.start(input);
 };
 
 export { hostSession };

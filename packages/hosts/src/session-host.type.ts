@@ -12,15 +12,18 @@ type HostStart = {
   signal?: AbortSignal;
 };
 
+type HostResume = HostStart & { previous?: Endpoint };
+
 type HostListener = (line: HostLogLine) => void;
 
 interface SessionHost {
   readonly kind: HostTarget['kind'];
   start: (input: HostStart) => Promise<Endpoint>;
+  resume: (input: HostResume) => Promise<Endpoint>;
   command: (cmd: string) => Promise<void>;
   onLog: (listener: HostListener) => () => void;
   onExit?: (listener: () => void) => void;
   stop: () => Promise<void>;
 }
 
-export type { HostListener, HostLogLine, HostStart, SessionHost };
+export type { HostListener, HostLogLine, HostResume, HostStart, SessionHost };

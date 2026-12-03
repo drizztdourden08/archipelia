@@ -5,6 +5,7 @@ type GgHostOptions = {
   pollMs?: number;
   passwordTimeoutMs?: number;
   stopTimeoutMs?: number;
+  wakeTimeoutMs?: number;
   fetch?: typeof fetch;
 };
 

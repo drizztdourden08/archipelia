@@ -15,7 +15,7 @@ const roomResumed = async (ctx: LobbyContext, lobby: Lobby, session: Session): P
     draft.closesAt = ctx.now() + ROOM_TTL_MS;
   });
   ctx.publish(resumed);
-  sendApproved(ctx.hub, resumed, { type: 'room.status', state: 'hosting' });
+  sendApproved(ctx.hub, resumed, { type: 'room.status', state: 'hosting', address: `${endpoint.host}:${endpoint.port}` });
 };
 
 export { roomResumed };
