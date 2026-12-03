@@ -1,19 +1,9 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
-import type { ServerEntry, ServerSettings } from '@archipelia/model';
-import { apVersionOfTest, createRemoteHost, testServer } from '../src';
+import { apVersionOfTest, testServer } from '../src';
 import type { SessionHost } from '../src';
 import { createFakeSsh, PROBE } from './fake-ssh-session';
-
-const server: ServerSettings = { hintCost: 10, releaseMode: 'auto', collectMode: 'auto', remainingMode: 'goal', autoShutdownMinutes: 0 };
-
-const entry: ServerEntry = {
-  id: 'srv', label: 'Box', host: 'box.example', port: 22, gamePort: 38281, apPath: '/srv/ap',
-  auth: { kind: 'ssh-key', username: 'ap', keyPath: 'k' },
-};
-
-const hostWith = (fake: ReturnType<typeof createFakeSsh>) =>
-  createRemoteHost({ entry, credentials: { privateKey: Buffer.from('k') }, onHostKey: () => true, connect: fake.connect, hostingTimeoutMs: 500, stopWaitSeconds: 1 });
+import { entry, hostWith, server } from './remote-kit';
 
 const start = (host: SessionHost, password?: string) =>
   host.start({ sessionId: 'abc-1', sessionDir: 'C:/local/abc-1', seedFile: 'C:/local/abc-1/AP_9.zip', server, password });
