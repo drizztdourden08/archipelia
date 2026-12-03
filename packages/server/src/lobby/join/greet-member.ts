@@ -19,6 +19,8 @@ const greetMember = async (ctx: LobbyContext, ref: MemberRef, link: LobbyLink, o
   ctx.publish(lobby);
   const started = await startedFor(ctx, lobby, ref.memberId);
   if (started) link.send(started);
+  const member = lobby.members.find((candidate) => candidate.id === ref.memberId);
+  if (lobby.room?.state === 'stopped' && member?.admission === 'approved') link.send({ type: 'room.status', state: 'stopped' });
 };
 
 export { greetMember };
