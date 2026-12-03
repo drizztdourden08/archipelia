@@ -19,4 +19,9 @@ const TEXT = {
   notInstalled: (game: string) => `${game} is not installed.`,
 } as const;
 
-export { CLOSE_RETRY_MAX_MS, CLOSE_RETRY_MS, HOST_NAME, PENDING_CLOSES_FILE, RUNNABLE_PHASES, TEXT };
+const FAILED_CALL = {
+  start: (sessionId: string) => `the session ${sessionId} did not start`,
+  resume: (runId: string) => `the room of run ${runId} did not resume`,
+} as const;
+
+export { CLOSE_RETRY_MAX_MS, CLOSE_RETRY_MS, FAILED_CALL, HOST_NAME, PENDING_CLOSES_FILE, RUNNABLE_PHASES, TEXT };

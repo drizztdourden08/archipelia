@@ -14,7 +14,7 @@ const TabResults = ({ tab, run }: TabResultsProps) => {
       <Callout tone="info">{RESULTS_TEXT.stopped}</Callout>
       {model.error && <ErrorCallout message={model.error} />}
       <ButtonRow>
-        <Button variant="primary" icon={<Icon name="refresh-cw" />} disabled={model.busy} onClick={model.runAgain}>{RESULTS_TEXT.again}</Button>
+        <Button variant="primary" icon={<Icon name="refresh-cw" />} disabled={model.busy} onClick={model.runAgain}>{model.label}</Button>
         <Button variant="secondary" onClick={() => openHistory(tab.sessionId)}>{RESULTS_TEXT.history}</Button>
         <Button variant="secondary" onClick={() => void closeTab(tab.tabId)}>{RESULTS_TEXT.close}</Button>
       </ButtonRow>

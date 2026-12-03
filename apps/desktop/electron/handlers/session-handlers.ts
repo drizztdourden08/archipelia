@@ -4,6 +4,8 @@ import type { HandlerGroup } from '@drizztdourden08/brock-electron/main';
 import { assertSafeName } from '@drizztdourden08/brock-core/storage';
 import { APP_CHANNELS } from '../../src/ipc/contract.constants';
 import { runJobId } from '@archipelia/model';
+import { loggedCall } from '../sessions/logged-call';
+import { FAILED_CALL } from '../sessions/sessions.constants';
 
 const sessionHandlers: HandlerGroup = {
   id: 'archipelia-sessions',
@@ -11,7 +13,10 @@ const sessionHandlers: HandlerGroup = {
     const { live, roomSecret, runJobs, runs, sessionFiles, sessions } = ctx.services;
     ctx.handle(APP_CHANNELS.sessionsList, () => runs.newest());
     ctx.handle(APP_CHANNELS.sessionsRun, (_event, template) => sessions.run(template));
-    ctx.handle(APP_CHANNELS.sessionsStart, (_event, sessionId, overrides) => live.start(sessionId, overrides));
+    ctx.handle(APP_CHANNELS.sessionsStart, (_event, sessionId, overrides) =>
+      loggedCall(ctx.log, FAILED_CALL.start(String(sessionId)), () => live.start(sessionId, overrides)));
+    ctx.handle(APP_CHANNELS.sessionsResume, (_event, id) =>
+      loggedCall(ctx.log, FAILED_CALL.resume(String(id)), () => sessions.resume(assertSafeName(id, 'session id'))));
     ctx.handle(APP_CHANNELS.sessionsRunLobby, (_event, tabId) => live.run(tabId));
     ctx.handle(APP_CHANNELS.liveList, () => live.list());
     ctx.handle(APP_CHANNELS.liveClose, (_event, tabId, mode) => live.close(tabId, mode));

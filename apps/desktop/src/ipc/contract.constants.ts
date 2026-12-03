@@ -59,6 +59,7 @@ const APP_CHANNELS = defineChannels({
   liveClose: invoke<(tabId: string, mode: LiveCloseMode) => Promise<{ closed: boolean }>>()('ap:live:close'),
   sessionsRoomPassword: invoke<(id: string) => Promise<string | null>>()('ap:sessions:roomPassword'),
   sessionsStop: invoke<(id: string) => Promise<Session | undefined>>()('ap:sessions:stop'),
+  sessionsResume: invoke<(id: string) => Promise<Session>>()('ap:sessions:resume'),
   sessionsCancel: invoke<(id: string) => Promise<void>>()('ap:sessions:cancel'),
   sessionsCommand: invoke<(id: string, cmd: string) => Promise<void>>()('ap:sessions:command'),
   sessionsLog: invoke<(id: string) => Promise<HostLogLine[]>>()('ap:sessions:log'),

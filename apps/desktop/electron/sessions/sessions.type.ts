@@ -3,7 +3,9 @@ import type { AdminLobby, DataFiles, SetPlayer, LobbySource, SessionTemplate } f
 import type { LiveTab } from '../../src/live/live.type';
 import type { HostPlayerSlot, LobbyRequest, LobbyServerStatus, PendingClose } from '../../src/lobbies/lobbies.type';
 
-type NetworkSwitch = { status: () => LobbyServerStatus; apply: (options: unknown) => Promise<unknown> };
+type MainLog = (message: string, level?: 'error') => void;
+
+type NetworkSwitch ={ status: () => LobbyServerStatus; apply: (options: unknown) => Promise<unknown> };
 
 type SessionLobbyDeps = {
   act: (request: LobbyRequest) => Promise<AdminLobby>;
@@ -37,4 +39,4 @@ type SyncPlan = { template: SessionTemplate; lobbyId: string; source: LobbySourc
 
 type StartPlan = Omit<SyncPlan, 'lobbyId'> & { lobbyId?: string };
 
-export type { CloserDeps, NetworkSwitch, RunPreparation, SessionLobbyDeps, StartPlan, SyncPlan };
+export type { CloserDeps, MainLog, NetworkSwitch, RunPreparation, SessionLobbyDeps, StartPlan, SyncPlan };

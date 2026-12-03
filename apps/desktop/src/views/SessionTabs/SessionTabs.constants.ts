@@ -20,6 +20,7 @@ const TAB_MENU = {
 const RESULTS_TEXT = {
   stopped: 'The room is stopped. Its seed and files stay in History.',
   again: 'Run again',
+  resume: 'Resume room',
   history: 'Open in History',
   close: 'Close tab',
 } as const;
