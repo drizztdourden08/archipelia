@@ -2,7 +2,16 @@
 import type { Lobby, Session } from '@archipelia/model';
 import type { LobbyContext } from '../lobby-context.type';
 import { ROOM_TTL_MS } from '../lobby.constants';
-import { sendApproved } from '../member/send-approved';
+import { memberRoomHost } from './member-room-host';
+
+const tellMembers = (ctx: LobbyContext, lobby: Lobby, roomHost: string, port: number) => {
+  for (const memberId of ctx.hub.connected(lobby.id)) {
+    if (lobby.members.find((member) => member.id === memberId)?.admission !== 'approved') continue;
+    const ref = { lobbyId: lobby.id, memberId };
+    const host = memberRoomHost({ target: lobby.options.room, roomHost, publicHost: ctx.deps.publicHost, reachedHost: ctx.hub.reachedHost(ref) });
+    ctx.hub.send(ref, { type: 'room.status', state: 'hosting', address: `${host}:${port}` });
+  }
+};
 
 const roomResumed = async (ctx: LobbyContext, lobby: Lobby, session: Session): Promise<void> => {
   const { endpoint } = session;
@@ -15,7 +24,7 @@ const roomResumed = async (ctx: LobbyContext, lobby: Lobby, session: Session): P
     draft.closesAt = ctx.now() + ROOM_TTL_MS;
   });
   ctx.publish(resumed);
-  sendApproved(ctx.hub, resumed, { type: 'room.status', state: 'hosting', address: `${endpoint.host}:${endpoint.port}` });
+  tellMembers(ctx, resumed, endpoint.host, endpoint.port);
 };
 
 export { roomResumed };
