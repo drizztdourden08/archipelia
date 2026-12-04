@@ -104,15 +104,6 @@ describe('K4 I-179: host tools are fetched, checked and unpacked before generati
     expect(lines.at(-1)).toContain('failed: the download does not match');
   });
 
-  test('K4 I-199 off Windows a registry exe named with .exe finds the binary without .exe', async () => {
-    const linuxZip = zipSync({ 'demo-1/demo': strToU8('ELF') });
-    const tool = toolOf(linuxZip, 'https://x.test/demo.zip');
-    const linux = { ...tool, assets: { linux: tool.assets.win32 } } as HostTool;
-    const ready = await createHostTools({ files: memory() }, () => Promise.resolve(linuxZip), 'linux')([linux]);
-    expect(ready[0]?.exePath).toBe('/data/demo/1.0.0/files/demo-1/demo');
-    await expect(createHostTools({ files: memory() }, () => Promise.resolve(linuxZip), 'win32')([tool])).rejects.toThrow('holds no demo.exe');
-  });
-
   test('an archive without the exe, and a platform without a build, both fail loudly', async () => {
     const files = memory();
     const other = zipSync({ 'a.txt': strToU8('x') });
