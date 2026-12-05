@@ -1,18 +1,14 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
 import { adminHandlers } from '../../src/listener/admin/admin-handlers';
-import { createLobbyService } from '../../src/lobby/create-lobby-service';
-import { fakeTrust, testDeps } from '../../src/testing';
 import { engine, startService } from './security-kit';
-
-const ROOM = { seed: '1', zip: 'z', host: 'h', port: 1, tls: 'no', files: [] } as const;
+import { ROOM, runnerService } from './runner-service';
 
 const lobbyWith = async (state?: 'stopped', resume: (id: string) => Promise<unknown> = () => Promise.resolve(), sessionId: string | null = 's1') => {
   const kit = await startService();
   const lobby = await kit.service.create({ name: 'Friday', engine });
   await kit.store.save({ ...lobby, phase: 'hosting', ...(sessionId ? { sessionId } : {}), ...(state ? { room: { ...ROOM, state } } : {}) });
-  const base = testDeps({ store: kit.store, output: kit.domains.domain('sessions'), root: kit.dataDir, trust: fakeTrust('active'), run: () => Promise.reject(new Error('none')) });
-  const service = createLobbyService({ ...base, runner: { ...base.runner, resume } });
+  const service = runnerService(kit, { resume });
   return { kit, lobbyId: lobby.id, service };
 };
 

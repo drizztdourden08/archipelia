@@ -1,13 +1,9 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
 import { parseRegistry } from '../src/registry/parse-registry';
+import { client } from './demo-client';
 
 const release = { repo: 'owner/repo', world: 'a.apworld', manifest: 'a.apworld.json', bundle: 'a.apworld.sigstore.json' };
-
-const client = {
-  id: 'demo', name: 'Demo', homepage: 'https://example.com', games: ['Demo Game'], status: 'active',
-  trust: { method: 'github-attestation', repo: 'owner/repo', workflow: '.github/workflows/release.yml', refs: ['refs/heads/main'], issuer: 'https://token.actions.githubusercontent.com' },
-};
 
 const game = (patch: Record<string, unknown> = {}) => ({
   game: 'Demo Game', module: 'demo_game', displayName: 'Demo Game', home: 'https://example.com', tags: [], client: 'demo', release, ...patch,

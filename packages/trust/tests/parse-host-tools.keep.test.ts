@@ -1,11 +1,7 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
 import { parseRegistry } from '../src/registry/parse-registry';
-
-const client = {
-  id: 'demo', name: 'Demo', homepage: 'https://example.com', games: ['Demo Game'], status: 'active',
-  trust: { method: 'github-attestation', repo: 'owner/repo', workflow: '.github/workflows/release.yml', refs: ['refs/heads/main'], issuer: 'https://token.actions.githubusercontent.com' },
-};
+import { client } from './demo-client';
 
 const asset = { url: 'https://example.com/demo-1.0.0.zip', size: 10, sha256: 'a'.repeat(64) };
 

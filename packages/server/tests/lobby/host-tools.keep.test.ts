@@ -6,9 +6,9 @@ import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { describe, expect, test } from 'vitest';
 import { strToU8, zipSync } from 'fflate';
-import type { DataFiles } from '@archipelia/model';
 import type { HostTool } from '@archipelia/trust';
 import { createHostTools } from '../../src/lobby/host-tools/create-host-tools';
+import { memory } from './memory-files';
 
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
 
@@ -25,24 +25,6 @@ const tarOf = (files: Record<string, string>): Uint8Array => {
     blocks.push(header, Buffer.concat([Buffer.from(text), Buffer.alloc((512 - (text.length % 512)) % 512)]));
   }
   return gzipSync(Buffer.concat([...blocks, Buffer.alloc(1024)]));
-};
-
-const memory = (): DataFiles & { bytes: Map<string, Uint8Array> } => {
-  const bytes = new Map<string, Uint8Array>();
-  const json = new Map<string, unknown>();
-  return {
-    bytes,
-    path: (rel = '') => `/data/${rel}`,
-    exists: (rel) => Promise.resolve(bytes.has(rel) || json.has(rel)),
-    readJson: <T,>(rel: string, fallback: T) => Promise.resolve(json.has(rel) ? (json.get(rel) as T) : fallback),
-    writeJson: (rel, value) => Promise.resolve(void json.set(rel, value)),
-    readText: () => Promise.resolve(null),
-    writeText: () => Promise.resolve(),
-    readBytes: (rel) => Promise.resolve(bytes.get(rel) ?? null),
-    writeBytes: (rel, data) => Promise.resolve(void bytes.set(rel, data)),
-    list: () => Promise.resolve([]),
-    remove: (rel) => Promise.resolve(void [...bytes.keys()].filter((key) => key.startsWith(rel)).forEach((key) => bytes.delete(key))),
-  };
 };
 
 const toolOf = (archive: Uint8Array, url: string, patch: { size?: number; sha256?: string } = {}): HostTool => ({
