@@ -10,7 +10,10 @@ const createKnownLobbyStore = (files: DataFiles): KnownLobbies => {
   const records = createRecordStore<KnownLobby>(files, KNOWN_LOBBIES_DIR);
   const idOf = (host: string, port: number) => `${host.toLowerCase().replace(UNSAFE_NAME, '_')}_${port}`;
 
-  const find = async (target: ServerTarget) => (await records.get(idOf(target.host, target.port)))?.sha256;
+  const find = async (target: ServerTarget) => {
+    const known = await records.get(idOf(target.host, target.port));
+    return known && known.host.toLowerCase() === target.host.toLowerCase() && known.port === target.port ? known.sha256 : undefined;
+  };
 
   const trust = async (host: string, port: number, sha256: string) => {
     await records.put({ id: idOf(host, port), host, port, sha256: normalizePin(sha256) });
