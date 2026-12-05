@@ -1,7 +1,7 @@
 /* @layer electron-main @kind types */
 import type { ClientInfo, ProtocolMessage } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { SocketTransport } from '@drizztdourden08/archipelia-lobby-protocol/node';
-import type { DataFiles, InstalledGame } from '@archipelia/model';
+import type { DataFiles, InstalledGame, WorldAttestation } from '@archipelia/model';
 import type { Core } from '@archipelia/server';
 import type { PlayerSources } from '@archipelia/sessions/players';
 import type { JoinState, JoinView } from '../../src/joins/joins.type';
@@ -20,7 +20,7 @@ type LobbyLink = {
   close: (code?: number) => void;
 };
 
-type JoinWorld = { module: string; worldVersion: string; sha256: string; size: number; path: string };
+type JoinWorld = { module: string; worldVersion: string; sha256: string; size: number; path: string; attestation?: WorldAttestation };
 
 type JoinYaml = { text: string; sha256: string; size: number };
 

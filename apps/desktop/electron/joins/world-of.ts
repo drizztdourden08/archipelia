@@ -11,7 +11,8 @@ const worldOf = async (game: InstalledGame, deps: RecordDeps): Promise<JoinWorld
   const path = await deps.worldPath(game);
   const bytes = await deps.readWorld(path);
   const module = basename(path, APWORLD_EXTENSION);
-  return { module, worldVersion: worldVersionOf(bytes, module, game.schema.worldVersion), sha256: sha256Hex(bytes), size: bytes.length, path };
+  const attestation = game.trust?.state === 'verified' ? game.trust.attestation : undefined;
+  return { module, worldVersion: worldVersionOf(bytes, module, game.schema.worldVersion), sha256: sha256Hex(bytes), size: bytes.length, path, ...(attestation ? { attestation } : {}) };
 };
 
 export { worldOf };

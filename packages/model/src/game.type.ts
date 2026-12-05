@@ -29,7 +29,9 @@ type FirstPartyRelease = {
   builds?: FirstPartyBuild[];
 };
 
-type WorldTrust = { state: 'verified' | 'unverified'; detail: string };
+type WorldAttestation = { client: string; name: string; bundle: Record<string, unknown> };
+
+type WorldTrust = { state: 'verified' | 'unverified'; detail: string; attestation?: WorldAttestation };
 
 type WorldOrigin = { repoId: number; repo: string };
 
@@ -75,4 +77,4 @@ type InstalledGame = {
   playerFile?: PlayerFile;
 };
 
-export type { CatalogEntry, CatalogVersion, DiscoveredWorld, FirstPartyBuild, FirstPartyRelease, FuzzVerdict, GameSource, InstalledGame, InstalledRelease, PlayerFile, Stability, WorldLayout, WorldOrigin, WorldTrust };
+export type { CatalogEntry, CatalogVersion, DiscoveredWorld, FirstPartyBuild, FirstPartyRelease, FuzzVerdict, GameSource, InstalledGame, InstalledRelease, PlayerFile, Stability, WorldAttestation, WorldLayout, WorldOrigin, WorldTrust };

@@ -13,7 +13,10 @@ const vetRelease = async ({ entry, bytes, bundleUrl, trust, fetch: request }: Ve
   if (bundle === null) return { state: 'unverified', detail: UNVERIFIED_DETAIL };
   const verdict = verifyWorld(bytes, bundle, vetted.client, await vetted.trust.root());
   if (!verdict.ok) throw new Error(`${entry.displayName} is refused: ${verdict.detail}`);
-  return { state: 'verified', detail: `Verified: signed by ${verdict.signer.repo} (${verdict.signer.workflow})` };
+  return {
+    state: 'verified', detail: `Verified: signed by ${verdict.signer.repo} (${verdict.signer.workflow})`,
+    attestation: { client: vetted.client.id, name: vetted.client.name, bundle: bundle as Record<string, unknown> },
+  };
 };
 
 export { vetRelease };
