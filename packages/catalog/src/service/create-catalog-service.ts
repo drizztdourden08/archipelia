@@ -79,12 +79,10 @@ const createCatalogService = ({ games: files, cache, engineDir, fetch: fetchFn, 
     }
     const { entry, latest: current } = await indexEntry(request.apworld);
     assertRepoAccepted(entry, request.acceptRepoId, entry.discovered ? await readInstalled(files, entry.apworld) : null);
-    const installed = await installWorld({
+    return raiseLatest(latest, await installWorld({
       ...base, ...(await chosen(request, entry, current)), trust: { clients: current.firstParty.clients, root },
       ...consent, ...(fetchFn ? { fetch: fetchFn } : {}),
-    });
-    raiseLatest(latest, installed);
-    return installed;
+    }));
   };
 
   const packages = async (request: InstallRequest): Promise<PackagePreview> => {

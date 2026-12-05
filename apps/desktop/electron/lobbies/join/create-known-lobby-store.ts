@@ -12,7 +12,7 @@ const createKnownLobbyStore = (files: DataFiles): KnownLobbies => {
 
   const find = async (target: ServerTarget) => {
     const known = await records.get(idOf(target.host, target.port));
-    return known && known.host.toLowerCase() === target.host.toLowerCase() && known.port === target.port ? known.sha256 : undefined;
+    return known?.host.toLowerCase() === target.host.toLowerCase() && known.port === target.port ? known.sha256 : undefined;
   };
 
   const trust = async (host: string, port: number, sha256: string) => {

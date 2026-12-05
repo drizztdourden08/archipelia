@@ -1,7 +1,7 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
 import type { CatalogEntry, InstalledGame } from '@archipelia/model';
-import { toastLabel } from '../../src/views/GameStore/behavior/release-label';
+import { toastLabel } from '../../src/views/GameStore/behavior/toast-label';
 
 const entry = { apworld: 'relic', firstParty: { bundleUrl: 'https://x/b', appVersion: '0.5.1', worldVersion: '0.1.0' } } as CatalogEntry;
 const installed = (patch: Partial<InstalledGame> = {}) => ({ apworld: 'relic', version: '0.1.0', ...patch }) as InstalledGame;

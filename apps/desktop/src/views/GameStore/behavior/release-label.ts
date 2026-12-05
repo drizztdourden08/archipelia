@@ -11,9 +11,4 @@ const installedLabel = (entry: CatalogEntry, installed: InstalledGame): string =
   return installed.version === worldVersionOf(entry) ? app : installed.version;
 };
 
-const toastLabel = (installed: InstalledGame, entry?: CatalogEntry): string => {
-  if (entry) return installedLabel(entry, installed);
-  return installed.release?.tag ? tagLabel(installed.release.tag) : installed.version;
-};
-
-export { installedLabel, toastLabel };
+export { installedLabel, tagLabel };
