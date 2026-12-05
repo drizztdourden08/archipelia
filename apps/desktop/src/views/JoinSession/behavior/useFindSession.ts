@@ -5,7 +5,7 @@ import { failWith } from '../../../hooks/fail-with';
 import { useLanServers } from '../../../hooks/useLanServers';
 import { appApi } from '../../../ipc/app-api';
 import { joinAddress } from '../../../lobbies/join-address';
-import type { LanEntry, LobbyProbe } from '../../../lobbies/lobbies.type';
+import type { LanEntry, LobbyProbe, UntrustedCertificate } from '../../../lobbies/lobbies.type';
 import { FAILURE } from '../JoinSession.constants';
 
 const useFindSession = () => {
@@ -27,6 +27,11 @@ const useFindSession = () => {
 
   const check = () => guard('probe', failWith(FAILURE.probe, async () => { setProbe(await appApi().lobbyProbe(address, code)); }));
 
+  const trust = (certificate: UntrustedCertificate) => guard('trust', failWith(FAILURE.trust, async () => {
+    await appApi().lobbyTrust(certificate.host, certificate.port, certificate.sha256);
+    setProbe(await appApi().lobbyProbe(address, code));
+  }));
+
   return {
     looking, toggleLooking: () => setLooking((now) => !now),
     servers: others,
@@ -35,9 +40,10 @@ const useFindSession = () => {
     setCode: (value: string) => edit(() => setCode(value)),
     pick: (server: LanEntry) => edit(() => setAddress(`${server.host}:${server.port}`)),
     canCheck: address.trim() !== '' && code.trim() !== '' && addressProblem === null,
-    check,
+    check, trust, cancelTrust: () => setProbe(null),
     checking: isBusy('probe'),
-    error: errorOf('probe'),
+    trusting: isBusy('trust'),
+    error: errorOf('probe') ?? errorOf('trust'),
   };
 };
 

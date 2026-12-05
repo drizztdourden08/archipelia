@@ -1,7 +1,7 @@
 /* @layer electron-main @kind types */
 import type { SecretReader } from '@archipelia/hosts';
 import type { Core, LobbyEndpoint, LobbyListen } from '@archipelia/server';
-import type { LanEntry, LobbyServerOptions, LobbyServerState } from '../../src/lobbies/lobbies.type';
+import type { LanEntry, LobbyServerOptions, LobbyServerState, ServerTarget } from '../../src/lobbies/lobbies.type';
 import type { AdminLobby, DataFiles } from '@archipelia/model';
 import type { LobbyEvent } from '../../src/lobbies/lobbies.type';
 import type { createLobbyServerStore } from './create-lobby-server-store';
@@ -72,6 +72,13 @@ type LobbyServicesDeps = Omit<LobbyServerDeps, 'files'> & {
   onLan: (servers: LanEntry[]) => void;
 };
 
+type KnownLobby = { id: string; host: string; port: number; sha256: string };
+
+type KnownLobbies = {
+  find: (target: ServerTarget) => Promise<string | undefined>;
+  trust: (host: string, port: number, sha256: string) => Promise<void>;
+};
+
 type RemoteOptions = { url: string; token: string; certSha256?: string };
 
-export type { AdminChannel, AdminLink, AdminMessage, LanBrowserDeps, LinkEvent, ListenerCell, LobbyServerDeps, LobbyServicesDeps, RegistryDeps, RemoteOptions, RequestBook, Waiter };
+export type { AdminChannel, AdminLink, AdminMessage, LanBrowserDeps, LinkEvent, KnownLobbies, KnownLobby, ListenerCell, LobbyServerDeps, LobbyServicesDeps, RegistryDeps, RemoteOptions, RequestBook, Waiter };

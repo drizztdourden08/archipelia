@@ -5,6 +5,7 @@ import type { DataFiles, InstalledGame, WorldAttestation } from '@archipelia/mod
 import type { Core } from '@archipelia/server';
 import type { PlayerSources } from '@archipelia/sessions/players';
 import type { JoinState, JoinView } from '../../src/joins/joins.type';
+import type { KnownLobbies } from '../lobbies/lobbies.type';
 
 type LinkMessage = ProtocolMessage;
 
@@ -74,7 +75,7 @@ type RecordDeps = {
   now: number;
 };
 
-type JoinServicesDeps = { core: Core; files: DataFiles; name: string; version: string; emit: (view: JoinView) => void; log: (message: string) => void };
+type JoinServicesDeps = { core: Core; files: DataFiles; pins: KnownLobbies; name: string; version: string; emit: (view: JoinView) => void; log: (message: string) => void };
 
 type JoinHandlers = { [Type in LinkMessage['type']]?: (run: JoinRun, message: Extract<LinkMessage, { type: Type }>) => Promise<unknown> };
 

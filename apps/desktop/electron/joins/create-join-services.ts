@@ -11,9 +11,9 @@ import { createJoinService } from './create-join-service';
 
 const readWorld = async (path: string) => new Uint8Array(await readFile(path));
 
-const createJoinServices = ({ core, files, name, version, emit, log }: JoinServicesDeps) => {
+const createJoinServices = ({ core, files, pins, name, version, emit, log }: JoinServicesDeps) => {
   const service = createJoinService({
-    files, connect: connectJoin, readWorld, client: clientInfo(name, version), emit,
+    files, connect: (address) => connectJoin(address, pins), readWorld, client: clientInfo(name, version), emit,
     engineAp: () => core.runtime().then((runtime) => runtime.apVersion, () => undefined),
   });
   const request = async (input: JoinRequest) => service.start(await buildJoinRecord(input, {

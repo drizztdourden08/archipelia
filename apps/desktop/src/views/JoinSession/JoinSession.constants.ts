@@ -22,6 +22,9 @@ const TEXT = {
   noGames: 'No game installed yet. Add games in Games first.',
   noJoins: 'You have not joined a session yet.',
   joined: 'Joined sessions',
+  untrusted: 'This server uses its own certificate. Check that this fingerprint matches the one the host shared, then trust it.',
+  trust: 'Trust and continue',
+  cancelTrust: 'Cancel',
   versionMismatch: (lobbyAp: string, localAp: string) =>
     `This session runs Archipelago ${lobbyAp}. This computer runs Archipelago ${localAp}. Install Archipelago ${lobbyAp} in Engine, then join again.`,
 } as const;
@@ -35,6 +38,7 @@ const PROBLEM = {
 
 const FAILURE = {
   probe: 'Could not look at the session.',
+  trust: 'Could not trust the certificate.',
   join: 'Could not join the session.',
   file: 'Could not import that player file.',
   load: 'Could not load the sessions you joined.',

@@ -6,8 +6,11 @@ import { TEXT } from '../../JoinSession.constants';
 import type { FindPanelProps } from '../../JoinSession.type';
 import { FoundServers } from '../FoundServers';
 import { ProbeResult } from '../ProbeResult';
+import { UntrustedNotice } from '../UntrustedNotice';
 
-const FindPanel = ({ model, localAp }: FindPanelProps) => (
+const FindPanel = ({ model, localAp }: FindPanelProps) => {
+  const untrusted = model.probe?.untrusted;
+  return (
   <PanelContainer title="Find the session">
     <Stack gap="sm">
       <Text variant="caption">{TEXT.intro}</Text>
@@ -27,9 +30,11 @@ const FindPanel = ({ model, localAp }: FindPanelProps) => (
         <Button variant="secondary" loading={model.checking} disabled={!model.canCheck} onClick={() => void model.check()}>Look at the session</Button>
       </Flex>
       {model.error && <ErrorCallout message={model.error} />}
-      {model.probe && <ProbeResult probe={model.probe} localAp={localAp} />}
+      {untrusted && <UntrustedNotice certificate={untrusted} busy={model.trusting} onTrust={() => void model.trust(untrusted)} onCancel={model.cancelTrust} />}
+      {model.probe && !untrusted && <ProbeResult probe={model.probe} localAp={localAp} />}
     </Stack>
   </PanelContainer>
-);
+  );
+};
 
 export { FindPanel };

@@ -67,7 +67,7 @@ const createAppServices = async (ctx: MainContext) => {
     onLan: (servers) => ctx.emit(APP_CHANNELS.onLanServers, servers),
   });
   const joins = createJoinServices({
-    core, files: ctx.storage.domain(DOMAIN.joins), name: product.name, version, log: ctx.log,
+    core, files: ctx.storage.domain(DOMAIN.joins), pins: lobbies.knownLobbies, name: product.name, version, log: ctx.log,
     emit: (view) => ctx.emit(APP_CHANNELS.onJoinEvent, view),
   });
   const { lobbyServer } = lobbies;

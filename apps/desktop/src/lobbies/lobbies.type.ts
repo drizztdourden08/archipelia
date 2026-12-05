@@ -51,8 +51,11 @@ type ServerTarget = { secure: boolean; host: string; port: number };
 
 type JoinAddress = { target: ServerTarget } | { problem: string };
 
+type UntrustedCertificate = { kind: 'untrusted-certificate'; host: string; port: number; sha256: string };
+
 type LobbyProbe = {
   ok: boolean;
+  untrusted?: UntrustedCertificate;
   message: string;
   name?: string;
   ap?: string;
@@ -71,5 +74,5 @@ type HostPlayerSlot = { name: string; game: string; yaml: string; worldVersion: 
 
 export type {
   EntryStatus, HostPlayerSlot, JoinAddress, LanEntry, LobbyEvent, LobbyProbe, LobbyRequest, LobbyReviewHost, LobbyReviewPlay, LobbyServerOptions, LobbyServerState,
-  LobbyServerStatus, LobbyServerTest, LobbyServerView, PendingClose, SeatLeftOut, ServerInfo, ServerPlace, ServerTarget, SessionReach,
+  LobbyServerStatus, LobbyServerTest, LobbyServerView, PendingClose, SeatLeftOut, ServerInfo, ServerPlace, ServerTarget, SessionReach, UntrustedCertificate,
 };

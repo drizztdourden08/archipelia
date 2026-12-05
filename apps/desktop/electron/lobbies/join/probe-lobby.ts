@@ -2,17 +2,19 @@
 import { normalizeLobbyCode, PROTOCOL_NAME, SUPPORTED_PROTOCOL_VERSIONS } from '@drizztdourden08/archipelia-lobby-protocol';
 import { joinAddress } from '../../../src/lobbies/join-address';
 import type { LobbyProbe } from '../../../src/lobbies/lobbies.type';
+import type { KnownLobbies } from '../lobbies.type';
 import { openLobbyTransport } from './open-lobby-transport';
 import { BAD_CODE, CLOSED_BEFORE_ANSWER, NO_ANSWER, PROBE_TIMEOUT_MS, PROBE_UNREACHABLE } from './join.constants';
 import { readReply } from './read-reply';
+import { untrustedOf } from './untrusted-of';
 
-const probeLobby = async (address: string, code: string): Promise<LobbyProbe> => {
+const probeLobby = async (address: string, code: string, pins?: KnownLobbies): Promise<LobbyProbe> => {
   const parsed = joinAddress(address);
   if ('problem' in parsed) return { ok: false, message: parsed.problem };
   const normal = normalizeLobbyCode(code);
   if (!normal) return { ok: false, message: BAD_CODE };
   try {
-    const transport = await openLobbyTransport(parsed.target);
+    const transport = await openLobbyTransport(parsed.target, pins);
     return await new Promise<LobbyProbe>((resolve) => {
       const done = (probe: LobbyProbe) => {
         clearTimeout(timer);
@@ -31,7 +33,9 @@ const probeLobby = async (address: string, code: string): Promise<LobbyProbe> =>
       }));
     });
   } catch (error) {
-    return { ok: false, message: error instanceof Error && error.message !== '' ? error.message : PROBE_UNREACHABLE };
+    const message = error instanceof Error && error.message !== '' ? error.message : PROBE_UNREACHABLE;
+    const untrusted = untrustedOf(error);
+    return untrusted ? { ok: false, message, untrusted } : { ok: false, message };
   }
 };
 

@@ -85,6 +85,7 @@ const APP_CHANNELS = defineChannels({
   lobbyServersTest: invoke<(id: string) => Promise<LobbyServerTest>>()('ap:lobby:serversTest'),
   lanBrowse: invoke<(on: boolean) => Promise<LanEntry[]>>()('ap:lan:browse'),
   lobbyProbe: invoke<(address: string, code: string) => Promise<LobbyProbe>>()('ap:lobby:probe'),
+  lobbyTrust: invoke<(host: string, port: number, sha256: string) => Promise<void>>()('ap:lobby:trust'),
   lobbyPendingCloses: invoke<() => Promise<PendingClose[]>>()('ap:lobby:pendingCloses'),
   lobbyReviewPlay: invoke<(request: LobbyReviewPlay) => Promise<{ ok: boolean; failure?: string }>>()('ap:lobby:reviewPlay'),
   lobbyReviewHostDone: invoke<(id: number) => Promise<void>>()('ap:lobby:reviewHostDone'),

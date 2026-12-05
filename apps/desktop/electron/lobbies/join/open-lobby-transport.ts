@@ -2,11 +2,12 @@
 import { LOBBY_PATH } from '@drizztdourden08/archipelia-lobby-protocol';
 import { createSocketTransport } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import type { ServerTarget } from '../../../src/lobbies/lobbies.type';
-import { openSocket } from '../remote/open-socket';
+import type { KnownLobbies } from '../lobbies.type';
 import { upgradeSocket } from '../remote/upgrade-socket';
+import { openTrustedSocket } from './open-trusted-socket';
 
-const openLobbyTransport = async (target: ServerTarget) => {
-  const socket = await openSocket(target);
+const openLobbyTransport = async (target: ServerTarget, pins?: KnownLobbies) => {
+  const socket = await openTrustedSocket(target, pins);
   await upgradeSocket(socket, target, LOBBY_PATH);
   return createSocketTransport(socket, { client: true });
 };
