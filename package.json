@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Archipelia: the Archipelago multiworld workflow in one app. Games store, presets, sessions, an invisible generator and embedded servers.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/drizztdourden08/archipelia.git"

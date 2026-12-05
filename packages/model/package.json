@@ -4,7 +4,7 @@
   "description": "Archipelia's data model: games and the catalog, option schemas, presets, sessions, hosts, servers and the engine.",
   "type": "module",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=24"
   },

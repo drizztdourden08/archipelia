@@ -4,7 +4,7 @@
   "description": "Builds the Archipelia engine: a standalone Python with the pinned Archipelago source and its dependencies.",
   "type": "module",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=24"
   },

@@ -4,7 +4,7 @@
   "description": "Archipelia sessions: templates, run history, player files, and the service that takes a session from generate to hosting.",
   "type": "module",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=24"
   },

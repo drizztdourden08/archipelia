@@ -4,7 +4,7 @@
   "description": "Archipelia engine: runs the bundled Archipelago generator and option introspection as hidden child processes.",
   "type": "module",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=24"
   },

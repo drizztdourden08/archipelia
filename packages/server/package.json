@@ -4,7 +4,7 @@
   "description": "Archipelia server: the core (engine, catalog, sessions, hosts and runs) built from ports, with no Electron in it. The lobby service and listener grow here.",
   "type": "module",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=24"
   },

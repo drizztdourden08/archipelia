@@ -4,7 +4,7 @@
   "description": "Builds a published Archipelia library package: esbuild for the JavaScript, tsc for the declarations.",
   "type": "module",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=24"
   },

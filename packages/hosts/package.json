@@ -4,7 +4,7 @@
   "description": "Archipelia hosts: where a session's server runs. Local, archipelago.gg and remote, behind one interface.",
   "type": "module",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=24"
   },
