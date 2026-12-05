@@ -27,7 +27,7 @@ const useInstallActions = ({ guard, rows }: InstallActionsParams) => {
     if (!trusted) return false;
     const ready = await consentedRequest({ request: trusted, title, preview: (asked) => appApi().gamesPackages(asked), ask });
     if (!ready) return false;
-    toastInstalled(await install(ready));
+    toastInstalled(await install(ready), row?.entry);
     return true;
   }, [ask, install]);
 

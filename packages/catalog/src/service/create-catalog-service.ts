@@ -29,6 +29,7 @@ import type { CatalogServiceDeps, CatalogView, InstallRequest, Latest } from './
 import { CACHE_DIR } from './catalog-service.constants';
 import { viewOf } from './view-of';
 import { createReleasePort } from './create-release-port';
+import { raiseLatest } from './raise-latest';
 import { createReleaseReader } from '../versions/create-release-reader';
 
 const createCatalogService = ({ games: files, cache, engineDir, fetch: fetchFn, trustRoot, build, buildSandbox, tools, log }: CatalogServiceDeps) => {
@@ -78,10 +79,12 @@ const createCatalogService = ({ games: files, cache, engineDir, fetch: fetchFn, 
     }
     const { entry, latest: current } = await indexEntry(request.apworld);
     assertRepoAccepted(entry, request.acceptRepoId, entry.discovered ? await readInstalled(files, entry.apworld) : null);
-    return installWorld({
+    const installed = await installWorld({
       ...base, ...(await chosen(request, entry, current)), trust: { clients: current.firstParty.clients, root },
       ...consent, ...(fetchFn ? { fetch: fetchFn } : {}),
     });
+    raiseLatest(latest, installed);
+    return installed;
   };
 
   const packages = async (request: InstallRequest): Promise<PackagePreview> => {
