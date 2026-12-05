@@ -29,7 +29,7 @@ const fakeHost = (start: SessionHost['start']): SessionHost => ({
 const serviceWith = (stored: Record<string, unknown>, start: SessionHost['start']) => {
   const files = runFiles(stored);
   const runs = createRunStore(files);
-  const hostFor = vi.fn(() => Promise.resolve(fakeHost(start)));
+  const hostFor = vi.fn((_binding: unknown) => Promise.resolve(fakeHost(start)));
   const deps = { files, runs, hostFor, runtime: () => Promise.resolve(runtimeOf('ap-0.6.8', '0.6.8')), resolveSecret: () => Promise.resolve(null), emit: () => undefined };
   return { service: createSessionService(deps as never), runs, hostFor };
 };
