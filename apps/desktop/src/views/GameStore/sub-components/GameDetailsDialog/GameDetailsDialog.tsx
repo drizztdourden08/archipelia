@@ -16,9 +16,13 @@ import type { GameDetailsDialogProps } from './GameDetailsDialog.type';
 
 const GameDetailsDialog = ({ row, handlers, onClose }: GameDetailsDialogProps) => {
   const { apworld, source, displayName } = row.entry;
-  const found = useEnrichStore((state) => state.found[enrichKey({ apworld, source })]);
+  const key = enrichKey({ apworld, source });
+  const found = useEnrichStore((state) => state.found[key]);
+  const asked = useEnrichStore((state) => Boolean(state.asked[key]));
   const ask = useEnrichStore((state) => state.ask);
-  useEffect(() => ask({ apworld, source }), [ask, apworld, source]);
+  useEffect(() => {
+    if (!asked) ask({ apworld, source });
+  }, [asked, ask, apworld, source]);
 
   const { view, pick, choose } = useVersionPick(row);
   const busy = busyOf(row, handlers);

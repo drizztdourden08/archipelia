@@ -13,11 +13,13 @@ const GameRowCard = ({ row, handlers }: GameRowCardProps) => {
   const holder = useRef<HTMLElement>(null);
   const seen = useInView(holder, { dwell: SEEN_DWELL_MS, once: true });
   const { apworld, source } = row.entry;
-  const found = useEnrichStore((state) => state.found[enrichKey({ apworld, source })]);
+  const key = enrichKey({ apworld, source });
+  const found = useEnrichStore((state) => state.found[key]);
+  const asked = useEnrichStore((state) => Boolean(state.asked[key]));
   const ask = useEnrichStore((state) => state.ask);
   useEffect(() => {
-    if (seen) ask({ apworld, source });
-  }, [seen, ask, apworld, source]);
+    if (seen && !asked) ask({ apworld, source });
+  }, [seen, asked, ask, apworld, source]);
 
   return (
     <Box ref={holder} className="game-store__anchor">
