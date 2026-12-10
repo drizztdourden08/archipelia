@@ -11,7 +11,7 @@ type CoreLobbyDeps = {
   runtimeFor: (engine: SessionEngine) => Promise<EngineRuntime | undefined>;
   sessionFiles: DataFiles;
   sandbox: () => Promise<SandboxRunner>;
-  installedGames: () => Promise<string[]>;
+  installedGames: () => Promise<string[] | undefined>;
 };
 
 export type { CoreLobbyDeps };

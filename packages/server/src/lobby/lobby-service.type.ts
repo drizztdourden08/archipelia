@@ -48,7 +48,7 @@ type LobbyServiceDeps = {
   sandbox: () => Promise<SandboxRunner>;
   secrets: SecretStore;
   activeEngine: () => Promise<SessionEngine | undefined>;
-  installedGames?: () => Promise<string[]>;
+  installedGames?: () => Promise<string[] | undefined>;
   serverVersion: string;
   publicHost?: string;
   log: (message: string) => void;

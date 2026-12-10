@@ -9,7 +9,9 @@ type Wanted = { slots: readonly SlotEntry[]; worlds: readonly WorldEntry[] };
 
 const checkInstalled = async ({ installedGames }: LobbyServiceDeps, lobby: Lobby, wanted: Wanted, memberId?: string): Promise<Failure | null> => {
   if (!installedGames) return null;
-  const known = new Set((await installedGames()).map((game) => game.toLowerCase()));
+  const games = await installedGames();
+  if (!games) return null;
+  const known = new Set(games.map((game) => game.toLowerCase()));
   const fixed = fixedWorlds(lobby, memberId);
   const supplied = new Set([...wanted.worlds.map((world) => world.game), ...fixed.keys()].map((game) => game.toLowerCase()));
   const missing = wanted.slots.find((slot) => !known.has(slot.game.toLowerCase()) && !supplied.has(slot.game.toLowerCase()));
