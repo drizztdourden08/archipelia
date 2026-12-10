@@ -1,6 +1,6 @@
 /* @layer renderer-app @kind hook */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { confirmDelete, useJob, useKeyedGuard, useSettings } from '@drizztdourden08/brock-react';
+import { confirmDelete, useJob, useKeyedGuard, useSettings, useText } from '@drizztdourden08/brock-react';
 import { ENGINE_JOB } from '@archipelia/model';
 import type { EngineEntry } from '@archipelia/model';
 import { failWith } from '../../../hooks/fail-with';
@@ -21,6 +21,7 @@ import { setupProgress } from './setup-progress';
 const useEngineSettings = () => {
   const { status, overview, refresh, setup, load, install, switchTo, remove } = useEngineStore();
   const { job, open } = useJob(ENGINE_JOB);
+  const text = useText();
   const { guard, isBusy, lastError } = useKeyedGuard();
   const { settings, patch } = useSettings<AppSettings>();
   const [picked, setPicked] = useState<Picked>({});
@@ -66,7 +67,7 @@ const useEngineSettings = () => {
   }, [guard, remove, overview, settings]);
 
   return {
-    overview, chosen, plan, busy, lastError, view, failure, actions, progress: setupProgress(job),
+    overview, chosen, plan, busy, lastError, view, failure, actions, progress: setupProgress(job, text),
     checking: isBusy('check'),
     checkAtStart: settings.engineCheckAtStart,
     setCheckAtStart,

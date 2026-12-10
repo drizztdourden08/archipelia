@@ -1,6 +1,7 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
 import type { JobSnapshot } from '@drizztdourden08/brock-core';
+import type { Text } from '@drizztdourden08/brock-core/i18n';
 import { setupProgress } from '../../src/views/EngineSettings/behavior/setup-progress';
 
 const job = (patch: Partial<JobSnapshot>): JobSnapshot => ({
@@ -13,18 +14,20 @@ const job = (patch: Partial<JobSnapshot>): JobSnapshot => ({
   ...patch,
 });
 
+const plain = (value: Text): string => (typeof value === 'string' ? value : '');
+
 describe('K1 engine setup progress', { tags: ['critical'] }, () => {
   test('a running setup shows its percent and current step', () => {
-    expect(setupProgress(job({}))).toEqual({ percent: 42, step: 'Download Python' });
+    expect(setupProgress(job({}), plain)).toEqual({ percent: 42, step: 'Download Python' });
   });
 
   test('a setup with no current step yet is starting', () => {
-    expect(setupProgress(job({ currentStep: null, progress: 0 }))).toEqual({ percent: 0, step: 'Starting' });
+    expect(setupProgress(job({ currentStep: null, progress: 0 }), plain)).toEqual({ percent: 0, step: 'Starting' });
   });
 
   test('no bar when no setup runs', () => {
-    expect(setupProgress(null)).toBeNull();
-    expect(setupProgress(job({ state: 'done' }))).toBeNull();
-    expect(setupProgress(job({ state: 'failed' }))).toBeNull();
+    expect(setupProgress(null, plain)).toBeNull();
+    expect(setupProgress(job({ state: 'done' }), plain)).toBeNull();
+    expect(setupProgress(job({ state: 'failed' }), plain)).toBeNull();
   });
 });
