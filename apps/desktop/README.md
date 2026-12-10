@@ -48,3 +48,9 @@ This app is a workspace member, so the workspace root owns `pnpm-workspace.yaml`
 dependency catalog), `.npmrc` and the lint configs. `electron.vite.config.ts`,
 `electron-builder.config.cjs` and `tsconfig.json` here are managed: `brock sync` rewrites
 them and `brock check` fails CI when they drift.
+
+## Terminal
+
+`archipelia-server` runs a whole multiworld from a shell, over SSH or on a headless Linux
+machine: engine, games, lobbies, players, rooms and logs, and `up` to set it all up from one
+file. The guide is `docs/terminal.md` at the workspace root.

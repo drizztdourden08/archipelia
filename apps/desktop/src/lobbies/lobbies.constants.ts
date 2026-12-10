@@ -29,12 +29,6 @@ const PLAIN_REMOTE = 'ws:// is only for this computer. Use wss:// to reach anoth
 
 const NOT_AN_ADDRESS = 'Enter the address as ws://host:port, or wss://host:port for a server with TLS.';
 
-const NOT_A_JOIN_ADDRESS = 'Enter the address as host:port, such as 192.168.1.20:38290.';
-
-const NEEDS_WSS = 'Use wss:// to reach a computer outside your network, so nothing travels in clear.';
-
-const PRIVATE_HOST = /^(10(\.\d{1,3}){3}|192\.168(\.\d{1,3}){2}|172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}|169\.254(\.\d{1,3}){2}|[^.]+\.local|f[cd][0-9a-f]{2}:.*|fe80:.*)$/i;
-
 const CONNECTION_TEXT = {
   local: 'The room runs on this computer. Only this computer can reach it.',
   lan: 'The room runs on this computer, open to your network.',
@@ -45,12 +39,8 @@ const CONNECTION_TEXT = {
   roomLan: 'Room on your network',
 } as const;
 
-const SCHEME = /^[a-z]+:\/\//i;
-
 const PIN_DIGEST = /^[0-9a-f]{64}$/;
 const PIN_PAIR = /.{2}/g;
-const BRACKETS = /^\[|\]$/g;
-const MAX_PORT = 65535;
 
 const SETUP_PROBLEM = {
   noName: 'The session needs a name.',
@@ -60,5 +50,5 @@ const SETUP_PROBLEM = {
 } as const;
 
 export {
-  BRACKETS, LOOPBACK, LOOPBACK_HOST, MAX_PORT, NEEDS_WSS, NOT_A_JOIN_ADDRESS, PLAIN_REMOTE, PRIVATE_HOST, SCHEME, PIN_DIGEST, PIN_PAIR,
+  LOOPBACK, LOOPBACK_HOST, PLAIN_REMOTE, PIN_DIGEST, PIN_PAIR,
   CLOSED_DOOR, CONNECTED_ADMISSIONS, CONNECTION_TEXT, ROOM_PASSWORDS_IN_MEMORY, SETUP_PROBLEM, DEFAULT_SERVER_OPTIONS, LOBBY_REQUESTS, LOCAL_SERVER, NOT_AN_ADDRESS, SERVER_OPTIONS_FILE };

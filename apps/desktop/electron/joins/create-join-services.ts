@@ -2,10 +2,10 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { apRoot } from '@archipelia/engine';
+import { clientInfo } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import type { JoinRequest } from '../../src/joins/joins.type';
 import type { JoinServicesDeps } from './joins.type';
 import { buildJoinRecord } from './build-join-record';
-import { clientInfo } from './client-info';
 import { connectJoin } from './connect-join';
 import { createJoinService } from './create-join-service';
 

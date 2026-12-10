@@ -1,5 +1,4 @@
 /* @layer renderer-app @kind types */
-import type { ServerTarget } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { AdminLobby, SessionEngine, SlotOrigin, SlotState } from '@archipelia/model';
 import type { ReachStatus } from '@archipelia/server';
 import type { LanServer, NetworkMode } from '@archipelia/server/network';
@@ -48,8 +47,6 @@ type LobbyReviewHost = { id: number; action: string; world?: string };
 
 type ServerPlace = { local: boolean; label: string; address: string | null; where: string };
 
-type JoinAddress = { target: ServerTarget } | { problem: string };
-
 type UntrustedCertificate = { kind: 'untrusted-certificate'; host: string; port: number; sha256: string };
 
 type LobbyProbe = {
@@ -72,6 +69,6 @@ type SeatLeftOut = { player: string; seat: string; state: SlotState; reason: str
 type HostPlayerSlot = { name: string; game: string; yaml: string; worldVersion: string; origin?: SlotOrigin };
 
 export type {
-  EntryStatus, HostPlayerSlot, JoinAddress, LanEntry, LobbyEvent, LobbyProbe, LobbyRequest, LobbyReviewHost, LobbyReviewPlay, LobbyServerOptions, LobbyServerState,
+  EntryStatus, HostPlayerSlot, LanEntry, LobbyEvent, LobbyProbe, LobbyRequest, LobbyReviewHost, LobbyReviewPlay, LobbyServerOptions, LobbyServerState,
   LobbyServerStatus, LobbyServerTest, LobbyServerView, PendingClose, SeatLeftOut, ServerInfo, ServerPlace, SessionReach, UntrustedCertificate,
 };

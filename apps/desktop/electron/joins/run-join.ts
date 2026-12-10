@@ -1,18 +1,14 @@
 /* @layer electron-main @kind logic */
 import { LIVE_STATES } from '../../src/joins/join-states.constants';
+import { checkLobby, createLobbyLink, helloOf, IDLE_CLOSE_CODE, JOIN_TEXT, joinStop, keepAlive, uploadFiles } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import type { SocketTransport } from '@drizztdourden08/archipelia-lobby-protocol/node';
-import { IDLE_CLOSE_CODE, MS_PER_SECOND, TEXT } from './joins.constants';
+import { MS_PER_SECOND, TEXT } from './joins.constants';
 import type { JoinContext, JoinRecord, JoinRun } from './joins.type';
-import { checkLobby } from './check-lobby';
-import { createLobbyLink } from './create-lobby-link';
 import { followJoin } from './follow-join';
-import { helloOf } from './hello-of';
-import { joinStop } from './join-stop';
+import { specOf } from './spec-of';
 import { joinView } from './join-view';
-import { keepAlive } from './keep-alive';
 import { sendReady } from './send-ready';
 import { stopPatch } from './stop-patch';
-import { uploadFiles } from './upload-files';
 import { uploadList } from './upload-list';
 
 const runState = (ctx: JoinContext, first: JoinRecord) => {
@@ -30,11 +26,11 @@ const runState = (ctx: JoinContext, first: JoinRecord) => {
 const enter = async (ctx: JoinContext, run: JoinRun) => {
   const ap = await ctx.deps.engineAp();
   if (!ap) throw joinStop('failed', TEXT.noEngine);
-  if (!run.current().token) await run.save(await checkLobby(run.link, run.current(), ctx.deps.client, ap));
+  if (!run.current().token) await run.save(await checkLobby(run.link, run.current().code, ctx.deps.client, ap));
   run.link.onMessage(followJoin(run));
-  const welcome = await run.link.request(helloOf(run.current(), ctx.deps.client, ap));
+  const welcome = await run.link.request(helloOf(specOf(run.current()), ctx.deps.client, ap));
   if (welcome.type === 'error') throw joinStop('failed', welcome.message);
-  if (welcome.type !== 'welcome') throw joinStop('failed', TEXT.noReply);
+  if (welcome.type !== 'welcome') throw joinStop('failed', JOIN_TEXT.noReply);
   ctx.settled(run.current().id);
   await uploadFiles(run.link, welcome.need, uploadList(run.current(), ctx.deps), welcome.limits.chunkBytes);
   run.flags.uploaded = true;

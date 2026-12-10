@@ -1,6 +1,6 @@
 /* @layer electron-main @kind logic */
-import { joinAddress } from '../../src/lobbies/join-address';
-import { openLobbyTransport } from '../lobbies/join/open-lobby-transport';
+import { joinAddress } from '@drizztdourden08/archipelia-lobby-protocol';
+import { openLobbyTransport } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import type { KnownLobbies } from '../lobbies/lobbies.type';
 
 const connectJoin = (address: string, pins?: KnownLobbies) => {

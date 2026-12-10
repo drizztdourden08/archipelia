@@ -1,9 +1,7 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
 import type { Hello } from '@drizztdourden08/archipelia-lobby-protocol';
-import { engine, fileOf, helloOf, linkOf, startService } from './security-kit';
-
-const infoRequest = { type: 'lobby.info' as const, protocol: { name: 'archipelia-lobby', versions: [1] }, lobby: { code: 'K7QM-4XT2' } };
+import { engine, fileOf, helloOf, infoRequest, linkOf, startService } from './security-kit';
 
 const otherHello = (name: string, seat?: string): Hello => {
   const yaml = fileOf('Y2');

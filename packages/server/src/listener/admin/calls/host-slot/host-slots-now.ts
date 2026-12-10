@@ -11,7 +11,9 @@ const hostSlotsNow = async (service: LobbyService, lobby: Lobby): Promise<HostSl
   return host.slots.map((slot) => {
     const yaml = slots.find((entry) => entry.name === slot.name)?.yaml;
     if (yaml === null || yaml === undefined) throw new Error(`the stored YAML of slot ${slot.name} is missing`);
-    return { name: slot.name, game: slot.game, yaml, worldVersion: slot.worldVersion, ...(slot.origin ? { origin: slot.origin } : {}) };
+    const { worldVersion } = slot;
+    if (worldVersion === undefined) throw new Error(`the game version of slot ${slot.name} is missing`);
+    return { name: slot.name, game: slot.game, yaml, worldVersion, ...(slot.origin ? { origin: slot.origin } : {}) };
   });
 };
 

@@ -2,11 +2,10 @@
 import { createHash } from 'node:crypto';
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { LobbyStarted } from '@drizztdourden08/archipelia-lobby-protocol';
+import { keepAlive, MAX_FILE_BYTES } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import { followJoin } from '../../electron/joins/follow-join';
-import { keepAlive } from '../../electron/joins/keep-alive';
 import { fetchFiles } from '../../electron/joins/fetch-files';
 import type { JoinRecord, JoinRun, LinkMessage, LobbyLink } from '../../electron/joins/joins.type';
-import { MAX_FILE_BYTES } from '../../electron/joins/joins.constants';
 import { tempFiles } from './temp-files';
 
 type Served = { bytes: Uint8Array; size: number };

@@ -1,5 +1,6 @@
 /* @layer electron-main @kind logic */
 import type { AdmissionMessage, ErrorMessage, LobbyFailed, LobbyProgress, LobbyStarted, LobbyState, RoomStatus, Welcome } from '@drizztdourden08/archipelia-lobby-protocol';
+import { JOIN_TEXT } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import { ENDING_CODES, TEXT } from './joins.constants';
 import type { JoinHandlers, JoinRun, LinkMessage } from './joins.type';
 import { fetchFiles } from './fetch-files';
@@ -13,7 +14,7 @@ const onAdmission = async (run: JoinRun, message: AdmissionMessage) => {
     sendReady(run);
     return;
   }
-  await run.save({ state: 'refused', token: undefined, message: message.reason ?? TEXT.refused });
+  await run.save({ state: 'refused', token: undefined, message: message.reason ?? JOIN_TEXT.refused });
 };
 
 const onState = async (run: JoinRun, message: LobbyState) => {
@@ -62,7 +63,7 @@ const onWelcome = (run: JoinRun, { member, lobby }: Welcome) =>
   });
 
 const onLobby = (run: JoinRun, message: LobbyProgress | LobbyFailed) =>
-  run.save({ message: message.type === 'lobby.failed' ? `${TEXT.failed}${message.message}` : TEXT.making });
+  run.save({ message: message.type === 'lobby.failed' ? `${JOIN_TEXT.failed}${message.message}` : TEXT.making });
 
 const handlers: JoinHandlers = {
   welcome: onWelcome,

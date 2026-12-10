@@ -21,7 +21,7 @@ describe('parseEntry', () => {
 
   test('K1 a local version resolves inside the index repo', { tags: ['critical'] }, () => {
     const entry = parse('name = "Demo"\n[versions]\n"2.0.0" = { local = "../apworlds/demo-2.0.0.apworld" }\n');
-    expect(entry?.versions[0]?.url).toBe('https://raw.githubusercontent.com/dowlle/Archipelago-index/main/apworlds/demo-2.0.0.apworld');
+    expect(entry?.versions[0]?.url).toBe('https://raw.githubusercontent.com/ionium-ap/Archipelago-index/main/apworlds/demo-2.0.0.apworld');
   });
 
   test('K1 a withdrawn world is left out', { tags: ['critical'] }, () => {

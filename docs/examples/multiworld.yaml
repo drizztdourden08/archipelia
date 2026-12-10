@@ -1,0 +1,40 @@
+# A whole multiworld in one file. Run it with:
+#   archipelia-server up multiworld.yaml --dry-run     check it and print the plan
+#   archipelia-server up multiworld.yaml --start       set everything up and run the room
+# JSON works too, because JSON is valid YAML.
+# Every path is relative to the folder of this file.
+
+lobby:
+  name: Friday Night          # required
+  admission: approval         # open, approval or invite (default: open)
+  seats: 2                    # open seats for players who join with the invite code (not a cap: maxSlots is)
+
+# The Archipelago version. Leave it out to use the active engine.
+# Quote it, so YAML keeps it as text.
+engine: "0.6.8"
+
+# The games to install before the players are added. A game that is already installed is kept.
+games:
+  - apworld: a_link_to_the_past     # an id from "archipelia-server games search"
+  - apworld: hollow_knight
+    version: "1.2.3"                # optional, the latest when left out
+  - file: worlds/my_game.apworld    # a file on this machine
+
+# Player YAML files, or folders of them. A file may hold several players, one per document.
+# These become host slots of the lobby.
+players:
+  - players/
+  - extra/solo.yaml
+
+options:
+  spoiler: 3                 # 0 to 3, or true for 3
+  race: false
+  hintCost: 20               # percent of the locations, 0 to 100
+  releaseMode: goal          # disabled, enabled, auto, auto-enabled or goal
+  collectMode: goal          # disabled, enabled, auto, auto-enabled or goal
+  remainingMode: goal        # disabled, enabled or goal
+  progressionBalancing: true
+
+# Where the room runs. local:<port>, archipelago-gg, archipelago-gg:<https url>
+# or remote:<server id>. Leave it out to keep the lobby default.
+room: local:38281

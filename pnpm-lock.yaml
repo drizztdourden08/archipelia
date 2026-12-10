@@ -170,6 +170,9 @@ importers:
       '@archipelia/sessions':
         specifier: workspace:*
         version: link:../../packages/sessions
+      '@drizztdourden08/archipelia-client-kit':
+        specifier: workspace:*
+        version: link:../../packages/client-kit
       '@drizztdourden08/archipelia-lobby-protocol':
         specifier: workspace:*
         version: link:../../packages/lobby-protocol

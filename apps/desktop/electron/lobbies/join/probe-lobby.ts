@@ -1,12 +1,10 @@
 /* @layer electron-main @kind logic */
-import { normalizeLobbyCode, PROTOCOL_NAME, SUPPORTED_PROTOCOL_VERSIONS } from '@drizztdourden08/archipelia-lobby-protocol';
-import { joinAddress } from '../../../src/lobbies/join-address';
+import { joinAddress, normalizeLobbyCode, PROTOCOL_NAME, SUPPORTED_PROTOCOL_VERSIONS } from '@drizztdourden08/archipelia-lobby-protocol';
+import { openLobbyTransport, untrustedOf } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import type { LobbyProbe } from '../../../src/lobbies/lobbies.type';
 import type { KnownLobbies } from '../lobbies.type';
-import { openLobbyTransport } from './open-lobby-transport';
 import { BAD_CODE, CLOSED_BEFORE_ANSWER, NO_ANSWER, PROBE_TIMEOUT_MS, PROBE_UNREACHABLE } from './join.constants';
 import { readReply } from './read-reply';
-import { untrustedOf } from './untrusted-of';
 
 const probeLobby = async (address: string, code: string, pins?: KnownLobbies): Promise<LobbyProbe> => {
   const parsed = joinAddress(address);

@@ -29,7 +29,7 @@ const fakeGithub = (truncate: boolean) => {
     }
     if (input.endsWith('/git/trees/main')) return reply({ truncated: false, tree: [...rootBlobs, ...dirs] });
     if (input.endsWith('/git/trees/sha-index-dir')) return reply({ truncated: false, tree: entries.map((e) => ({ ...e, path: e.path.slice(6) })) });
-    return raw(decodeURIComponent(input.replace('https://raw.githubusercontent.com/dowlle/Archipelago-index/main/', '')));
+    return raw(decodeURIComponent(input.replace('https://raw.githubusercontent.com/ionium-ap/Archipelago-index/main/', '')));
   });
   return urls;
 };

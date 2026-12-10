@@ -1,16 +1,33 @@
 /* @layer server @kind logic */
-import { USAGE } from './cli.constants';
-import type { CliContext, ParsedCommand } from './cli.type';
-import { COMMANDS } from './commands/commands.constants';
+import { EXIT } from './cli.constants';
+import type { CliContext, CommandContext, ParsedCommand } from './cli.type';
+import { CATALOG, COMMANDS } from './commands/commands.constants';
+import { findCommand } from './registry/find-command';
+import { unknownFlags } from './registry/unknown-flags';
+import { usageLines } from './registry/usage-lines';
+
+const refuse = (context: CliContext, message: string, group?: string): number => {
+  context.err(message);
+  usageLines(CATALOG, group).forEach(context.err);
+  return EXIT.usage;
+};
 
 const runCli = async (command: ParsedCommand, context: CliContext): Promise<number> => {
-  const run = Object.entries(COMMANDS).find(([name]) => name === command.name)?.[1];
-  if (!run) {
-    context.err(`Unknown command "${command.name}".`);
-    USAGE.forEach(context.err);
-    return 2;
+  const found = findCommand(COMMANDS, command);
+  const group = CATALOG.some((info) => info.group === command.name) ? command.name : undefined;
+  if (!found) {
+    const label = group === undefined ? command.name : [command.name, command.words[0]].join(' ').trim();
+    return refuse(context, `Unknown command "${label}".`, group);
   }
-  return run(command, context);
+  const unknown = unknownFlags(found.spec, command.flags);
+  if (unknown.length > 0) return refuse(context, `Unknown option --${unknown[0]} for "${command.name}".`, group);
+  const full: CommandContext = { ...context, words: found.words, flags: command.flags, json: 'json' in command.flags, catalog: CATALOG };
+  try {
+    return await found.spec.run(full);
+  } catch (error) {
+    context.err(error instanceof Error ? error.message : String(error));
+    return EXIT.failed;
+  }
 };
 
 export { runCli };
