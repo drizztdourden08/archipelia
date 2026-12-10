@@ -4,12 +4,21 @@ import { engineInstallCommand } from './engine-install-command';
 import { engineListCommand } from './engine-list-command';
 import { engineRemoveCommand } from './engine-remove-command';
 import { engineSwitchCommand } from './engine-switch-command';
+import { filesGetCommand } from './files/files-get-command';
+import { filesListCommand } from './files/files-list-command';
 import { helpCommand } from './help-command';
 import { remoteAddCommand } from './remote-add-command';
 import { remoteListCommand } from './remote-list-command';
 import { remoteRemoveCommand } from './remote-remove-command';
+import { roomAddressCommand } from './room/room-address-command';
+import { roomLogsCommand } from './room/room-logs-command';
+import { roomResumeCommand } from './room/room-resume-command';
+import { roomSendCommand } from './room/room-send-command';
+import { roomStartCommand } from './room/room-start-command';
+import { roomStopCommand } from './room/room-stop-command';
 import { statusCommand } from './status-command';
 import { tokenCommand } from './token-command';
+import { watchCommand } from './watch/watch-command';
 
 const SERVE_INFO: readonly CommandInfo[] = [
   { group: '', name: 'start', usage: 'start', summary: 'run the lobby server (the default)', flags: [] },
@@ -20,6 +29,8 @@ const COMMANDS: readonly CommandSpec[] = [
   tokenCommand, statusCommand,
   engineListCommand, engineInstallCommand, engineSwitchCommand, engineRemoveCommand,
   remoteAddCommand, remoteListCommand, remoteRemoveCommand,
+  roomStartCommand, roomStopCommand, roomResumeCommand, roomSendCommand, roomLogsCommand, roomAddressCommand,
+  filesListCommand, filesGetCommand, watchCommand,
   helpCommand,
 ];
 
