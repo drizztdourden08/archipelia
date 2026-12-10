@@ -153,14 +153,21 @@ archipelia-server games show <game>
 archipelia-server games install <id>
 archipelia-server games install <id> --version 1.2.0
 archipelia-server games install ./custom.apworld
+archipelia-server games install Clique
 archipelia-server games list
+archipelia-server games list --available
 archipelia-server games remove <game>
 archipelia-server games template <game> --name Ana --out ana.yaml
 archipelia-server games check ana.yaml bob.yaml
 ```
 
-- `games search` reads the catalog. Add `--refresh` to read it again.
-- `games install` takes a catalog id or an `.apworld` file. A game from the community index can
+- `games search` reads the catalog and the official games that ship with the engine. Add
+  `--refresh` to read the catalog again.
+- `games list` shows the installed games. Add `--available` to also list the official games that
+  are not installed yet, marked `no` in the INSTALLED column.
+- `games install` takes a catalog id, the id or the name of an official game, or an `.apworld`
+  file. A name that matches more than one game is refused and the ids to choose from are listed.
+  Official games need the engine installed first. A game from the community index can
   need extra Python packages. The command lists them and stops. Run it again with `--yes` to
   accept them.
 - `games template` writes the player YAML of a game, ready to edit.

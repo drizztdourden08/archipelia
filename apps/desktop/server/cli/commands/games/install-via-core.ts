@@ -4,16 +4,17 @@ import { basename } from 'node:path';
 import type { InstallRequest } from '@archipelia/catalog';
 import type { Core } from '@archipelia/server';
 import type { CommandContext } from '../../cli.type';
-import { catalogKindOf } from './catalog-kind-of';
+import { catalogEntryOf } from './catalog-entry-of';
 import { consentOf } from './consent-of';
+import { coreEntriesOf } from './core-entries-of';
 import { gameRowOf } from './game-row-of';
 import type { GameRow, InstallSource } from './games.type';
 import { printPackages } from './print-packages';
 
 const requestOf = async (core: Core, source: InstallSource, version: string): Promise<InstallRequest> => {
   if (source.kind === 'file') return { kind: 'file', fileName: basename(source.path), bytes: await readFile(source.path) };
-  const kind = catalogKindOf((await core.catalog.read(false)).entries, source.id);
-  return kind === 'official' ? { kind, apworld: source.id } : { kind, apworld: source.id, version };
+  const { kind, apworld } = catalogEntryOf(await coreEntriesOf(core, false), source.id);
+  return kind === 'official' ? { kind, apworld } : { kind, apworld, version };
 };
 
 const sourceName = (source: InstallSource): string => (source.kind === 'id' ? source.id : basename(source.path));

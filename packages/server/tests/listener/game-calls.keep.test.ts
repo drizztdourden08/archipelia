@@ -16,6 +16,7 @@ const start = async () => {
     installed: () => Promise.resolve([ZELDA]),
     catalog: {
       read: () => Promise.resolve({ apVersion: '0.6.8', entries: [ENTRY], problems: 0, fetchedAt: 1 }),
+      official: () => Promise.resolve([{ ...ENTRY, apworld: 'clique', game: 'Clique', displayName: 'Clique', tags: [], source: 'official' as const, versions: [] }]),
       packages: () => Promise.resolve({ sha256: 'f'.repeat(64), packages: [{ name: 'numpy', version: '2', pin: 'numpy==2', url: 'u', direct: true }] }),
       install: (request) => {
         installs.push(request);
@@ -32,6 +33,7 @@ describe('I-210 game calls list, search, show, install and remove worlds', { tag
     const { rig } = await start();
     expect(await rig.call('game.list')).toEqual([{ apworld: 'zelda', game: 'Zelda', version: '1.0.0', source: 'index', verified: true, trust: null }]);
     expect(await rig.call('game.search', { text: 'LINK' })).toMatchObject({ entries: [{ apworld: 'zelda', versions: ['1.0.0'] }] });
+    expect(await rig.call('game.search', { text: 'clique' })).toMatchObject({ entries: [{ apworld: 'clique', source: 'official' }] });
     expect(await rig.call('game.search', { text: 'metroid' })).toMatchObject({ entries: [] });
     expect(await rig.call('game.show', { game: 'Zelda' })).toMatchObject({ apworld: 'zelda', options: [{ key: 'goal' }, { key: 'death_link' }, { key: 'count' }] });
     await expect(rig.call('game.show', { game: 'Metroid' })).rejects.toThrow('not installed');

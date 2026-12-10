@@ -56,6 +56,38 @@ describe('K7 the games commands', { tags: ['critical'] }, () => {
   });
 });
 
+describe('I-220 the official games', { tags: ['critical'] }, () => {
+  const entries = [
+    { apworld: 'clique', game: 'Clique', displayName: 'Clique', source: 'official', versions: [] },
+    { apworld: 'zelda', game: 'A Link to the Past', displayName: 'A Link to the Past', source: 'official', versions: [] },
+    { apworld: 'zelda_hack', game: 'A Link to the Past', displayName: 'A Link to the Past', source: 'index', versions: ['1.0.0'] },
+  ];
+
+  test('games list --available adds the official games that are not installed', async () => {
+    answers['game.list'] = [{ apworld: 'zelda', game: 'A Link to the Past', version: '0.6.8', source: 'official' }];
+    answers['game.search'] = { entries };
+    const plain = await run(['games', 'list']);
+    expect(plain.out.join('\n')).not.toContain('Clique');
+    const json = await run(['games', 'list', '--available', '--json']);
+    expect(JSON.parse(json.out.join('\n'))).toEqual([
+      { apworld: 'zelda', game: 'A Link to the Past', version: '0.6.8', source: 'official', installed: true },
+      { apworld: 'clique', game: 'Clique', version: '', source: 'official', installed: false },
+    ]);
+  });
+
+  test('games install takes an official game by name, and refuses an ambiguous name', async () => {
+    answers['game.search'] = { entries };
+    answers['game.install'] = { apworld: 'clique', game: 'Clique', version: '0.6.8', source: 'official' };
+    expect((await run(['games', 'install', 'clique'])).code).toBe(0);
+    expect((await run(['games', 'install', 'Clique'])).code).toBe(0);
+    expect(callsOf('game.install')[1]?.params).toMatchObject({ kind: 'official', apworld: 'clique' });
+    const ambiguous = await run(['games', 'install', 'A Link to the Past']);
+    expect(ambiguous.code).toBe(1);
+    expect(ambiguous.err.join('\n')).toContain('zelda (A Link to the Past, official), zelda_hack');
+    expect(callsOf('game.install')).toHaveLength(2);
+  });
+});
+
 describe('K7 the games commands with files', { tags: ['critical'] }, () => {
   test('games install of an .apworld file uploads it then installs it as a file', async () => {
     const file = join(scratch.dir, 'custom.apworld');
