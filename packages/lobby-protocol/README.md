@@ -617,8 +617,16 @@ Not needed by game clients. The desktop app uses it to manage a server.
 
 - Path `/archipelia/admin` on the same port, same framing. The first message is `{ "type": "admin.hello", "token": "<admin token>", "protocol": {...} }`.
 - Plain `ws://` admin is refused unless the peer is loopback. Remote admin needs `wss://`, and the desktop pins the SHA-256 of the server certificate when it adds the server.
-- Requests: `server.info`, `engine.list`, `engine.install`, `engine.switch`, `lobby.create`, `lobby.update` (its `options.listed` shows the lobby on the network), `lobby.token.rotate` (a new join token for a shown lobby), `lobby.lock`, `lobby.start`, `lobby.close`, `member.approve`, `member.refuse`, `member.remove`, `member.yaml`, `world.consent`, `room.command`, `room.stop`, `log.follow`.
-- Events: `lobby.state` with full detail (hashes, proof result, client metadata), `job.update`, `log.line`.
+- Requests: `server.info`, `lobby.list`, `lobby.get`, `lobby.create`, `lobby.update` (its `options.listed` shows the lobby on the network), `lobby.token.rotate` (a new join token for a shown lobby), `lobby.lock`, `lobby.unlock`, `lobby.start`, `lobby.close`, `member.approve`, `member.refuse`, `member.remove`, `member.host`, `member.yaml`, `world.consent`, `room.command`, `room.stop`, `room.resume`.
+- Engine: `engine.list`, `engine.install` (`ap`, optional `python`), `engine.switch` (`id`), `engine.remove` (`id`). Installs report progress with `job.update`.
+- Games: `game.list`, `game.search` (`text`), `game.show`, `game.packages` (the extra Python packages an install would add), `game.install` (a catalog id, or an uploaded file by `uploadId`), `game.remove`. `game.upload.begin` and `game.upload.chunk` send an `.apworld` file in pieces.
+- Player files: `yaml.check` (`yaml`, answers `ok`, `issues` and the `slots` found), `yaml.template` (the template of a game).
+- Host slots: `host.slot.add` (`lobbyId`, `slots`, optional `displayName`) and `host.slot.remove` (`lobbyId`, `name`).
+- Output files of a lobby: `output.list` and `output.get` (`lobbyId`, `name`, `offset`, `length`, read in pieces).
+- Log: `log.follow` and `log.unfollow` start and stop the room log of a lobby.
+- Events: `lobby.state` with full detail (hashes, proof result, client metadata), `lobby.detail` (the lobby after a change), `job.update` (`jobId`, `stage`, `message`, optional `progress` from 0 to 1) and `log.line` (`lobbyId`, `line`, `at`, sent to a session that called `log.follow`).
+
+The terminal CLI (`archipelia-server`) is a client of this API. See `docs/terminal.md`.
 
 ## Conformance
 

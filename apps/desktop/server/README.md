@@ -12,9 +12,13 @@ node dist/server/main.mjs --user-data=<folder>
 archipelia-server [command]            the packaged launcher (tarball, .deb, Docker image)
 ```
 
-Commands: `start` (the default), `token` (prints the admin token file path), `status`,
-`engine list`, `engine install <ap> [--python <version>]`, `engine switch <id>`,
-`engine remove <id>`, `health` and `help`.
+Commands: `start` (the default), `health`, `status`, `token`, `up <file>`, `engine`, `games`,
+`lobby`, `players`, `worlds`, `room`, `files`, `watch`, `remote` and `help`. Run
+`archipelia-server help` for every command and flag, or `help <group>` for one group.
+`up multiworld.yaml` sets a whole multiworld up from one file (engine, games, lobby, players,
+options) and `--start` runs the room. The full guide for a terminal user, with install,
+remote use, scripts and troubleshooting, is `docs/terminal.md`. A commented example file is
+`docs/examples/multiworld.yaml`.
 
 ## Settings
 
