@@ -8,12 +8,8 @@ import { remotesDir } from './remotes-dir';
 
 const readRemotes = async (context: Pick<CliContext, 'env'>): Promise<RemoteBook> => {
   const file = join(remotesDir(context), REMOTES_FILE);
-  let text = '';
-  try {
-    text = await readFile(file, 'utf8');
-  } catch {
-    return {};
-  }
+  const text = await readFile(file, 'utf8').catch(() => null);
+  if (text === null) return {};
   try {
     const parsed: unknown = JSON.parse(text);
     return typeof parsed === 'object' && parsed !== null ? (parsed as RemoteBook) : {};

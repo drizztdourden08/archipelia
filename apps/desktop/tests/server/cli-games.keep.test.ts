@@ -3,8 +3,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
-import { parseCommand } from '../../server/cli/parse-command';
-import { runCli } from '../../server/cli/run-cli';
+import { runCliIn } from './support/run-cli-in';
 
 type Call = { type: string; params: Record<string, unknown> | undefined };
 
@@ -35,12 +34,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
-const run = async (words: string[]) => {
-  const out: string[] = [];
-  const err: string[] = [];
-  const code = await runCli(parseCommand(words), { dataDir: dir, args: words, env: {}, out: (line) => out.push(line), err: (line) => err.push(line) });
-  return { code, out, err };
-};
+const run = (words: string[]) => runCliIn(dir, words);
 
 const callsOf = (type: string) => calls.filter((call) => call.type === type);
 

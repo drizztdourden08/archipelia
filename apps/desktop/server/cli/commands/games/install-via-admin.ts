@@ -5,10 +5,8 @@ import { jobProgress } from '../../progress/job-progress';
 import { uploadFile } from '../../transfer/upload-file';
 import { INSTALL_TIMEOUT_MS } from '../engine.constants';
 import { catalogKindOf } from './catalog-kind-of';
-import type { GameRow, InstallSource, PackageListing, SearchResult } from './games.type';
+import type { GameRow, InstallSource, PackageListing, SearchResult, Wanted } from './games.type';
 import { printPackages } from './print-packages';
-
-type Wanted = Record<string, unknown>;
 
 const wantedOf = async (client: AdminClient, source: InstallSource, version: string): Promise<Wanted> => {
   if (source.kind === 'file') return { kind: 'file', uploadId: await uploadFile(client, source.path) };

@@ -1,16 +1,11 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
 import { parseCommand } from '../../server/cli/parse-command';
-import { runCli } from '../../server/cli/run-cli';
 import { CATALOG } from '../../server/cli/commands/commands.constants';
 import { usageLines } from '../../server/cli/registry/usage-lines';
+import { runCliIn } from './support/run-cli-in';
 
-const run = async (words: string[]) => {
-  const out: string[] = [];
-  const err: string[] = [];
-  const code = await runCli(parseCommand(words), { dataDir: '/nowhere', args: words, env: {}, out: (line) => out.push(line), err: (line) => err.push(line) });
-  return { code, out, err };
-};
+const run = (words: string[]) => runCliIn('/nowhere', words);
 
 describe('K3 the command registry', { tags: ['critical'] }, () => {
   test('parses a value flag with a space or an equals sign and keeps repeated words positional', () => {

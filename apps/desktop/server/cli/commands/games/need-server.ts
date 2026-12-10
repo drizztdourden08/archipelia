@@ -9,7 +9,7 @@ const needServer = async <T>(context: CommandContext, what: string, work: (clien
     return await withAdmin(context, work);
   } catch (error) {
     if (!isNoServer(error)) throw error;
-    throw new Error(`"${what}" needs a running server. ${(error as Error).message}`);
+    throw new Error(`"${what}" needs a running server. ${(error as Error).message}`, { cause: error });
   }
 };
 

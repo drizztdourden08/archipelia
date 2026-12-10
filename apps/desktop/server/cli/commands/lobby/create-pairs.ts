@@ -1,13 +1,9 @@
 /* @layer server @kind logic */
-const VALUE_FLAGS: Record<string, string> = {
-  admission: 'admission', seats: 'seats', 'hint-cost': 'hintCost', 'release-mode': 'releaseMode', 'collect-mode': 'collectMode', 'remaining-mode': 'remainingMode',
-};
-
-const SWITCH_PAIRS: Record<string, string> = { spoiler: 'spoiler=3', race: 'race=true' };
+import { CREATE_SWITCH_PAIRS, CREATE_VALUE_FLAGS } from './lobby.constants';
 
 const createPairs = (flags: Readonly<Record<string, string>>): string[] => [
-  ...Object.entries(VALUE_FLAGS).filter(([flag]) => flag in flags).map(([flag, key]) => `${key}=${flags[flag] ?? ''}`),
-  ...Object.entries(SWITCH_PAIRS).filter(([flag]) => flag in flags).map(([, pair]) => pair),
+  ...Object.entries(CREATE_VALUE_FLAGS).filter(([flag]) => flag in flags).map(([flag, key]) => `${key}=${flags[flag] ?? ''}`),
+  ...Object.entries(CREATE_SWITCH_PAIRS).filter(([flag]) => flag in flags).map(([, pair]) => pair),
 ];
 
 export { createPairs };

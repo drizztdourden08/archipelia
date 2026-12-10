@@ -8,7 +8,7 @@ const EXIT = { ok: 0, failed: 1, usage: 2 };
 const SERVE_COMMANDS = ['start', 'health'];
 
 const GLOBAL_FLAGS: readonly FlagSpec[] = [
-  { name: 'server', value: '<name>', summary: 'act on a saved remote server (see remote add) instead of this machine' },
+  { name: 'server', value: '<name>', summary: 'act on a saved remote server (see the remote commands) instead of this machine' },
   { name: 'json', summary: 'print the raw result as JSON' },
   { name: 'yes', summary: 'allow overwriting a file' },
   { name: 'user-data', value: '<folder>', inline: true, summary: 'the data folder (else BROCK_DATA_DIR, STATE_DIRECTORY, ./.user-data)' },

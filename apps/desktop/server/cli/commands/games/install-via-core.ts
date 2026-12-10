@@ -5,6 +5,7 @@ import type { InstallRequest } from '@archipelia/catalog';
 import type { Core } from '@archipelia/server';
 import type { CommandContext } from '../../cli.type';
 import { catalogKindOf } from './catalog-kind-of';
+import { consentOf } from './consent-of';
 import { gameRowOf } from './game-row-of';
 import type { GameRow, InstallSource } from './games.type';
 import { printPackages } from './print-packages';
@@ -15,17 +16,19 @@ const requestOf = async (core: Core, source: InstallSource, version: string): Pr
   return kind === 'official' ? { kind, apworld: source.id } : { kind, apworld: source.id, version };
 };
 
+const sourceName = (source: InstallSource): string => (source.kind === 'id' ? source.id : basename(source.path));
+
 const installViaCore = async (core: Core, context: CommandContext, source: InstallSource): Promise<GameRow | null> => {
   const request = await requestOf(core, source, context.flags.version ?? '');
   if (request.kind === 'official') return gameRowOf(await core.catalog.install(request));
   const preview = await core.catalog.packages(request);
   const needed = preview.packages.length > 0 || (preview.sources?.length ?? 0) > 0;
-  if (needed && context.flags.yes === undefined) {
-    printPackages(context, source.kind === 'id' ? source.id : basename(source.path), preview.packages);
+  if (!needed) return gameRowOf(await core.catalog.install(request));
+  if (context.flags.yes === undefined) {
+    printPackages(context, sourceName(source), preview.packages);
     return null;
   }
-  const consent = { sha256: preview.sha256, packages: preview.packages.map((entry) => entry.pin), ...(preview.sources ? { sources: preview.sources } : {}) };
-  return gameRowOf(await core.catalog.install(needed ? { ...request, acceptPackages: consent } : request));
+  return gameRowOf(await core.catalog.install({ ...request, acceptPackages: consentOf(preview) }));
 };
 
 export { installViaCore };

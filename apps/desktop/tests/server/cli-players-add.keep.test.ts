@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import type { AdminClient } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { addPlayers } from '../../server/cli/commands/players/add-players';
+import { fakeAdminClient } from './support/fake-admin-client';
 
 type Call = { type: string; params: Record<string, unknown> | undefined };
 
@@ -18,20 +19,18 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
-const fake = (calls: Call[]): AdminClient => ({
-  call: (type: string, params?: Record<string, unknown>) => {
-    calls.push({ type, params });
-    if (type === 'lobby.list') return Promise.resolve([{ id: 'l1', name: 'Friday' }]);
-    if (type === 'yaml.check') {
-      const text = String(params?.yaml);
-      const name = /name: (\w+)/.exec(text)?.[1] ?? '';
-      return Promise.resolve(text.includes('bad')
-        ? { ok: false, issues: [{ document: 1, name, message: 'Weighted game lists are not supported.' }], slots: [] }
-        : { ok: true, issues: [], slots: [{ name, game: 'Test', yaml: text }] });
-    }
-    return Promise.resolve({ id: 'l1', name: 'Friday' });
-  },
-}) as unknown as AdminClient;
+const fake = (calls: Call[]): AdminClient => fakeAdminClient((type, params) => {
+  calls.push({ type, params });
+  if (type === 'lobby.list') return Promise.resolve([{ id: 'l1', name: 'Friday' }]);
+  if (type === 'yaml.check') {
+    const text = String(params?.yaml);
+    const name = /name: (\w+)/.exec(text)?.[1] ?? '';
+    return Promise.resolve(text.includes('bad')
+      ? { ok: false, issues: [{ document: 1, name, message: 'Weighted game lists are not supported.' }], slots: [] }
+      : { ok: true, issues: [], slots: [{ name, game: 'Test', yaml: text }] });
+  }
+  return Promise.resolve({ id: 'l1', name: 'Friday' });
+});
 
 const run = async (calls: Call[], path: string, displayName?: string) => {
   const out: string[] = [];
@@ -40,7 +39,7 @@ const run = async (calls: Call[], path: string, displayName?: string) => {
   return { code, out, err };
 };
 
-describe('addPlayers', () => {
+describe('addPlayers', { tags: ['critical'] }, () => {
   test('adds every yaml and yml of a folder as checked slots under the display name', async () => {
     await mkdir(join(dir, 'players'));
     await writeFile(join(dir, 'players', 'a.yaml'), 'name: Alice\n');

@@ -2,10 +2,9 @@
 import type { AdminClient } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import { EXIT } from '../../cli.constants';
 import type { CommandContext } from '../../cli.type';
+import type { LobbyRef } from '../../lobby-ref/lobby-ref.type';
 import { resolveLobby } from '../../lobby-ref/resolve-lobby';
 import { withAdmin } from '../../target/with-admin';
-
-type LobbyRef = { id: string; name: string };
 
 const withLobby = async (
   context: CommandContext, usage: string, work: (client: AdminClient, lobby: LobbyRef) => Promise<number>,

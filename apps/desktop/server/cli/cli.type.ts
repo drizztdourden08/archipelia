@@ -1,6 +1,8 @@
 /* @layer server @kind types */
 type ParsedCommand = { name: string; words: string[]; flags: Record<string, string> };
 
+type FlagRead = { name: string; value: string; used: number };
+
 type CliContext = {
   dataDir: string;
   args: readonly string[];
@@ -18,4 +20,4 @@ type CommandContext = CliContext & { words: string[]; flags: Record<string, stri
 
 type CommandSpec = CommandInfo & { run: (context: CommandContext) => Promise<number> };
 
-export type { CliContext, CommandContext, CommandInfo, CommandSpec, FlagSpec, ParsedCommand };
+export type { CliContext, CommandContext, CommandInfo, CommandSpec, FlagRead, FlagSpec, ParsedCommand };

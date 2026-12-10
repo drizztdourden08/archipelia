@@ -6,13 +6,12 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { DOMAIN } from '@archipelia/model';
 import { ADMIN_TOKEN_FILE } from '@archipelia/server';
 import { createNodeDomains } from '@archipelia/server/node';
-import { parseCommand } from '../../server/cli/parse-command';
-import { runCli } from '../../server/cli/run-cli';
 import { resolveTarget } from '../../server/cli/target/resolve-target';
 import { fingerprintOf } from '../../server/tls/fingerprint-of';
 import { makeCertificate } from '../../server/tls/make-certificate';
 import { subjectNames } from '../../server/tls/subject-names';
 import { TLS_CERT_FILE } from '../../server/tls/tls.constants';
+import { runCliIn } from './support/run-cli-in';
 import { writeConfig } from './support/write-config';
 
 const PIN = 'ab'.repeat(32);
@@ -28,14 +27,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
-const run = async (words: string[]) => {
-  const out: string[] = [];
-  const err: string[] = [];
-  const code = await runCli(parseCommand(words), {
-    dataDir: dir, args: words, env: { XDG_CONFIG_HOME: config }, out: (line) => out.push(line), err: (line) => err.push(line),
-  });
-  return { code, out, err };
-};
+const run = (words: string[]) => runCliIn(dir, words, { XDG_CONFIG_HOME: config });
 
 const writeToken = async (path: string) => {
   await mkdir(join(path, '..'), { recursive: true });

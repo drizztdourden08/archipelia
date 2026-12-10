@@ -6,7 +6,7 @@ const saveYamlFile = async (path: string, yaml: string, overwrite: boolean): Pro
     await writeFile(path, yaml, { encoding: 'utf8', flag: overwrite ? 'w' : 'wx' });
   } catch (error) {
     const { code, message } = error as NodeJS.ErrnoException;
-    throw new Error(code === 'EEXIST' ? `${path} already exists. Add --yes to overwrite it.` : message);
+    throw new Error(code === 'EEXIST' ? `${path} already exists. Add --yes to overwrite it.` : message, { cause: error });
   }
 };
 

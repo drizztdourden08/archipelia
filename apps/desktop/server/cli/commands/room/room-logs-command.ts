@@ -3,10 +3,9 @@ import { EXIT } from '../../cli.constants';
 import type { CommandSpec } from '../../cli.type';
 import { emitResult } from '../../output/emit-result';
 import { printLogLines } from '../../progress/print-log-lines';
+import type { LogLine } from './room.type';
 import { untilInterrupt } from './until-interrupt';
 import { withLobby } from './with-lobby';
-
-type LogLine = { at?: number; line: string };
 
 const roomLogsCommand: CommandSpec = {
   group: 'room',

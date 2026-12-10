@@ -1,8 +1,7 @@
 /* @layer server @kind logic */
 import { GLOBAL_FLAGS, SERVER_COMMAND, SETTINGS_NOTE } from '../cli.constants';
 import type { CommandInfo, FlagSpec } from '../cli.type';
-
-type Row = readonly [string, string];
+import type { Row } from './registry.type';
 
 const columns = (rows: readonly Row[]): string[] => {
   const width = Math.max(0, ...rows.map(([left]) => left.length));

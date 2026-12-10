@@ -2,12 +2,13 @@
 import type { AdminClient } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import { describe, expect, test } from 'vitest';
 import { resolveLobby } from '../../server/cli/lobby-ref/resolve-lobby';
+import { fakeAdminClient } from './support/fake-admin-client';
 
-const fake = (lobbies: { id: string; name: string }[]): AdminClient => ({ call: () => Promise.resolve(lobbies) }) as unknown as AdminClient;
+const fake = (lobbies: { id: string; name: string }[]): AdminClient => fakeAdminClient(() => Promise.resolve(lobbies));
 
 const LOBBIES = [{ id: 'l1', name: 'Friday' }, { id: 'l2', name: 'Saturday' }, { id: 'l3', name: 'friday' }];
 
-describe('resolveLobby', () => {
+describe('resolveLobby', { tags: ['critical'] }, () => {
   test('finds a lobby by id, case-insensitively', async () => {
     expect(await resolveLobby(fake(LOBBIES), 'L2')).toEqual({ id: 'l2', name: 'Saturday' });
   });

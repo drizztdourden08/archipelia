@@ -3,9 +3,9 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
-import { parseCommand } from '../../server/cli/parse-command';
-import { runCli } from '../../server/cli/run-cli';
 import { freePort } from './support/free-port';
+import { parseCommand } from '../../server/cli/parse-command';
+import { runCliIn } from './support/run-cli-in';
 import { runStarted } from './support/run-started';
 import { writeConfig } from './support/write-config';
 
@@ -19,12 +19,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
-const run = async (words: string[]) => {
-  const out: string[] = [];
-  const err: string[] = [];
-  const code = await runCli(parseCommand(words), { dataDir: dir, args: words, env: {}, out: (line) => out.push(line), err: (line) => err.push(line) });
-  return { code, out, err };
-};
+const run = (words: string[]) => runCliIn(dir, words);
 
 describe('K1 parsing the command line', { tags: ['critical'] }, () => {
   test('defaults to start and keeps words and flags apart', () => {

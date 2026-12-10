@@ -21,6 +21,8 @@ type YamlIssueRow = { document: number; name?: string; message: string };
 
 type YamlReportRow = { ok: boolean; issues: YamlIssueRow[] };
 
+type Wanted = Record<string, unknown>;
+
 type CatalogRequest = Exclude<InstallRequest, { kind: 'file' }>;
 
-export type { CatalogRequest, EntryRow, GameRow, InstallSource, OptionRow, PackageListing, PackageRow, SearchResult, ShowResult, YamlIssueRow, YamlReportRow };
+export type { CatalogRequest, EntryRow, GameRow, InstallSource, OptionRow, PackageListing, PackageRow, SearchResult, ShowResult, Wanted, YamlIssueRow, YamlReportRow };

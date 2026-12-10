@@ -8,4 +8,6 @@ const FILE_KINDS: Readonly<Record<string, string>> = {
   slot: 'slot',
 };
 
-export { FILE_KINDS };
+const FILES_GET_USAGE = 'files get <lobby> <zip|spoiler|log|save|slot> [slot name] [--out <path>] [--yes]';
+
+export { FILE_KINDS, FILES_GET_USAGE };

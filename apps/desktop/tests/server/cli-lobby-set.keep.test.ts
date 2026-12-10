@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { parseLobbySet } from '../../server/cli/commands/lobby/parse-lobby-set';
 
-describe('parseLobbySet', () => {
+describe('parseLobbySet', { tags: ['critical'] }, () => {
   test('nests generator, server and top-level options', () => {
     expect(parseLobbySet(['maxSlots=4', 'spoiler=3', 'race=yes', 'hintCost=20', 'release-mode=goal', 'seats=2'])).toEqual({
       openSeats: 2,

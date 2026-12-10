@@ -3,9 +3,8 @@ import { EXIT } from '../../cli.constants';
 import type { CommandSpec } from '../../cli.type';
 import { emitResult } from '../../output/emit-result';
 import { withLobby } from '../room/with-lobby';
+import { FILES_GET_USAGE } from './files.constants';
 import { getFile } from './get-file';
-
-const USAGE = 'files get <lobby> <zip|spoiler|log|save|slot> [slot name] [--out <path>] [--yes]';
 
 const filesGetCommand: CommandSpec = {
   group: 'files',
@@ -13,10 +12,10 @@ const filesGetCommand: CommandSpec = {
   usage: 'get <lobby> <zip|spoiler|log|save|slot> [slot name] [--out <path>] [--yes]',
   summary: 'download a file of the lobby; the default path is its name in this folder',
   flags: [{ name: 'out', value: '<path>', summary: 'where to save the file' }],
-  run: (context) => withLobby(context, USAGE, async (client, lobby) => {
+  run: (context) => withLobby(context, FILES_GET_USAGE, async (client, lobby) => {
     const kind = context.words[1];
     if (!kind) {
-      context.err(`Name the kind of file: ${USAGE}`);
+      context.err(`Name the kind of file: ${FILES_GET_USAGE}`);
       return EXIT.usage;
     }
     const slot = context.words.slice(2).join(' ');

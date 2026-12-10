@@ -11,7 +11,7 @@ const watchLobby = async (
   if (!context.json && before) context.out(`Watching ${lobby.name} (${before.phase}).`);
   return client.on('lobby.detail', (message) => {
     const after = message.lobby as AdminLobby | null;
-    if (!after || after.id !== lobby.id) return;
+    if (after?.id !== lobby.id) return;
     const changes = before ? describeChange(before, after) : [];
     before = after;
     if (context.json && changes.length > 0) context.out(JSON.stringify({ lobbyId: lobby.id, changes, lobby: after }));
