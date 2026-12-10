@@ -10,20 +10,25 @@
     "directory": "packages/client-kit"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "registry": "https://npm.pkg.github.com",
+    "exports": {
+      ".": {
+        "types": "./dist/types/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./node": {
+        "types": "./dist/types/node/index.d.ts",
+        "default": "./dist/node.js"
+      },
+      "./package.json": "./package.json"
+    }
   },
   "engines": {
     "node": ">=24"
   },
   "exports": {
-    ".": {
-      "types": "./dist/types/index.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./node": {
-      "types": "./dist/types/node/index.d.ts",
-      "default": "./dist/node.js"
-    },
+    ".": "./src/index.ts",
+    "./node": "./src/node/index.ts",
     "./package.json": "./package.json"
   },
   "bin": {

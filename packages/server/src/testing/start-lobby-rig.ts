@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { zipSync } from 'fflate';
-import type { InstalledGame, Session, SessionTemplate } from '@archipelia/model';
+import type { Session, SessionTemplate } from '@archipelia/model';
 import type { LobbyRun } from '@archipelia/sessions';
 import { adminHandlers } from '../listener/admin/admin-handlers';
 import type { AdminEvent } from '../listener/admin/admin.type';

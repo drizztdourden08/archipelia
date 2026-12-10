@@ -1,4 +1,5 @@
 /* @layer tests @kind test */
+import { afterEach } from 'vitest';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -22,4 +23,19 @@ const startFixture = async (listen: LobbyListen = { port: 0, mode: 'off' }) => {
   return { started, endpoint, token, host, stop };
 };
 
-export { ENGINE, startFixture };
+const running: Awaited<ReturnType<typeof startFixture>>[] = [];
+
+afterEach(async () => {
+  await Promise.all(running.splice(0).map((fixture) => fixture.stop()));
+});
+
+const startOpenLobby = async (listen?: LobbyListen) => {
+  const fixture = await startFixture(listen);
+  running.push(fixture);
+  const lobby = await fixture.started.core.lobbies.create({
+    name: 'Friday seed', engine: ENGINE, options: { admission: 'open', maxSlots: 4, room: { kind: 'archipelago-gg' } },
+  });
+  return { fixture, code: lobby.code, port: fixture.endpoint.port };
+};
+
+export { ENGINE, startFixture, startOpenLobby };

@@ -1,4 +1,6 @@
 /* @layer core @kind types */
-type NewSlot = { name: string; game: string; yaml: string };
+type SlotRequest = { name: string; game: string; yaml: string };
 
-export type { NewSlot };
+type AddSlotsRequest = { lobbyId: string; displayName: string | undefined; added: SlotRequest[] };
+
+export type { AddSlotsRequest, SlotRequest };

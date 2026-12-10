@@ -1,24 +1,17 @@
 /* @layer tests @kind test */
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { ENGINE_JOB } from '@archipelia/model';
 import type { EngineChoice, EngineOverview } from '@archipelia/model';
 import type { JobUpdate } from '../../src/listener/listener.type';
-import { startLobbyRig } from '../../src/testing';
-import { toolsOf } from './admin-calls-kit';
+import { startTracked } from './admin-calls-kit';
 
 const OVERVIEW: EngineOverview = { installed: [] } as never;
-
-const stops: (() => Promise<void>)[] = [];
-
-afterEach(async () => {
-  await Promise.all(stops.splice(0).map((stop) => stop()));
-});
 
 const start = async (outcome: string) => {
   const listeners = new Set<(update: JobUpdate) => void>();
   const chosen: EngineChoice[] = [];
   const tell = (update: JobUpdate) => listeners.forEach((listener) => listener(update));
-  const rig = await startLobbyRig(toolsOf({
+  const rig = await startTracked({
     engine: {
       overview: () => Promise.resolve(OVERVIEW),
       install: (choice) => {
@@ -34,8 +27,7 @@ const start = async (outcome: string) => {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-  }));
-  stops.push(rig.stop);
+  });
   return { rig, chosen, listeners };
 };
 

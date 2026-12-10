@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import type { Hello, ServerMessage, WorldEntry } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { Hello, WorldEntry } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { Lobby, Session, SessionTemplate } from '@archipelia/model';
 import type { LobbyRun } from '@archipelia/sessions';
 import { createLobbyService } from '../../src/lobby/create-lobby-service';
@@ -13,7 +13,7 @@ import { createNodeDomains } from '../../src/node';
 import { createBwrapRunner } from '../../src/sandbox/create-bwrap-runner';
 import { BASIC_FEATURES } from '../../src/sandbox/sandbox.constants';
 import type { SandboxRunner } from '../../src/sandbox/sandbox.type';
-import { engine, fileOf, helloOf, holdFiles, linkOf } from './security-kit';
+import { engine, fileOf, helloOf, holdFiles, linkOf, tokenOf } from './security-kit';
 import { fakeTrust, testDeps } from '../../src/testing';
 
 type GateOptions = { sandbox?: SandboxRunner; trust?: LobbyTrust };
@@ -55,11 +55,6 @@ const setup = async ({ sandbox, trust = fakeTrust('active') }: GateOptions = {})
 };
 
 type Gate = Awaited<ReturnType<typeof setup>>;
-
-const tokenOf = (sent: ServerMessage[]) => {
-  const welcome = sent.find((message) => message.type === 'welcome');
-  return welcome?.type === 'welcome' ? welcome.member.token : '';
-};
 
 const joinUnlisted = async (gate: Gate, hello = unlisted()) => {
   const lobby = await gate.service.create({ name: 'Consent', engine, options: { admission: 'open', allowUnlisted: true } });
