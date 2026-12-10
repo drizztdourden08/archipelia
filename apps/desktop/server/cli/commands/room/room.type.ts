@@ -5,4 +5,6 @@ type LogLine = { at?: number; line: string };
 
 type RoomWait = { done: Promise<AdminLobby | null>; stop: () => void };
 
-export type { LogLine, RoomWait };
+type RoomOutcome = { view: AdminLobby | null; address: string | null; problem: string | null };
+
+export type { LogLine, RoomOutcome, RoomWait };
