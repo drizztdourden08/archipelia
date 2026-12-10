@@ -1,8 +1,6 @@
 /* @layer server @kind logic */
 import { NO_SERVER, START_HINT, UNREACHABLE_CODES } from './target.constants';
-import type { AdminTarget } from './target.type';
-
-type Raw = Error & { code?: string; sha256?: string };
+import type { AdminTarget, RawConnectionError } from './target.type';
 
 const noServer = (target: AdminTarget): Error => {
   const advice = target.local ? START_HINT : 'Check the address and that the server is running.';
@@ -10,7 +8,7 @@ const noServer = (target: AdminTarget): Error => {
 };
 
 const connectionProblem = (error: unknown, target: AdminTarget): Error => {
-  const raw = (error instanceof Error ? error : new Error(String(error))) as Raw;
+  const raw = (error instanceof Error ? error : new Error(String(error))) as RawConnectionError;
   if (raw.sha256) {
     return new Error(`The server certificate is not the pinned one. It presented SHA-256 ${raw.sha256}. If it was renewed on purpose, save the remote again with the new pin.`);
   }

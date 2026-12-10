@@ -1,9 +1,9 @@
 /* @layer tests @kind test */
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { runCliIn } from './support/run-cli-in';
+import { useTempDir } from './support/use-temp-dir';
 
 type Call = { type: string; params: Record<string, unknown> | undefined };
 
@@ -13,28 +13,23 @@ const answers: Record<string, unknown> = {};
 vi.mock('../../server/cli/target/with-admin', () => ({
   withAdmin: async (_context: unknown, work: (client: unknown) => Promise<unknown>) =>
     work({
-      call: async (type: string, params?: Record<string, unknown>) => {
+      call: (type: string, params?: Record<string, unknown>) => {
         calls.push({ type, params });
-        return answers[type];
+        return Promise.resolve(answers[type]);
       },
       on: () => () => undefined,
       close: () => undefined,
     }),
 }));
 
-let dir = '';
+const temp = useTempDir('archipelia-cli-games-');
 
-beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), 'archipelia-cli-games-'));
+beforeEach(() => {
   calls.length = 0;
   Object.keys(answers).forEach((key) => delete answers[key]);
 });
 
-afterEach(async () => {
-  await rm(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
-});
-
-const run = (words: string[]) => runCliIn(dir, words);
+const run = (words: string[]) => runCliIn(temp.dir, words);
 
 const callsOf = (type: string) => calls.filter((call) => call.type === type);
 
@@ -73,9 +68,11 @@ describe('K7 the games commands', { tags: ['critical'] }, () => {
     expect(accepted.code).toBe(0);
     expect(callsOf('game.install')[0]?.params).toMatchObject({ acceptPackages: true });
   });
+});
 
+describe('K7 the games commands with files', { tags: ['critical'] }, () => {
   test('games install of an .apworld file uploads it then installs it as a file', async () => {
-    const file = join(dir, 'custom.apworld');
+    const file = join(temp.dir, 'custom.apworld');
     await writeFile(file, 'zip-bytes');
     answers['game.upload.begin'] = { uploadId: 'up-1' };
     answers['game.install'] = { apworld: 'custom', game: 'Custom', version: '0.1.0', source: 'file' };
@@ -84,13 +81,13 @@ describe('K7 the games commands', { tags: ['critical'] }, () => {
     expect(callsOf('game.upload.begin')[0]?.params).toMatchObject({ fileName: 'custom.apworld', size: 9 });
     expect(callsOf('game.upload.chunk')).toHaveLength(1);
     expect(callsOf('game.install')[0]?.params).toMatchObject({ kind: 'file', uploadId: 'up-1' });
-    const missing = await run(['games', 'install', join(dir, 'none.apworld')]);
+    const missing = await run(['games', 'install', join(temp.dir, 'none.apworld')]);
     expect(missing.code).toBe(1);
     expect(missing.err[0]).toContain('There is no file');
   });
 
   test('games check prints each issue with file, document, name and message, and exits 1', async () => {
-    const file = join(dir, 'player.yaml');
+    const file = join(temp.dir, 'player.yaml');
     await writeFile(file, 'name: Ann\ngame: Pokemon\n');
     answers['yaml.check'] = { ok: false, issues: [{ document: 2, name: 'Ann', message: 'Ann is for Pokemon, which is not installed' }], slots: [] };
     const bad = await run(['games', 'check', file]);

@@ -8,7 +8,7 @@ const getFile = async (client: AdminClient, lobbyId: string, request: FileReques
   const { files } = (await client.call('output.list', { lobbyId })) as { files: OutputEntry[] };
   const entry = pickOutput(files, request.kind, request.slot);
   const path = request.out ?? entry.name.split('/').pop() ?? entry.name;
-  const bytes = await downloadOutput(client, lobbyId, entry.name, path, { overwrite: request.overwrite });
+  const bytes = await downloadOutput(client, { lobbyId, name: entry.name, outPath: path, overwrite: request.overwrite });
   return { name: entry.name, path, bytes };
 };
 

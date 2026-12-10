@@ -1,15 +1,14 @@
 /* @layer server @kind logic */
 import { access, open } from 'node:fs/promises';
 import type { AdminClient } from '@drizztdourden08/archipelia-lobby-protocol/node';
-import type { OutputChunk } from './transfer.type';
+import type { OutputChunk, OutputDownload } from './transfer.type';
 import { CHUNK_BYTES } from './transfer.constants';
 
 const exists = (path: string): Promise<boolean> => access(path).then(() => true, () => false);
 
-const downloadOutput = async (
-  client: AdminClient, lobbyId: string, name: string, outPath: string, options: { overwrite: boolean },
-): Promise<number> => {
-  if (!options.overwrite && (await exists(outPath))) throw new Error(`${outPath} already exists. Add --yes to overwrite it.`);
+const downloadOutput = async (client: AdminClient, request: OutputDownload): Promise<number> => {
+  const { lobbyId, name, outPath, overwrite } = request;
+  if (!overwrite && (await exists(outPath))) throw new Error(`${outPath} already exists. Add --yes to overwrite it.`);
   const file = await open(outPath, 'w');
   let offset = 0;
   try {
