@@ -47,9 +47,12 @@ describe('catalog service with the first-party source', () => {
     const fits = await serviceWith(routes).read(false);
     expect(fits.entries.find((entry) => entry.apworld === 'relic_of_the_past')?.versions[0]?.url).toBe(buildUrl('0.6.7'));
     apVersion.value = '0.6.6';
+    const older = await serviceWith(routes).read(false);
+    expect(older.entries.find((entry) => entry.apworld === 'relic_of_the_past')?.versions[0]?.url).toBe(buildUrl('0.6.5'));
+    apVersion.value = '0.6.4';
     const none = await serviceWith(routes).read(false);
     expect(none.entries.find((entry) => entry.apworld === 'relic_of_the_past')?.unavailable).toBe(
-      'No Relic of the Past build for Archipelago 0.6.6; builds exist for 0.6.5, 0.6.7',
+      'No Relic of the Past build for Archipelago 0.6.4 or older; builds exist for 0.6.5, 0.6.7',
     );
   });
 
