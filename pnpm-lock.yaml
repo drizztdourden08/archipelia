@@ -526,6 +526,9 @@ importers:
       '@archipelia/trust':
         specifier: workspace:*
         version: link:../trust
+      '@drizztdourden08/archipelia-client-kit':
+        specifier: workspace:*
+        version: link:../client-kit
       '@drizztdourden08/archipelia-lobby-protocol':
         specifier: workspace:*
         version: link:../lobby-protocol
