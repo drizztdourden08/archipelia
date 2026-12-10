@@ -1,6 +1,6 @@
 {
   "name": "@archipelia/desktop",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "private": true,
   "license": "MIT",
   "description": "Archipelia desktop app: the Archipelago multiworld workflow in one window.",
