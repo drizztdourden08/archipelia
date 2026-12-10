@@ -7,6 +7,7 @@ import type { AdminClient } from '@drizztdourden08/archipelia-lobby-protocol/nod
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { getFile } from '../../server/cli/commands/files/get-file';
 import { sendRoomLine } from '../../server/cli/commands/room/send-room-line';
+import { waitForRoom } from '../../server/cli/commands/room/wait-for-room';
 import { describeChange } from '../../server/cli/commands/watch/describe-change';
 import { watchLobby } from '../../server/cli/commands/watch/watch-lobby';
 
@@ -92,6 +93,25 @@ describe('K5 room send', { tags: ['critical'] }, () => {
     const { client, calls } = fakeClient();
     await sendRoomLine(client, 'L1', '/release Ann');
     expect(calls).toEqual([{ type: 'room.command', params: { lobbyId: 'L1', line: '/release Ann' } }]);
+  });
+});
+
+describe('K7 room start waits for the room', { tags: ['critical'] }, () => {
+  test('resolves with the lobby once it is hosting, and ignores other lobbies and earlier phases', async () => {
+    const { client, emit } = fakeClient();
+    const waiting = waitForRoom(client, 'L1', 5000);
+    emit('lobby.detail', { lobby: lobby('generating') });
+    emit('lobby.detail', { lobby: lobby('hosting', { id: 'L2', room: { state: 'hosting' } }) });
+    emit('lobby.detail', { lobby: lobby('hosting', { room: { host: 'h', port: 1, state: 'hosting' } }) });
+    expect((await waiting.done)?.phase).toBe('hosting');
+  });
+
+  test('resolves on failure and gives null on timeout', async () => {
+    const { client, emit } = fakeClient();
+    const failing = waitForRoom(client, 'L1', 5000);
+    emit('lobby.detail', { lobby: lobby('failed', { failure: { stage: 'generate', message: 'no' } }) });
+    expect((await failing.done)?.phase).toBe('failed');
+    expect(await waitForRoom(client, 'L1', 10).done).toBeNull();
   });
 });
 
