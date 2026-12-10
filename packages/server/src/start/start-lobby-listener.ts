@@ -21,7 +21,7 @@ const startLobbyListener = async ({ core, network, log, domain }: ListenPorts, o
   core.setLobbyNetworkMode(options.mode ?? DEFAULT_NETWORK_MODE);
   const listener = await startListener({
     service: core.lobbies,
-    admin: { token: core.adminToken, watch: core.watchLobbies, engines: () => core.engine.overview() },
+    admin: { token: core.adminToken, watch: core.watchLobbies, engines: () => core.engine.overview(), files: core.sessionFiles, installed: core.installed },
     host: options.mode === 'off' ? LOOPBACK_HOST : hostBinding(network.automation, network.lanHost).bindHost,
     port: options.port ?? DEFAULT_PORT,
     serverVersion: options.serverVersion ?? SERVER_VERSION,

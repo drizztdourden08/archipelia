@@ -51,7 +51,7 @@ const startConformanceServer = async (name: string, setup: ScenarioSetup) => {
   const service = createLobbyService(testDeps({ store, output, root: dataDir, trust, run }));
   const listener = await startListener({
     service, host: '127.0.0.1', port: 0, serverVersion: '0.9.0',
-    admin: { token: () => Promise.resolve('admin-test-token'), watch: () => () => undefined, engines: () => Promise.resolve([]) },
+    admin: { token: () => Promise.resolve('admin-test-token'), watch: () => () => undefined, engines: () => Promise.resolve([]), files: output, installed: () => Promise.resolve([]) },
   });
   const stop = async () => {
     await listener.stop();

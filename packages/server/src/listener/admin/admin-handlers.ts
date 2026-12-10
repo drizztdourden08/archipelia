@@ -3,6 +3,8 @@ import { lobbyOptions } from '../../lobby/state/lobby-options';
 import type { AdminHandler } from './admin.type';
 import { adminParams } from './admin-params';
 import { adminView } from './admin-view';
+import { hostSlotCalls } from './calls/host-slot-calls';
+import { outputCalls } from './calls/output-calls';
 import { hostSlotsOf } from './host-slots-of';
 import { readEngine } from './options/read-engine';
 import { readLobbyOptions } from './options/read-lobby-options';
@@ -79,6 +81,6 @@ const serverCalls: Record<string, AdminHandler> = {
   'engine.list': (deps) => deps.engines(),
 };
 
-const adminHandlers: Record<string, AdminHandler> = { ...serverCalls, ...lobbyCalls, ...memberCalls };
+const adminHandlers: Record<string, AdminHandler> = { ...serverCalls, ...lobbyCalls, ...memberCalls, ...hostSlotCalls, ...outputCalls };
 
 export { adminHandlers };
