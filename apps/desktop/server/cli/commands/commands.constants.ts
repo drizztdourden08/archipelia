@@ -41,6 +41,7 @@ import { roomStartCommand } from './room/room-start-command';
 import { roomStopCommand } from './room/room-stop-command';
 import { statusCommand } from './status-command';
 import { tokenCommand } from './token-command';
+import { upCommand } from './up/up-command';
 import { watchCommand } from './watch/watch-command';
 import { worldsAllowCommand } from './worlds/worlds-allow-command';
 import { worldsDenyCommand } from './worlds/worlds-deny-command';
@@ -52,7 +53,7 @@ const SERVE_INFO: readonly CommandInfo[] = [
 ];
 
 const COMMANDS: readonly CommandSpec[] = [
-  tokenCommand, statusCommand,
+  tokenCommand, statusCommand, upCommand,
   engineListCommand, engineInstallCommand, engineSwitchCommand, engineRemoveCommand,
   remoteAddCommand, remoteListCommand, remoteRemoveCommand,
   gamesListCommand, gamesSearchCommand, gamesShowCommand, gamesInstallCommand, gamesRemoveCommand, gamesTemplateCommand, gamesCheckCommand,
