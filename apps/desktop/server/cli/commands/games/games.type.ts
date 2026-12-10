@@ -1,5 +1,4 @@
 /* @layer server @kind types */
-import type { InstallRequest } from '@archipelia/catalog';
 
 type GameRow = { apworld: string; game: string; version: string; source: string };
 
@@ -23,6 +22,4 @@ type YamlReportRow = { ok: boolean; issues: YamlIssueRow[] };
 
 type Wanted = Record<string, unknown>;
 
-type CatalogRequest = Exclude<InstallRequest, { kind: 'file' }>;
-
-export type { CatalogRequest, EntryRow, GameRow, InstallSource, OptionRow, PackageListing, PackageRow, SearchResult, ShowResult, Wanted, YamlIssueRow, YamlReportRow };
+export type { EntryRow, GameRow, InstallSource, PackageListing, PackageRow, SearchResult, ShowResult, Wanted, YamlReportRow };

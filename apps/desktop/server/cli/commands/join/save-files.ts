@@ -3,8 +3,7 @@ import { access, mkdir, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import type { ReceivedFile } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import { TEXT } from './join.constants';
-
-type Saved = { slot: string; path: string; size: number };
+import type { Saved } from './join.type';
 
 const exists = (path: string): Promise<boolean> => access(path).then(() => true, () => false);
 

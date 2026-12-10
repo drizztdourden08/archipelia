@@ -2,9 +2,7 @@
 import { normalizeLobbyCode, parseInvite } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { CommandContext } from '../../cli.type';
 import { APWORLD_FLAG, TEXT } from './join.constants';
-import type { JoinArgs } from './join.type';
-
-type Target = { address: string; code: string; rest: string[] };
+import type { JoinArgs, Target } from './join.type';
 
 const targetOf = (words: readonly string[]): Target | string => {
   const [first = '', ...after] = words;
@@ -24,7 +22,7 @@ const apworldsOf = (args: readonly string[]): string[] => {
   return found.filter((path) => path !== '');
 };
 
-const valueOf = (flags: Record<string, string>, name: string): string | undefined => (flags[name] ? flags[name] : undefined);
+const valueOf = (flags: Record<string, string>, name: string): string | undefined => (flags[name] === '' ? undefined : flags[name]);
 
 const parseJoinArgs = (context: Pick<CommandContext, 'words' | 'flags' | 'args'>): JoinArgs | string => {
   const target = targetOf(context.words);

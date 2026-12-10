@@ -6,8 +6,7 @@ import type { CliContext } from '../../cli.type';
 import { OWNER_ONLY } from '../../remotes/remotes.constants';
 import { remotesDir } from '../../remotes/remotes-dir';
 import { KNOWN_HOSTS_FILE, TEXT } from './join.constants';
-
-type Book = Record<string, string>;
+import type { Book } from './join.type';
 
 const readBook = async (file: string): Promise<Book> => {
   const text = await readFile(file, 'utf8').catch(() => '');

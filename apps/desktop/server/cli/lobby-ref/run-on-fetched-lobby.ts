@@ -8,7 +8,7 @@ import { fetchLobby } from './fetch-lobby';
 import { needWords } from './need-words';
 
 const runOnFetchedLobby = async (
-  context: CommandContext, usage: string, count: number, work: (client: AdminClient, lobby: AdminLobby) => Promise<number>,
+  context: CommandContext, usage: string, count: number, work: (client: AdminClient, lobby: AdminLobby) => number | Promise<number>,
 ): Promise<number> => {
   if (!needWords(context, usage, count)) return EXIT.usage;
   return withAdmin(context, async (client) => work(client, await fetchLobby(client, context.words[0] ?? '')));

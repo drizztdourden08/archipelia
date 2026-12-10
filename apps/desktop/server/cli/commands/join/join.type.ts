@@ -1,5 +1,5 @@
 /* @layer server @kind types */
-import type { JoinEvent } from '@drizztdourden08/archipelia-lobby-protocol/node';
+import type { JoinEvent, KnownHosts, UntrustedHost } from '@drizztdourden08/archipelia-lobby-protocol/node';
 
 type JoinArgs = {
   address: string;
@@ -22,4 +22,19 @@ type JoinReport =
   | { event: 'room'; address: string; password: string | null }
   | { event: 'saved'; slot: string; path: string; size: number };
 
-export type { JoinArgs, JoinReport, WorldEntry, YamlEntry };
+type Book = Record<string, string>;
+
+type Line = (event: JoinReport) => string | undefined;
+
+type Target = { address: string; code: string; rest: string[] };
+
+type Saved = { slot: string; path: string; size: number };
+
+type TrustOptions = {
+  hosts: KnownHosts;
+  trust: string | undefined;
+  ask: ((host: UntrustedHost) => Promise<boolean>) | undefined;
+  report: (event: JoinReport) => void;
+};
+
+export type { Book, JoinArgs, JoinReport, Line, Saved, Target, TrustOptions, WorldEntry, YamlEntry };

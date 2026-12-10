@@ -2,16 +2,9 @@
 import { normalizePin } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { ServerTarget } from '@drizztdourden08/archipelia-lobby-protocol';
 import { openLobbyTransport, untrustedOf } from '@drizztdourden08/archipelia-lobby-protocol/node';
-import type { KnownHosts, UntrustedHost } from '@drizztdourden08/archipelia-lobby-protocol/node';
+import type { UntrustedHost } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import { TEXT } from './join.constants';
-import type { JoinReport } from './join.type';
-
-type TrustOptions = {
-  hosts: KnownHosts;
-  trust: string | undefined;
-  ask: ((host: UntrustedHost) => Promise<boolean>) | undefined;
-  report: (event: JoinReport) => void;
-};
+import type { TrustOptions } from './join.type';
 
 const decide = async (host: UntrustedHost, { trust, ask, report }: TrustOptions): Promise<void> => {
   report({ event: 'certificate', host: host.host, port: host.port, sha256: host.sha256 });

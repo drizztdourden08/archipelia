@@ -1,8 +1,7 @@
 /* @layer server @kind logic */
 import { createInterface } from 'node:readline/promises';
 import type { UntrustedHost } from '@drizztdourden08/archipelia-lobby-protocol/node';
-
-const ANSWER_YES = /^y(es)?$/i;
+import { ANSWER_YES } from './join.constants';
 
 const createTrustPrompt = (tty: boolean): ((host: UntrustedHost) => Promise<boolean>) | undefined => {
   if (!tty) return undefined;

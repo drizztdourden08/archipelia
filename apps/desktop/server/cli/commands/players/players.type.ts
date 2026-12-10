@@ -9,4 +9,4 @@ type YamlCheckReport = { ok: boolean; issues: { document: number; name?: string;
 
 type MemberAction = { name: string; summary: string; call: string; done: string; reason: boolean };
 
-export type { FilesReport, MemberAction, YamlCheckReport, YamlFile, YamlSlot };
+export type { FilesReport, MemberAction, YamlCheckReport, YamlFile };

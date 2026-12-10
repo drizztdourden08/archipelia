@@ -68,4 +68,4 @@ const COMMANDS: readonly CommandSpec[] = [
 
 const CATALOG: readonly CommandInfo[] = [...SERVE_INFO, ...COMMANDS];
 
-export { CATALOG, COMMANDS, SERVE_INFO };
+export { CATALOG, COMMANDS };
