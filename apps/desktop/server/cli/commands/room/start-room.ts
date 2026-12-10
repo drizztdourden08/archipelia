@@ -4,7 +4,7 @@ import type { AdminClient } from '@drizztdourden08/archipelia-lobby-protocol/nod
 import type { CommandContext } from '../../cli.type';
 import { jobProgress } from '../../progress/job-progress';
 import { addressOf } from './address-of';
-import { ROOM_TIMEOUT_MS } from './room.constants';
+import { NOT_READY_HINT, NOT_READY_MARK, ROOM_TIMEOUT_MS } from './room.constants';
 import type { RoomOutcome } from './room.type';
 import { waitForRoom } from './wait-for-room';
 
@@ -14,6 +14,16 @@ const problemOf = (view: AdminLobby | null, name: string, address: string | null
   return address ? null : `The room is not up (the lobby is ${view.phase}).`;
 };
 
+const callStart = async (client: AdminClient, lobbyId: string) => {
+  try {
+    await client.call('lobby.start', { lobbyId });
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (!message.includes(NOT_READY_MARK)) throw error;
+    throw new Error(`${message}\n${NOT_READY_HINT}`, { cause: error });
+  }
+};
+
 const startRoom = async (
   client: AdminClient, context: Pick<CommandContext, 'json' | 'out' | 'raw'>, lobby: { id: string; name: string },
 ): Promise<RoomOutcome> => {
@@ -21,7 +31,7 @@ const startRoom = async (
   const waiting = waitForRoom(client, lobby.id, ROOM_TIMEOUT_MS);
   let view: AdminLobby | null;
   try {
-    await client.call('lobby.start', { lobbyId: lobby.id });
+    await callStart(client, lobby.id);
     view = await waiting.done;
   } finally {
     waiting.stop();
