@@ -1,7 +1,9 @@
 /* @layer tests @kind helper */
+import { afterEach } from 'vitest';
 import type { InstalledGame, OptionDef } from '@archipelia/model';
 import type { AdminTools } from '../../src/listener/listener.type';
 import { noTools } from '../../src/listener/admin/no-tools';
+import { startLobbyRig } from '../../src/testing';
 
 const option = (patch: Partial<OptionDef> & Pick<OptionDef, 'key' | 'kind' | 'default'>): OptionDef => ({
   displayName: patch.key, group: 'Game', description: '', visibility: ['simple'], weightable: true, ...patch,
@@ -22,4 +24,20 @@ const ZELDA: InstalledGame = {
 
 const toolsOf = (patch: Partial<AdminTools>): AdminTools => ({ ...noTools(), ...patch });
 
-export { toolsOf, ZELDA };
+const stops: (() => Promise<void>)[] = [];
+
+afterEach(async () => {
+  await Promise.all(stops.splice(0).map((stop) => stop()));
+});
+
+const trackStop = (stop: () => Promise<void>) => {
+  stops.push(stop);
+};
+
+const startTracked = async (patch: Partial<AdminTools> = {}) => {
+  const rig = await startLobbyRig(toolsOf(patch));
+  trackStop(rig.stop);
+  return rig;
+};
+
+export { startTracked, toolsOf, trackStop, ZELDA };

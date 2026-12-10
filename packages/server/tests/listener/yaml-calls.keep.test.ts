@@ -1,20 +1,9 @@
 /* @layer tests @kind test */
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { parse } from 'yaml';
-import { startLobbyRig } from '../../src/testing';
-import { toolsOf, ZELDA } from './admin-calls-kit';
+import { startTracked, ZELDA } from './admin-calls-kit';
 
-const stops: (() => Promise<void>)[] = [];
-
-afterEach(async () => {
-  await Promise.all(stops.splice(0).map((stop) => stop()));
-});
-
-const start = async () => {
-  const rig = await startLobbyRig(toolsOf({ installed: () => Promise.resolve([ZELDA]) }));
-  stops.push(rig.stop);
-  return rig;
-};
+const start = () => startTracked({ installed: () => Promise.resolve([ZELDA]) });
 
 const DOCUMENTS = [
   'name: Ana', 'game: Zelda', 'Zelda:', '  goal: pedestal', '  count:', '    3: 50', '    7: 50', '---',

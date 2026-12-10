@@ -72,4 +72,9 @@ const holdFiles = async (store: ReturnType<typeof createLobbyStore>, lobbyId: st
 
 const admin = { token: () => Promise.resolve('t'), watch: () => () => undefined, engines: () => Promise.resolve([]), files: memory() };
 
-export { admin, engine, fileOf, helloOf, holdFiles, linkOf, startHeldCheck, startService };
+const tokenOf = (sent: ServerMessage[]) => {
+  const welcome = sent.find((message) => message.type === 'welcome');
+  return welcome?.type === 'welcome' ? welcome.member.token : '';
+};
+
+export { admin, engine, fileOf, helloOf, holdFiles, linkOf, startHeldCheck, startService, tokenOf };
