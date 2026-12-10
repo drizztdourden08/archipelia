@@ -3,11 +3,9 @@ import { decodeMessage } from '../../codec/decode-message';
 import { DEFAULT_LIMITS } from '../../protocol/protocol.constants';
 import type { Transport } from '../transport/transport.type';
 import { JOIN_TEXT, REPLY_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from './join.constants';
-import type { LinkMessage, LobbyLink } from './join.type';
+import type { LinkMessage, LobbyLink, Parsed } from './join.type';
 import { createWaiterBook } from './create-waiter-book';
 import { replyTo } from './reply-to';
-
-type Parsed = { message: LinkMessage | null; unreadable?: { re: number; reason: string } };
 
 const rawReplyId = (text: string): number | undefined => {
   try {

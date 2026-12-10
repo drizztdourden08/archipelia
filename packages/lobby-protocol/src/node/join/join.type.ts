@@ -82,6 +82,8 @@ type FollowHandlers = { [Type in LinkMessage['type']]?: (ctx: FollowContext, mes
 
 type JoinOutcome ={ started: LobbyStarted; files: ReceivedFile[] };
 
+type Parsed = { message: LinkMessage | null; unreadable?: { re: number; reason: string } };
+
 export type {
-  FollowContext, FollowHandlers, JoinEvent, JoinLobbyOptions, JoinOutcome, JoinSlotSpec, JoinSpec, JoinStop, JoinStopState, JoinWorldSpec, KeepAliveTiming, KnownHosts, LinkMessage, LobbyLink, ReceivedFile, UntrustedHost, UploadFile, Waiter,
+  FollowContext, FollowHandlers, JoinEvent, JoinLobbyOptions, JoinOutcome, JoinSlotSpec, JoinSpec, JoinStop, JoinStopState, JoinWorldSpec, KeepAliveTiming, KnownHosts, LinkMessage, LobbyLink, Parsed, ReceivedFile, UntrustedHost, UploadFile, Waiter,
 };

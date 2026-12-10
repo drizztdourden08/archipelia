@@ -1,17 +1,9 @@
 /* @layer server @kind logic */
 import { GLOBAL_FLAGS, SERVER_COMMAND, SETTINGS_NOTE } from '../cli.constants';
-import type { CommandInfo, FlagSpec } from '../cli.type';
+import type { CommandInfo } from '../cli.type';
+import { columns } from './columns';
+import { flagLabel } from './flag-label';
 import type { Row } from './registry.type';
-
-const columns = (rows: readonly Row[]): string[] => {
-  const width = Math.max(0, ...rows.map(([left]) => left.length));
-  return rows.map(([left, right]) => `  ${left.padEnd(width)}  ${right}`);
-};
-
-const flagLabel = (flag: FlagSpec): string => {
-  if (flag.value === undefined) return `--${flag.name}`;
-  return flag.inline ? `--${flag.name}=${flag.value}` : `--${flag.name} ${flag.value}`;
-};
 
 const commandRow = (info: CommandInfo): Row => [info.group === '' ? info.usage : `${info.group} ${info.usage}`, info.summary];
 
@@ -23,4 +15,4 @@ const usageLines = (catalog: readonly CommandInfo[], group?: string): string[] =
   return group === undefined ? [...lines, '', ...SETTINGS_NOTE] : lines;
 };
 
-export { columns, flagLabel, usageLines };
+export { usageLines };

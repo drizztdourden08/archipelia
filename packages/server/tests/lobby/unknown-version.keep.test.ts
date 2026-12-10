@@ -1,8 +1,6 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
-import { engine, helloOf, linkOf, startService } from './security-kit';
-
-const infoRequest = { type: 'lobby.info' as const, protocol: { name: 'archipelia-lobby', versions: [1] }, lobby: { code: 'K7QM-4XT2' } };
+import { engine, helloOf, infoRequest, linkOf, startService } from './security-kit';
 
 describe('K5 a game with no known version is not a fixed world', { tags: ['critical'] }, () => {
   test('the info reply leaves it out and a player of any build still joins', async () => {

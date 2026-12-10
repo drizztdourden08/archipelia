@@ -72,9 +72,11 @@ const holdFiles = async (store: ReturnType<typeof createLobbyStore>, lobbyId: st
 
 const admin = { token: () => Promise.resolve('t'), watch: () => () => undefined, engines: () => Promise.resolve([]), files: memory() };
 
+const infoRequest = { type: 'lobby.info' as const, protocol: { name: 'archipelia-lobby', versions: [1] }, lobby: { code: 'K7QM-4XT2' } };
+
 const tokenOf = (sent: ServerMessage[]) => {
   const welcome = sent.find((message) => message.type === 'welcome');
   return welcome?.type === 'welcome' ? welcome.member.token : '';
 };
 
-export { admin, engine, fileOf, helloOf, holdFiles, linkOf, startHeldCheck, startService, tokenOf };
+export { admin, engine, fileOf, helloOf, holdFiles, infoRequest, linkOf, startHeldCheck, startService, tokenOf };

@@ -1,7 +1,5 @@
 /* @layer protocol @kind logic */
-import { SEMVER_PATTERN } from '../schemas/patterns.constants';
-
-const SEMVER = new RegExp(SEMVER_PATTERN);
+import { SEMVER } from './is-semver.constants';
 
 const isSemver = (value: string): boolean => SEMVER.test(value);
 
