@@ -1,8 +1,9 @@
-/* @layer electron-main @kind logic */
-import type { AdminLink, AdminMessage, RequestBook, Waiter } from '../lobbies.type';
-import { CALL_TIMEOUT_MS, CLOSED_TEXT, TIMEOUT_TEXT } from './remote.constants';
+/* @layer protocol @kind logic */
+import type { AdminMessage } from '../../admin/admin.type';
+import { CALL_TIMEOUT_MS, CLOSED_TEXT, TIMEOUT_TEXT } from './admin.constants';
+import type { AdminLink, RequestBook, Waiter } from './admin.type';
 
-const createRequestBook = (link: AdminLink): RequestBook => {
+const createRequestBook = (link: AdminLink, defaultTimeoutMs = CALL_TIMEOUT_MS): RequestBook => {
   const waiting = new Map<number, Waiter>();
   let next = 0;
   let open = true;
@@ -25,7 +26,7 @@ const createRequestBook = (link: AdminLink): RequestBook => {
     waiter.resolve(message);
   };
 
-  const request = (body: Record<string, unknown>): Promise<AdminMessage> =>
+  const request = (body: Record<string, unknown>, timeoutMs = defaultTimeoutMs): Promise<AdminMessage> =>
     new Promise((resolve, reject) => {
       if (!open) {
         reject(new Error(CLOSED_TEXT));
@@ -36,7 +37,7 @@ const createRequestBook = (link: AdminLink): RequestBook => {
       const timer = setTimeout(() => {
         waiting.delete(id);
         reject(new Error(TIMEOUT_TEXT));
-      }, CALL_TIMEOUT_MS);
+      }, timeoutMs);
       waiting.set(id, { resolve, reject, timer });
       link.send(JSON.stringify({ ...body, seq: id }));
     });

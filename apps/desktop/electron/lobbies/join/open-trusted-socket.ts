@@ -1,10 +1,8 @@
 /* @layer electron-main @kind logic */
 import type { Socket } from 'node:net';
-import type { ServerTarget } from '../../../src/lobbies/lobbies.type';
+import type { ServerTarget } from '@drizztdourden08/archipelia-lobby-protocol';
+import { CERTIFICATE_PROBLEMS, openSocket, probeCertificate } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import type { KnownLobbies } from '../lobbies.type';
-import { probeCertificate } from '../remote/probe-certificate';
-import { openSocket } from '../remote/open-socket';
-import { CERTIFICATE_PROBLEMS } from '../remote/remote.constants';
 import { CERTIFICATE_CHANGED, UNTRUSTED_CERTIFICATE } from './join.constants';
 
 const isObject = (error: unknown): error is Record<string, unknown> => typeof error === 'object' && error !== null;

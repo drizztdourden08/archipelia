@@ -3,7 +3,7 @@ import type { LobbyServerEntry } from '@archipelia/model';
 import { LOCAL_SERVER } from './lobbies.constants';
 import type { LobbyServerStatus, ServerPlace } from './lobbies.type';
 import { lobbyAddress } from './lobby-address';
-import { parseServerUrl } from './parse-server-url';
+import { parseServerUrl } from '@drizztdourden08/archipelia-lobby-protocol';
 
 const remoteAddress = (entry: LobbyServerEntry | undefined): string | null => {
   const target = entry ? parseServerUrl(entry.url) : null;

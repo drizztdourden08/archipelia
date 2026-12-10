@@ -1,11 +1,11 @@
-/* @layer electron-main @kind logic */
+/* @layer protocol @kind logic */
 import type { Socket } from 'node:net';
 import { connect as connectPlain, isIP } from 'node:net';
 import { connect as connectTls } from 'node:tls';
-import type { ServerTarget } from '../../../src/lobbies/lobbies.type';
-import { normalizePin } from '../../../src/lobbies/normalize-pin';
+import type { ServerTarget } from '../../admin/admin.type';
+import { normalizePin } from '../../admin/normalize-pin';
 import { certificateSha256 } from './certificate-sha256';
-import { CONNECT_TIMEOUT_MS } from './remote.constants';
+import { CONNECT_TIMEOUT_MS } from './admin.constants';
 
 const wrongPin = (seen: string) =>
   Object.assign(new Error('The server certificate is not the one that was trusted for this server.'), { sha256: seen });

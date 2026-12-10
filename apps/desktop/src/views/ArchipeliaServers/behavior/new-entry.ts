@@ -1,6 +1,6 @@
 /* @layer renderer-app @kind logic */
 import type { LobbyServerEntry } from '@archipelia/model';
-import { normalizePin } from '../../../lobbies/normalize-pin';
+import { normalizePin } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { ServerDraft } from '../ArchipeliaServers.type';
 
 const newEntry = ({ label, url, pin }: ServerDraft): LobbyServerEntry => ({

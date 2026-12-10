@@ -1,10 +1,10 @@
 /* @layer electron-main @kind logic */
 import type { LobbyServerTest } from '../../../src/lobbies/lobbies.type';
-import { parseServerUrl } from '../../../src/lobbies/parse-server-url';
+import { parseServerUrl } from '@drizztdourden08/archipelia-lobby-protocol';
+import { CERTIFICATE_PROBLEMS, probeCertificate } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import type { RemoteOptions } from '../lobbies.type';
 import { openRemoteChannel } from './open-remote-channel';
-import { probeCertificate } from './probe-certificate';
-import { CERTIFICATE_PROBLEMS, CHANGED, UNTRUSTED } from './remote.constants';
+import { CHANGED, UNTRUSTED } from './remote.constants';
 
 const codeOf = (error: unknown): string => (error instanceof Error && 'code' in error ? String(error.code) : '');
 

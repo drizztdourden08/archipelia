@@ -1,4 +1,7 @@
 /* @layer protocol @kind barrel */
+export type { AdminMessage, ServerTarget } from './admin/admin.type';
+export { normalizePin } from './admin/normalize-pin';
+export { parseServerUrl } from './admin/parse-server-url';
 export { decodeMessage } from './codec/decode-message';
 export { encodeMessage } from './codec/encode-message';
 export { createError } from './codec/create-error';

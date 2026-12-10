@@ -1,7 +1,7 @@
 /* @layer electron-main @kind logic */
 import type { LobbyServerEntry } from '@archipelia/model';
 import { newId } from '@drizztdourden08/brock-core/storage';
-import { normalizePin } from '../../src/lobbies/normalize-pin';
+import { normalizePin } from '@drizztdourden08/archipelia-lobby-protocol';
 import { tokenSecret } from '../../src/lobbies/token-secret';
 import { checkLobbyServerEntry } from './check-lobby-server-entry';
 import type { createLobbyServerStore } from './create-lobby-server-store';

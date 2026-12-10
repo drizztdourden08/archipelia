@@ -1,9 +1,9 @@
-/* @layer electron-main @kind logic */
+/* @layer protocol @kind logic */
 import { connect } from 'node:tls';
 import { isIP } from 'node:net';
-import type { ServerTarget } from '../../../src/lobbies/lobbies.type';
+import type { ServerTarget } from '../../admin/admin.type';
 import { certificateSha256 } from './certificate-sha256';
-import { CONNECT_TIMEOUT_MS } from './remote.constants';
+import { CONNECT_TIMEOUT_MS } from './admin.constants';
 
 const probeCertificate = (target: ServerTarget): Promise<string> =>
   new Promise((resolve, reject) => {

@@ -1,7 +1,8 @@
 /* @layer renderer-app @kind logic */
 import { DEFAULT_PORT } from '@drizztdourden08/archipelia-lobby-protocol';
 import { BRACKETS, LOOPBACK_HOST, MAX_PORT, NEEDS_WSS, NOT_A_JOIN_ADDRESS, PRIVATE_HOST, SCHEME } from './lobbies.constants';
-import type { JoinAddress, ServerTarget } from './lobbies.type';
+import type { ServerTarget } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { JoinAddress } from './lobbies.type';
 
 const privateHost = (host: string): boolean => LOOPBACK_HOST.test(host) || PRIVATE_HOST.test(host);
 

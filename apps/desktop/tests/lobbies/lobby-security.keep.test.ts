@@ -7,7 +7,7 @@ import { parseServerOptions } from '../../electron/lobbies/parse-server-options'
 import { openRemoteChannel } from '../../electron/lobbies/remote/open-remote-channel';
 import { saveLobbyServerEntry } from '../../electron/lobbies/save-lobby-server-entry';
 import { testLobbyServer } from '../../electron/lobbies/test-lobby-server';
-import { parseServerUrl } from '../../src/lobbies/parse-server-url';
+import { parseServerUrl } from '@drizztdourden08/archipelia-lobby-protocol';
 import { tokenSecret } from '../../src/lobbies/token-secret';
 import { tempFiles } from './temp-files';
 

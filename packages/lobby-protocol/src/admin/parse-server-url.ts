@@ -1,7 +1,7 @@
-/* @layer renderer-app @kind logic */
-import { DEFAULT_PORT } from '@drizztdourden08/archipelia-lobby-protocol';
-import { AUTHORITY, BRACKETS, LOOPBACK_HOST, MAX_PORT, WRITTEN_PORT } from './lobbies.constants';
-import type { ServerTarget } from './lobbies.type';
+/* @layer protocol @kind logic */
+import { DEFAULT_PORT } from '../protocol/protocol.constants';
+import { AUTHORITY, BRACKETS, LOOPBACK_HOST, MAX_PORT, WRITTEN_PORT } from './admin.constants';
+import type { ServerTarget } from './admin.type';
 
 const portOf = (text: string): number => {
   const authority = AUTHORITY.exec(text)?.[1] ?? '';

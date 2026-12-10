@@ -1,4 +1,4 @@
-/* @layer electron-main @kind logic */
+/* @layer protocol @kind logic */
 import { createHash } from 'node:crypto';
 import type { TLSSocket } from 'node:tls';
 

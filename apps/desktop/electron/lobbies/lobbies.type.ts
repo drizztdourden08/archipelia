@@ -1,7 +1,8 @@
 /* @layer electron-main @kind types */
 import type { SecretReader } from '@archipelia/hosts';
 import type { Core, LobbyEndpoint, LobbyListen } from '@archipelia/server';
-import type { LanEntry, LobbyServerOptions, LobbyServerState, ServerTarget } from '../../src/lobbies/lobbies.type';
+import type { ServerTarget } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { LanEntry, LobbyServerOptions, LobbyServerState } from '../../src/lobbies/lobbies.type';
 import type { AdminLobby, DataFiles } from '@archipelia/model';
 import type { LobbyEvent } from '../../src/lobbies/lobbies.type';
 import type { createLobbyServerStore } from './create-lobby-server-store';
@@ -10,25 +11,6 @@ type AdminChannel = {
   call: (type: string, params?: Record<string, unknown>) => Promise<unknown>;
   watch: (listener: (lobby: AdminLobby) => void) => () => void;
   close: () => void;
-  alive: () => boolean;
-};
-
-type LinkEvent = { kind: 'text'; text: string } | { kind: 'binary'; bytes: Uint8Array } | { kind: 'close'; code: number };
-
-type AdminLink = {
-  send: (text: string) => void;
-  close: () => void;
-  listen: (handler: (event: LinkEvent) => void) => void;
-};
-
-type AdminMessage = Record<string, unknown> & { type: string };
-
-type Waiter = { resolve: (message: AdminMessage) => void; reject: (error: Error) => void; timer: NodeJS.Timeout };
-
-type RequestBook = {
-  request: (body: Record<string, unknown>) => Promise<AdminMessage>;
-  settle: (message: AdminMessage) => void;
-  failAll: (error: Error) => void;
   alive: () => boolean;
 };
 
@@ -81,4 +63,4 @@ type KnownLobbies = {
 
 type RemoteOptions = { url: string; token: string; certSha256?: string };
 
-export type { AdminChannel, AdminLink, AdminMessage, LanBrowserDeps, LinkEvent, KnownLobbies, KnownLobby, ListenerCell, LobbyServerDeps, LobbyServicesDeps, RegistryDeps, RemoteOptions, RequestBook, Waiter };
+export type { AdminChannel, LanBrowserDeps, KnownLobbies, KnownLobby, ListenerCell, LobbyServerDeps, LobbyServicesDeps, RegistryDeps, RemoteOptions };

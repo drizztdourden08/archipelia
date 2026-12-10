@@ -1,7 +1,7 @@
-/* @layer electron-main @kind logic */
-import { createSocketTransport } from '@drizztdourden08/archipelia-lobby-protocol/node';
-import type { ServerTarget } from '../../../src/lobbies/lobbies.type';
-import type { AdminLink } from '../lobbies.type';
+/* @layer protocol @kind logic */
+import type { ServerTarget } from '../../admin/admin.type';
+import { createSocketTransport } from '../transport/create-socket-transport';
+import type { AdminLink } from './admin.type';
 import { openSocket } from './open-socket';
 import { upgradeSocket } from './upgrade-socket';
 

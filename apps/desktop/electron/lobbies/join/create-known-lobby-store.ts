@@ -1,8 +1,8 @@
 /* @layer electron-main @kind logic */
 import type { DataFiles } from '@archipelia/model';
 import { createRecordStore } from '@archipelia/presets';
-import type { ServerTarget } from '../../../src/lobbies/lobbies.type';
-import { normalizePin } from '../../../src/lobbies/normalize-pin';
+import type { ServerTarget } from '@drizztdourden08/archipelia-lobby-protocol';
+import { normalizePin } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { KnownLobbies, KnownLobby } from '../lobbies.type';
 import { KNOWN_LOBBIES_DIR, UNSAFE_NAME } from './join.constants';
 

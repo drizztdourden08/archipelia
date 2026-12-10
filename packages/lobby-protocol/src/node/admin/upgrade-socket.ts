@@ -1,8 +1,8 @@
-/* @layer electron-main @kind logic */
+/* @layer protocol @kind logic */
 import { createHash, randomBytes } from 'node:crypto';
 import type { Socket } from 'node:net';
-import type { ServerTarget } from '../../../src/lobbies/lobbies.type';
-import { ADMIN_PATH, CONNECT_TIMEOUT_MS, HEAD_END, KEY_BYTES, MAX_HEAD_BYTES, TIMEOUT_TEXT, WEBSOCKET_GUID } from './remote.constants';
+import type { ServerTarget } from '../../admin/admin.type';
+import { ADMIN_PATH, CONNECT_TIMEOUT_MS, HEAD_END, KEY_BYTES, MAX_HEAD_BYTES, TIMEOUT_TEXT, WEBSOCKET_GUID } from './admin.constants';
 
 const requestFor = (target: ServerTarget, key: string, path: string): string =>
   [

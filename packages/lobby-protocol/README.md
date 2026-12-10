@@ -595,6 +595,22 @@ A network that blocks multicast can still pass a broadcast. The fallback is a sm
 
 There is no relay and no rendezvous service. Discovery works on one local network. Reaching a host over the internet is the setup of the host: a public machine, a port forward on the router, or a room on archipelago.gg while the lobby stays on the local network. The server never forwards traffic for another.
 
+## Admin client
+
+`connectAdmin` in the `/node` entry speaks the admin WebSocket of a server. The desktop app and the terminal CLI both use it. It uses Node builtins only. Use `wss://` for any server that is not on this computer. `pin` is the SHA-256 of the server certificate, which trusts a self-signed one.
+
+```ts
+import { connectAdmin } from '@drizztdourden08/archipelia-lobby-protocol/node';
+
+const admin = await connectAdmin({ url: 'wss://play.example.net:38290', token, pin });
+const off = admin.on('lobby.detail', (message) => console.log(message.lobby));
+const lobbies = await admin.call('lobby.list', {}, { timeoutMs: 5000 });
+off();
+admin.close();
+```
+
+`call` resolves to the result of the reply and throws an `Error` with the server's message, and its `code` when the server sends one. Every message that is not an `admin.reply` or the welcome goes to the handlers added with `on`, by its `type`. The welcome message is the `welcome` field of the client. The pure helpers `parseServerUrl` and `normalizePin` are exported from the main entry.
+
 ## Admin API (host side, outline)
 
 Not needed by game clients. The desktop app uses it to manage a server.
