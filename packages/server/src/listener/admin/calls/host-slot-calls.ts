@@ -7,9 +7,9 @@ import { readNewSlots } from './host-slot/read-new-slots';
 import { removeSlot } from './host-slot/remove-slot';
 
 const hostSlotCalls: Record<string, AdminHandler> = {
-  'host.slot.add': async ({ service, sandbox, installed }, request) => {
+  'host.slot.add': async ({ service, sandbox, tools }, request) => {
     const params = adminParams(request);
-    const lobby = await addSlots(service, await installed(), params.text('lobbyId'), params.maybeText('displayName'), readNewSlots(params.list('slots')));
+    const lobby = await addSlots(service, await tools.installed(), params.text('lobbyId'), params.maybeText('displayName'), readNewSlots(params.list('slots')));
     return adminView(sandbox, lobby);
   },
   'host.slot.remove': async ({ service, sandbox }, request) => {

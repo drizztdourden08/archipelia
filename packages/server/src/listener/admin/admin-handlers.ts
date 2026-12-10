@@ -5,6 +5,12 @@ import { adminParams } from './admin-params';
 import { adminView } from './admin-view';
 import { hostSlotCalls } from './calls/host-slot-calls';
 import { outputCalls } from './calls/output-calls';
+import { engineCalls } from './calls/engine-calls';
+import { gameCalls } from './calls/games/game-calls';
+import { gameInstallCalls } from './calls/games/game-install-calls';
+import { gameUploadCalls } from './calls/games/game-upload-calls';
+import { logCalls } from './calls/log/log-calls';
+import { yamlCalls } from './calls/yaml/yaml-calls';
 import { hostSlotsOf } from './host-slots-of';
 import { readEngine } from './options/read-engine';
 import { readLobbyOptions } from './options/read-lobby-options';
@@ -81,6 +87,8 @@ const serverCalls: Record<string, AdminHandler> = {
   'engine.list': (deps) => deps.engines(),
 };
 
-const adminHandlers: Record<string, AdminHandler> = { ...serverCalls, ...lobbyCalls, ...memberCalls, ...hostSlotCalls, ...outputCalls };
+const adminHandlers: Record<string, AdminHandler> = {
+  ...serverCalls, ...lobbyCalls, ...memberCalls, ...engineCalls, ...gameCalls, ...gameInstallCalls, ...gameUploadCalls, ...yamlCalls, ...logCalls, ...hostSlotCalls, ...outputCalls,
+};
 
 export { adminHandlers };

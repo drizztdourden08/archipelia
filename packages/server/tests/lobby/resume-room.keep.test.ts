@@ -1,8 +1,11 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
 import { adminHandlers } from '../../src/listener/admin/admin-handlers';
+import { createAdminSession } from '../../src/listener/admin/create-admin-session';
 import { engine, startService } from './security-kit';
 import { ROOM, runnerService } from './runner-service';
+
+const session = createAdminSession(() => undefined);
 
 const lobbyWith = async (state?: 'stopped', resume: (id: string) => Promise<unknown> = () => Promise.resolve(), sessionId: string | null = 's1') => {
   const kit = await startService();
@@ -38,9 +41,9 @@ describe('K7 I-194: a stopped lobby room can be resumed', { tags: ['critical'] }
   test('the room.resume admin call goes to the service with the lobby id', async () => {
     const asked: string[] = [];
     const service = { resumeRoom: (id: string) => { asked.push(id); return Promise.resolve(undefined); } };
-    const reply = await adminHandlers['room.resume']({ service, sandbox: 'off' } as never, { lobbyId: 'lb_1' });
+    const reply = await adminHandlers['room.resume']({ service, sandbox: 'off' } as never, { lobbyId: 'lb_1' }, session);
     expect(asked).toEqual(['lb_1']);
     expect(reply).toBeNull();
-    await expect(adminHandlers['room.resume']({ service, sandbox: 'off' } as never, {})).rejects.toThrow('lobbyId');
+    await expect(adminHandlers['room.resume']({ service, sandbox: 'off' } as never, {}, session)).rejects.toThrow('lobbyId');
   });
 });

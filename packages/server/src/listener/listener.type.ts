@@ -1,5 +1,7 @@
 /* @layer core @kind types */
-import type { DataFiles, InstalledGame, Lobby } from '@archipelia/model';
+import type { createCatalogService } from '@archipelia/catalog';
+import type { HostLogLine } from '@archipelia/hosts';
+import type { DataFiles, EngineChoice, EngineOverview, InstalledGame, Lobby } from '@archipelia/model';
 import type { RateLimiter } from '../lobby/link/link.type';
 import type { LobbyService } from '../lobby/lobby-service-api.type';
 import type { SandboxMode } from '../sandbox/sandbox.type';
@@ -10,7 +12,28 @@ type Peer = { address: string; secure: boolean };
 
 type ListenerTls = { key: string | Buffer; cert: string | Buffer };
 
+type JobUpdate = { jobId: string; stage: string; message: string; progress?: number };
+
+type EngineOutcome = { outcome: string; error?: string | undefined };
+
+type AdminTools = {
+  engine: {
+    overview: () => Promise<EngineOverview>;
+    install: (choice: EngineChoice) => Promise<EngineOutcome>;
+    switchTo: (id: string) => Promise<EngineOverview>;
+    remove: (id: string) => Promise<EngineOverview>;
+  };
+  catalog: Pick<ReturnType<typeof createCatalogService>, 'install' | 'packages' | 'read' | 'remove'>;
+  installed: () => Promise<InstalledGame[]>;
+  watchJobs: (listener: (update: JobUpdate) => void) => () => void;
+  roomLog: {
+    lines: (sessionId: string) => Promise<HostLogLine[]>;
+    watch: (listener: (sessionId: string, line: HostLogLine) => void) => () => void;
+  };
+};
+
 type AdminDeps = {
+  tools: AdminTools;
   service: LobbyService;
   token: () => Promise<string>;
   watch: (listener: (lobby: Lobby) => void) => () => void;
@@ -18,7 +41,6 @@ type AdminDeps = {
   sandbox: SandboxMode;
   engines: () => Promise<unknown>;
   files: DataFiles;
-  installed: () => Promise<InstalledGame[]>;
 };
 
 type AcceptDeps = { admin: AdminDeps; limiter: RateLimiter; log: (message: string) => void; upgraded: () => void };
@@ -27,7 +49,7 @@ type AdminConnectionDeps = AdminDeps & { limiter: RateLimiter };
 
 type ListenerOptions = {
   service: LobbyService;
-  admin: Omit<AdminDeps, 'service' | 'info' | 'sandbox'>;
+  admin: Omit<AdminDeps, 'service' | 'info' | 'sandbox' | 'tools'> & { tools?: AdminTools };
   host: string;
   port: number;
   serverVersion: string;
@@ -39,4 +61,4 @@ type ListenerOptions = {
 
 type RunningListener = { host: string; port: number; secure: boolean; stop: () => Promise<void> };
 
-export type { AcceptDeps, AdminConnectionDeps, AdminDeps, ListenerOptions, ListenerTls, Peer, RequestHead, RunningListener };
+export type { AcceptDeps, AdminConnectionDeps, AdminDeps, AdminTools, JobUpdate, ListenerOptions, ListenerTls, Peer, RequestHead, RunningListener };

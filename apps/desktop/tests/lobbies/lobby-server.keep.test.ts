@@ -2,6 +2,7 @@
 import { createServer } from 'node:net';
 import { afterEach, describe, expect, test } from 'vitest';
 import { DOMAIN } from '@archipelia/model';
+import { adminTools } from '@archipelia/server';
 import { createLobbyOps } from '../../electron/lobbies/create-lobby-ops';
 import { createLobbyServer } from '../../electron/lobbies/create-lobby-server';
 import { createLocalChannel } from '../../electron/lobbies/create-local-channel';
@@ -70,7 +71,7 @@ describe('S2 the embedded lobby server', { tags: ['standard'] }, () => {
   test('drives the lobbies of this computer in process', async () => {
     const fixture = await serve();
     const { core } = fixture.started;
-    const channel = createLocalChannel({ service: core.lobbies, token: core.adminToken, watch: core.watchLobbies, sandbox: 'none', info: () => ({}), engines: () => core.engine.overview(), files: core.sessionFiles, installed: core.installed });
+    const channel = createLocalChannel({ service: core.lobbies, token: core.adminToken, watch: core.watchLobbies, sandbox: 'none', info: () => ({}), engines: () => core.engine.overview(), files: core.sessionFiles, tools: adminTools(core) });
     const ops = createLobbyOps(channel);
     const seen: string[] = [];
     channel.watch((lobby) => seen.push(lobby.phase));

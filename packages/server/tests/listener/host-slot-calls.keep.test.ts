@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, test } from 'vitest';
 import type { InstalledGame, Lobby } from '@archipelia/model';
 import { startLobbyRig } from '../../src/testing';
+import { toolsOf } from './admin-calls-kit';
 
 const ENGINE = { id: 'ap-0.6.8', ap: '0.6.8', python: '3.12.0' };
 
@@ -14,7 +15,7 @@ const slot = (name: string, game = GAME) => ({ name, game, yaml: `name: ${name}\
 let rig: Awaited<ReturnType<typeof startLobbyRig>> | undefined;
 
 const start = async () => {
-  rig = await startLobbyRig(installed);
+  rig = await startLobbyRig(toolsOf({ installed: () => Promise.resolve(installed) }));
   const lobby = (await rig.call('lobby.create', { name: 'Friday', engine: ENGINE })) as Lobby;
   return { rig, lobby };
 };

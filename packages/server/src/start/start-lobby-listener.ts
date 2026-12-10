@@ -4,6 +4,7 @@ import { DEFAULT_PORT } from '@drizztdourden08/archipelia-lobby-protocol';
 import { DOMAIN } from '@archipelia/model';
 import { SERVER_VERSION } from '../core/core-lobbies.constants';
 import { LOOPBACK_HOST } from '../listener/listener.constants';
+import { adminTools } from '../listener/admin/admin-tools';
 import { startListener } from '../listener/start-listener';
 import { createNodeMappingPorts, createNodeNetworkPorts, createPublicLookup, DEFAULT_NETWORK_MODE } from '../network';
 import { isOffline } from '../offline';
@@ -21,7 +22,7 @@ const startLobbyListener = async ({ core, network, log, domain }: ListenPorts, o
   core.setLobbyNetworkMode(options.mode ?? DEFAULT_NETWORK_MODE);
   const listener = await startListener({
     service: core.lobbies,
-    admin: { token: core.adminToken, watch: core.watchLobbies, engines: () => core.engine.overview(), files: core.sessionFiles, installed: core.installed },
+    admin: { token: core.adminToken, watch: core.watchLobbies, engines: () => core.engine.overview(), files: core.sessionFiles, tools: adminTools(core) },
     host: options.mode === 'off' ? LOOPBACK_HOST : hostBinding(network.automation, network.lanHost).bindHost,
     port: options.port ?? DEFAULT_PORT,
     serverVersion: options.serverVersion ?? SERVER_VERSION,
