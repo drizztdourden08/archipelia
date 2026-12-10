@@ -3,7 +3,7 @@ import { DOMAIN } from '@archipelia/model';
 import { ADMIN_TOKEN_FILE } from '@archipelia/server';
 import { createNodeDomains } from '@archipelia/server/node';
 import { loadConfig } from '../../config/load-config';
-import { EXIT } from '../cli.constants';
+import { EXIT, SERVER_COMMAND } from '../cli.constants';
 import type { CommandSpec } from '../cli.type';
 import { emitResult } from '../output/emit-result';
 import { readHealth } from '../read-health';
@@ -29,7 +29,7 @@ const statusCommand: CommandSpec = {
       out(`data folder: ${dataDir}`);
       out(`configuration: ${file ?? 'none, the defaults and the environment apply'}`);
       out(`lobby port: ${config.port}, network: ${config.network}, public address lookup: ${config.publicLookup ? 'on' : 'off'}`);
-      out(`health: ${health.text}`);
+      out(health.healthy || !health.text.includes('no readable health file') ? `health: ${health.text}` : `health: no server is running in this data folder. Start it with: ${SERVER_COMMAND} start`);
       out(`admin token: ${result.tokenFile} (${present ? 'present' : 'not made yet'})`);
       out(tls);
       out(`engine: ${engine.state}${engine.apVersion ? `, Archipelago ${engine.apVersion}, Python ${engine.pythonVersion ?? '?'}` : ''}${engine.error ? ` (${engine.error})` : ''}`);

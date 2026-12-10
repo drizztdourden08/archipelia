@@ -7,7 +7,7 @@
 lobby:
   name: Friday Night          # required
   admission: approval         # open, approval or invite (default: open)
-  seats: 2                    # open seats for players who join with the invite code
+  seats: 2                    # open seats for players who join with the invite code (not a cap: maxSlots is)
 
 # The Archipelago version. Leave it out to use the active engine.
 # Quote it, so YAML keeps it as text.

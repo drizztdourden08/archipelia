@@ -1,6 +1,7 @@
 /* @layer server @kind logic */
 import { EXIT } from '../cli.constants';
 import type { CommandSpec } from '../cli.type';
+import { commandUsage } from '../registry/command-usage';
 import { usageLines } from '../registry/usage-lines';
 
 const helpCommand: CommandSpec = {
@@ -11,6 +12,11 @@ const helpCommand: CommandSpec = {
   flags: [],
   run: ({ words, catalog, out, err }) => {
     const group = words[0];
+    const top = catalog.find((info) => info.group === '' && info.name === group);
+    if (top && !catalog.some((info) => info.group === group)) {
+      commandUsage(top).forEach(out);
+      return Promise.resolve(EXIT.ok);
+    }
     if (group !== undefined && !catalog.some((info) => info.group === group)) {
       err(`There is no command group "${group}".`);
       usageLines(catalog).forEach(err);

@@ -31,6 +31,7 @@ const JOIN_TEXT = {
   notJoinable: 'This session does not take new players now. Ask the host to open it again.',
   listedOnly: 'This session takes listed clients only, and Archipelia joins as an unlisted client. Ask the host to turn on Allow unlisted clients.',
   noReply: 'The server did not answer in time.',
+  unreadable: 'The server sent a reply this client cannot read: ',
   closed: 'The connection to the session closed. Reconnect to come back with your place.',
   badFile: 'A file from the host did not arrive whole. Reconnect to fetch it again.',
   badKind: 'Archipelia keeps only Archipelago patch and output files (.ap*, .zip, .archipelago, .txt, .json), so it did not save this one.',

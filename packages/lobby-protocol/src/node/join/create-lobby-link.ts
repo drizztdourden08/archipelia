@@ -7,9 +7,23 @@ import type { LinkMessage, LobbyLink } from './join.type';
 import { createWaiterBook } from './create-waiter-book';
 import { replyTo } from './reply-to';
 
-const parse = (text: string): LinkMessage | null => {
+type Parsed = { message: LinkMessage | null; unreadable?: { re: number; reason: string } };
+
+const rawReplyId = (text: string): number | undefined => {
+  try {
+    const value: unknown = JSON.parse(text);
+    const re = typeof value === 'object' && value !== null ? (value as { re?: unknown }).re : undefined;
+    return typeof re === 'number' ? re : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const parse = (text: string): Parsed => {
   const outcome = decodeMessage(text, { direction: 's2c', maxBytes: DEFAULT_LIMITS.maxMessageBytes });
-  return outcome.ok && outcome.known ? outcome.message : null;
+  if (outcome.ok) return { message: outcome.known ? outcome.message : null };
+  const re = rawReplyId(text);
+  return re === undefined ? { message: null } : { message: null, unreadable: { re, reason: outcome.failure.message } };
 };
 
 const isFatal = (message: LinkMessage) => message.type === 'error' && message.fatal;
@@ -26,7 +40,9 @@ const createLobbyLink = (transport: Transport): LobbyLink => {
       for (const closer of closers) closer(event.code);
       return;
     }
-    const message = event.kind === 'text' ? parse(event.text) : null;
+    const parsed = event.kind === 'text' ? parse(event.text) : { message: null };
+    if (parsed.unreadable) book.failReply(parsed.unreadable.re, new Error(`${JOIN_TEXT.unreadable}${parsed.unreadable.reason}`));
+    const { message } = parsed;
     if (!message) return;
     for (const listener of listeners) listener(message);
     book.take(message);
@@ -44,7 +60,7 @@ const createLobbyLink = (transport: Transport): LobbyLink => {
   const request = (message: Record<string, unknown>) => {
     seq += 1;
     const id = seq;
-    const reply = book.waitFor((answer) => replyTo(answer) === id || isFatal(answer), REPLY_TIMEOUT_MS);
+    const reply = book.waitFor((answer) => replyTo(answer) === id || isFatal(answer), REPLY_TIMEOUT_MS, id);
     send({ ...message, seq: id });
     return reply;
   };
@@ -60,7 +76,7 @@ const createLobbyLink = (transport: Transport): LobbyLink => {
       if (accept(part)) parts.push(part);
       else refuse(new Error(JOIN_TEXT.badFile));
     });
-    const end = book.waitFor((answer) => (replyTo(answer) === id && isEnd(answer)) || isFatal(answer), UPLOAD_TIMEOUT_MS);
+    const end = book.waitFor((answer) => (replyTo(answer) === id && isEnd(answer)) || isFatal(answer), UPLOAD_TIMEOUT_MS, id);
     end.catch(() => undefined);
     send({ ...message, seq: id });
     try {

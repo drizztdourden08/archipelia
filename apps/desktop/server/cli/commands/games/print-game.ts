@@ -5,6 +5,11 @@ import { printTable } from '../../output/print-table';
 import { SHOWN_VERSIONS } from './games.constants';
 import type { EntryRow, ShowResult } from './games.type';
 
+const defaultText = (value: unknown): string => {
+  if (value === undefined || value === null) return '';
+  return typeof value === 'object' ? JSON.stringify(value) : String(value);
+};
+
 const printGame = (context: CommandContext, game: ShowResult, entry: EntryRow | undefined): void => {
   const shown = entry?.versions.slice(0, SHOWN_VERSIONS) ?? [];
   const offered = shown.length > 0 ? shown.join(', ') : 'none known';
@@ -13,7 +18,7 @@ const printGame = (context: CommandContext, game: ShowResult, entry: EntryRow | 
     ['Presets', game.presets.join(', ') || 'none'],
   ]);
   context.out('');
-  printTable(context, ['OPTION', 'KIND', 'DEFAULT'], game.options.map((option) => [option.key, option.kind ?? '', String(option.default ?? '')]));
+  printTable(context, ['OPTION', 'KIND', 'DEFAULT'], game.options.map((option) => [option.key, option.kind ?? '', defaultText(option.default)]));
 };
 
 export { printGame };

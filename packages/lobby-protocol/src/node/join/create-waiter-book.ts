@@ -19,7 +19,15 @@ const createWaiterBook = () => {
     waiters.clear();
   };
 
-  const waitFor = (match: (message: LinkMessage) => boolean, timeoutMs: number) => new Promise<LinkMessage>((resolve, reject) => {
+  const failReply = (re: number, error: Error) => {
+    for (const waiter of [...waiters]) {
+      if (waiter.re !== re) continue;
+      waiters.delete(waiter);
+      waiter.reject(error);
+    }
+  };
+
+  const waitFor = (match: (message: LinkMessage) => boolean, timeoutMs: number, re?: number) => new Promise<LinkMessage>((resolve, reject) => {
     if (closed) {
       reject(new Error(JOIN_TEXT.closed));
       return;
@@ -30,13 +38,14 @@ const createWaiterBook = () => {
     }, timeoutMs);
     const waiter: Waiter = {
       match,
+      ...(re === undefined ? {} : { re }),
       resolve: (message) => { clearTimeout(timer); resolve(message); },
       reject: (error) => { clearTimeout(timer); reject(error); },
     };
     waiters.add(waiter);
   });
 
-  return { take, closeAll, waitFor };
+  return { take, failReply, closeAll, waitFor };
 };
 
 export { createWaiterBook };

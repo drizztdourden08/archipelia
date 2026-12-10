@@ -206,7 +206,7 @@ room: local:38281
 | --- | --- |
 | `lobby.name` | the lobby name. Required |
 | `lobby.admission` | `open`, `approval` or `invite` |
-| `lobby.seats` | open seats for players who join with the invite code, 0 to 64 |
+| `lobby.seats` | open seats for players who join with the invite code, 0 to 64. It does not cap the lobby: `maxSlots` (16 by default, `lobby set <lobby> maxSlots=<n>`) is the limit on all slots, so `lobby show` still prints `maxSlots: 16` |
 | `engine` | an Archipelago version, in quotes. Without it the active engine is used |
 | `games` | a list of `{ apworld, version }` (a catalog id, version optional) or `{ file }` (an `.apworld` file) |
 | `players` | a list of player YAML files or folders of them. A file may hold several players |
@@ -327,7 +327,7 @@ archipelia-server files get "Friday Night" slot "Ana" --yes
 - `files list` shows the output files of the lobby with their kind, size and slot.
 - `files get` downloads one: `zip`, `spoiler`, `log`, `save` or `slot` with a slot name. The
   default path is the file name in the current folder. `--out` picks another path and `--yes`
-  allows overwriting.
+  allows overwriting. `files get --out` takes a file path, while `join --out` takes a folder.
 
 ## Players joining with `join`
 
@@ -335,12 +335,17 @@ A friend who has the invite code does not need a server. They run the same progr
 machine:
 
 ```sh
-archipelia-server join <invite> ana.yaml
+archipelia-server join <address> <code> ana.yaml
+archipelia-server join wss://host:38290/K7QM4XT2 ana.yaml
 ```
 
-It sends the player file to the lobby the invite names. The host sees the player in
-`players list` and approves it when the lobby asks for approval. The host gets the invite from
-`archipelia-server lobby invite <lobby>`.
+Give the lobby as an address and a code, or as one invite link of the form `wss://host:port/CODE`
+(a private address may use `ws://`). `lobby invite` prints the code and the join token, so build
+the link from the host address and the code. The player file may also be a folder of them. Add
+`--out <folder>` to save your patch files in a folder (the default is the current folder).
+
+It sends the player file to the lobby. The host sees the player in `players list` and approves it
+when the lobby asks for approval.
 
 ## For scripts
 

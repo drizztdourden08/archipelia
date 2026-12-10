@@ -14,13 +14,13 @@ const MEMBER_TOKEN = 'a'.repeat(43);
 
 type Sent = Record<string, unknown>;
 
-const fakeHost = (open: boolean) => {
+const fakeHost = (open: boolean, worlds: Sent[] = []) => {
   const [client, host] = createMemoryPair();
   const seen: string[] = [];
   const reply = (message: Sent, seq: unknown) => host.send(JSON.stringify({ ...message, re: seq }));
   const lobby = { name: 'Friday seed', engine: { ap: '0.6.8' }, phase: 'open', joinable: open, admission: 'open', allowUnlisted: true };
   const handlers: Record<string, (message: Sent) => void> = {
-    'lobby.info': (message) => reply({ type: 'lobby.info.reply', protocol: PROTOCOL, server: SERVER, lobby: { ...lobby, worlds: [], requires: { capabilities: ['slots.yaml'] } }, limits: LIMITS }, message.seq),
+    'lobby.info': (message) => reply({ type: 'lobby.info.reply', protocol: PROTOCOL, server: SERVER, lobby: { ...lobby, worlds, requires: { capabilities: ['slots.yaml'] } }, limits: LIMITS }, message.seq),
     hello: (message) => {
       const slots = message.slots as { yaml: { sha256: string } }[];
       const welcomeLobby = { id: 'L1', name: lobby.name, engine: lobby.engine, admission: 'open', allowUnlisted: true, phase: 'open' };
@@ -66,6 +66,14 @@ describe('J1 a player joins a lobby from a terminal', { tags: ['critical'] }, ()
     const { socket } = fakeHost(false);
     await expect(joinLobby({ transport: socket, spec, uploads, client: clientInfo('archipelia-server', '1.0.0'), onEvent: () => undefined }))
       .rejects.toThrow('does not take new players');
+  });
+
+  test('a reply the client cannot read fails the request at once', async () => {
+    const { socket } = fakeHost(true, [{ game: 'Quest', worldVersion: 'unknown' }]);
+    const started = Date.now();
+    await expect(joinLobby({ transport: socket, spec, uploads, client: clientInfo('archipelia-server', '1.0.0'), onEvent: () => undefined }))
+      .rejects.toThrow('The server sent a reply this client cannot read');
+    expect(Date.now() - started).toBeLessThan(5000);
   });
 
   test('an abort sends leave and ends the join', async () => {

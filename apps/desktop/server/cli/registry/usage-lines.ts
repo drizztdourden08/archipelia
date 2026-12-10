@@ -23,4 +23,4 @@ const usageLines = (catalog: readonly CommandInfo[], group?: string): string[] =
   return group === undefined ? [...lines, '', ...SETTINGS_NOTE] : lines;
 };
 
-export { usageLines };
+export { columns, flagLabel, usageLines };

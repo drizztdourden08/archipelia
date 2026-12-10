@@ -7,7 +7,7 @@ import type { SocketTransport } from '../transport/transport.type';
 
 type LinkMessage = ProtocolMessage;
 
-type Waiter = { match: (message: LinkMessage) => boolean; resolve: (message: LinkMessage) => void; reject: (error: Error) => void };
+type Waiter = { re?: number; match: (message: LinkMessage) => boolean; resolve: (message: LinkMessage) => void; reject: (error: Error) => void };
 
 type LobbyLink = {
   send: (message: Record<string, unknown>) => void;

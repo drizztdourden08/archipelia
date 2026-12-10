@@ -129,4 +129,5 @@ export { checkWorldRange } from './version/check-world-range';
 export type { WorldApRange } from './version/check-world-range.type';
 export { checkWorldVersion } from './version/check-world-version';
 export { compareApVersions } from './version/compare-ap-versions';
+export { isSemver } from './version/is-semver';
 export { parseApVersion } from './version/parse-ap-version';
