@@ -10,6 +10,7 @@ const YAML = new TextEncoder().encode('name: Cy\ngame: Quest\n');
 const LIMITS = { maxMessageBytes: 1048576, chunkBytes: 262144, maxWorldBytes: 67108864, maxYamlBytes: 262144, maxMemberBytes: 134217728 };
 const PROTOCOL = { name: 'archipelia-lobby', version: 1 };
 const SERVER = { name: 'Archipelia', version: '1.0.0' };
+const MEMBER_TOKEN = 'a'.repeat(43);
 
 type Sent = Record<string, unknown>;
 
@@ -23,7 +24,7 @@ const fakeHost = (open: boolean) => {
     hello: (message) => {
       const slots = message.slots as { yaml: { sha256: string } }[];
       const welcomeLobby = { id: 'L1', name: lobby.name, engine: lobby.engine, admission: 'open', allowUnlisted: true, phase: 'open' };
-      reply({ type: 'welcome', protocol: PROTOCOL, server: SERVER, lobby: welcomeLobby, member: { id: 'm1', token: 't', admission: 'approved', trust: 'verified' }, need: slots.map((slot) => slot.yaml.sha256), limits: LIMITS }, message.seq);
+      reply({ type: 'welcome', protocol: PROTOCOL, server: SERVER, lobby: welcomeLobby, member: { id: 'm1', token: MEMBER_TOKEN, admission: 'approved', trust: 'verified' }, need: slots.map((slot) => slot.yaml.sha256), limits: LIMITS }, message.seq);
     },
     'upload.begin': (message) => reply({ type: 'upload.ready', sha256: message.sha256, offset: 0 }, message.seq),
     'upload.chunk': (message) => host.send(JSON.stringify({ type: 'upload.done', sha256: message.sha256, ok: true })),
