@@ -5,36 +5,23 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { parseCommand } from '../../server/cli/parse-command';
 import { runCli } from '../../server/cli/run-cli';
+import { answers, calls } from './support/recording-admin';
 
-type Call = { type: string; params: Record<string, unknown> | undefined };
-
-const calls: Call[] = [];
-
-const answers: Record<string, unknown> = {
+const BASE_ANSWERS: Record<string, unknown> = {
   'engine.list': { installed: [{ id: 'e1', ap: '0.6.8', python: '3.12', state: 'ready' }], active: { id: 'e1' }, feed: { state: 'ok', releases: [] } },
   'game.list': [{ apworld: 'zelda', game: 'Zelda', version: '1.0.0', source: 'official' }],
   'lobby.list': [],
   'yaml.check': { ok: true, issues: [], slots: [{ name: 'Ana', game: 'Zelda', yaml: 'x' }] },
 };
 
-vi.mock('../../server/cli/target/with-admin', () => ({
-  withAdmin: async (_context: unknown, work: (client: unknown) => Promise<unknown>) =>
-    work({
-      call: (type: string, params?: Record<string, unknown>) => {
-        calls.push({ type, params });
-        return Promise.resolve(answers[type]);
-      },
-      on: () => () => undefined,
-      close: () => undefined,
-    }),
-}));
+vi.mock('../../server/cli/target/with-admin', () => import('./support/recording-admin'));
 
 let dir = '';
 
 beforeEach(async () => {
   dir = await mkdtemp(join(tmpdir(), 'archipelia-cli-up-'));
   calls.length = 0;
-  answers['lobby.list'] = [];
+  Object.assign(answers, BASE_ANSWERS, { 'lobby.list': [] });
   await writeFile(join(dir, 'ana.yaml'), 'name: Ana\ngame: Zelda\n');
   await writeFile(join(dir, 'mw.yaml'), 'lobby:\n  name: Friday\nengine: "0.6.8"\ngames:\n  - apworld: zelda\nplayers:\n  - ana.yaml\n');
 });

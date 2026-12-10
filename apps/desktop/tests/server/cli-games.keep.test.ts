@@ -2,25 +2,11 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import { answers, calls } from './support/recording-admin';
 import { runCliIn } from './support/run-cli-in';
 import { scratchFolder } from './support/scratch-folder';
 
-type Call = { type: string; params: Record<string, unknown> | undefined };
-
-const calls: Call[] = [];
-const answers: Record<string, unknown> = {};
-
-vi.mock('../../server/cli/target/with-admin', () => ({
-  withAdmin: async (_context: unknown, work: (client: unknown) => Promise<unknown>) =>
-    work({
-      call: (type: string, params?: Record<string, unknown>) => {
-        calls.push({ type, params });
-        return Promise.resolve(answers[type]);
-      },
-      on: () => () => undefined,
-      close: () => undefined,
-    }),
-}));
+vi.mock('../../server/cli/target/with-admin', () => import('./support/recording-admin'));
 
 const scratch = scratchFolder('archipelia-cli-games-');
 
