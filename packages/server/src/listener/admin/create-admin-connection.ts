@@ -8,6 +8,7 @@ import { ADMIN_MAX_BYTES, ADMIN_PROTOCOL, ADMIN_VERSION, CLOSE_BAD, CLOSE_REFUSE
 import type { AdminReply } from './admin.type';
 import { adminHandlers } from './admin-handlers';
 import { adminView } from './admin-view';
+import { createAdminSession } from './create-admin-session';
 import { sameToken } from './same-token';
 
 const parse = (text: string): Record<string, unknown> | null => {
@@ -31,6 +32,7 @@ const createAdminConnection = (deps: AdminConnectionDeps, transport: Transport, 
     return;
   }
   let unwatch: (() => void) | null = null;
+  const session = createAdminSession(send);
   const timer = setTimeout(() => refuse('No admin.hello arrived in time.', CLOSE_BAD), HELLO_TIMEOUT_MS).unref();
   const reply = (request: Record<string, unknown>, body: Omit<AdminReply, 'type' | 're'>) =>
     send({ type: 'admin.reply', ...(typeof request.seq === 'number' ? { re: request.seq } : {}), ...body });
@@ -50,7 +52,7 @@ const createAdminConnection = (deps: AdminConnectionDeps, transport: Transport, 
     const handler = adminHandlers[String(request.type)];
     if (!handler) return reply(request, { ok: false, error: `The request ${String(request.type)} is not known.` });
     try {
-      return reply(request, { ok: true, result: await handler(deps, request) });
+      return reply(request, { ok: true, result: await handler(deps, request, session) });
     } catch (error) {
       return reply(request, { ok: false, error: error instanceof Error ? error.message : String(error) });
     }
@@ -61,6 +63,7 @@ const createAdminConnection = (deps: AdminConnectionDeps, transport: Transport, 
     if (event.kind === 'close') {
       clearTimeout(timer);
       unwatch?.();
+      session.close();
       return;
     }
     const request = event.kind === 'text' ? parse(event.text) : null;

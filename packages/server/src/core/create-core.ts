@@ -4,6 +4,7 @@ import { currentTarget } from '@archipelia/engine';
 import { apVersionOfTest, createHostFactory, GG_OWNER_SECRET, hostBinding } from '@archipelia/hosts';
 import { DOMAIN } from '@archipelia/model';
 import type { GameSchema } from '@archipelia/model';
+import type { HostLogLine } from '@archipelia/hosts';
 import { createPresetStore } from '@archipelia/presets';
 import { createRunStore, createServerStore, createSessionService, createTemplateStore } from '@archipelia/sessions';
 import type { CorePorts } from './core-ports.type';
@@ -11,6 +12,9 @@ import { createEngineService } from './engine/create-engine-service';
 import { createEngineUsage } from './engine/engine-usage';
 import { createFeedStore } from '@archipelia/engine/install';
 import { createRunJobs } from './runs/create-run-jobs';
+import { createWatch } from './create-watch';
+import { tapJobs } from './tap-jobs';
+import type { JobUpdate } from '../listener/listener.type';
 import { createCoreLobbies } from './create-core-lobbies';
 import { coreSandbox } from './core-sandbox';
 import { createRoomSecrets } from './room-secrets/create-room-secrets';
@@ -20,7 +24,10 @@ import type { NetworkMode } from '../network';
 import { isOffline, offlineFetch, onlineFetch } from '../offline';
 
 const createCore = (ports: CorePorts) => {
-  const { domain, job, emit, log, network, environment = {} } = ports;
+  const { domain, emit, log, network, environment = {} } = ports;
+  const jobWatch = createWatch<JobUpdate>();
+  const logWatch = createWatch<{ sessionId: string; line: HostLogLine }>();
+  const job = tapJobs(ports.job, jobWatch.notify);
   const secrets = createRoomSecrets({ vault: ports.secrets, canStore: ports.canStoreSecrets ?? (() => true), log });
   const binding = hostBinding(network.automation, network.lanHost);
   let lobbyMode: NetworkMode = 'off';
@@ -59,6 +66,7 @@ const createCore = (ports: CorePorts) => {
     emit: (event) => {
       usage.track(event);
       runJobs.onEvent(event);
+      if (event.type === 'log') logWatch.notify({ sessionId: event.sessionId, line: event.line });
       lobbies.onSessionEvent(event);
       emit({ kind: 'session', event });
     },
@@ -76,6 +84,7 @@ const createCore = (ports: CorePorts) => {
   return {
     adminToken, catalog, dispose, engine, installed, lobbies, presets, runJobs, runs, runtime, sandbox, servers, sessionFiles, sessions, setLanRoom, setLobbyNetworkMode,
     lobbyPasswords: lobbyPasswords(secrets), roomSecret: (ref: string) => secrets.get(ref), templates, watchLobbies,
+    watchJobs: jobWatch.watch, watchRoomLog: logWatch.watch,
   };
 };
 

@@ -4,6 +4,7 @@ import { createServer } from 'node:net';
 import { createSecureContext } from 'node:tls';
 import { createRateLimiter } from '../lobby/link/create-rate-limiter';
 import { SERVER_NAME } from '../lobby/lobby.constants';
+import { noTools } from './admin/no-tools';
 import { countConnections } from './count-connections';
 import { PRUNE_INTERVAL_MS, SWEEP_INTERVAL_MS } from './listener.constants';
 import type { AdminDeps, ListenerOptions, RunningListener } from './listener.type';
@@ -14,7 +15,7 @@ const startListener = (options: ListenerOptions): Promise<RunningListener> =>
     let bound = options.port;
     const sandbox = options.sandbox ?? 'none';
     const info = () => ({ name: SERVER_NAME, version: options.serverVersion, port: bound, sandbox, tls: options.tls !== undefined });
-    const admin: AdminDeps = { ...options.admin, service: options.service, info, sandbox };
+    const admin: AdminDeps = { ...options.admin, tools: options.admin.tools ?? noTools(), service: options.service, info, sandbox };
     const limiter = createRateLimiter();
     const deps = { admin, limiter, log: options.log ?? (() => undefined), ...(options.upgradeTimeoutMs ? { upgradeTimeoutMs: options.upgradeTimeoutMs } : {}) };
     const secure = options.tls ? createSecureContext(options.tls) : undefined;
