@@ -1,25 +1,18 @@
 /* @layer tests @kind test */
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import type { InstallRequest } from '@archipelia/catalog';
 import type { CatalogEntry } from '@archipelia/model';
-import { startLobbyRig } from '../../src/testing';
-import { toolsOf, ZELDA } from './admin-calls-kit';
+import { startTracked, ZELDA } from './admin-calls-kit';
 
 const ENTRY: CatalogEntry = {
   apworld: 'zelda', game: 'Zelda', displayName: 'A Link to the Past', tags: ['classic'], source: 'index', stability: 'stable',
   versions: [{ version: '1.0.0', url: 'https://x.test/z.apworld' }],
 };
 
-const stops: (() => Promise<void>)[] = [];
-
-afterEach(async () => {
-  await Promise.all(stops.splice(0).map((stop) => stop()));
-});
-
 const start = async () => {
   const installs: InstallRequest[] = [];
   const removed: string[] = [];
-  const rig = await startLobbyRig(toolsOf({
+  const rig = await startTracked({
     installed: () => Promise.resolve([ZELDA]),
     catalog: {
       read: () => Promise.resolve({ apVersion: '0.6.8', entries: [ENTRY], problems: 0, fetchedAt: 1 }),
@@ -30,8 +23,7 @@ const start = async () => {
       },
       remove: (apworld) => Promise.resolve(void removed.push(apworld)),
     },
-  }));
-  stops.push(rig.stop);
+  });
   return { rig, installs, removed };
 };
 

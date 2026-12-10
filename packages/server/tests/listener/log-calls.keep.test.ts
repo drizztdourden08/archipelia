@@ -1,19 +1,12 @@
 /* @layer tests @kind test */
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import type { HostLogLine } from '@archipelia/hosts';
-import { startLobbyRig } from '../../src/testing';
-import { toolsOf } from './admin-calls-kit';
-
-const stops: (() => Promise<void>)[] = [];
-
-afterEach(async () => {
-  await Promise.all(stops.splice(0).map((stop) => stop()));
-});
+import { startTracked } from './admin-calls-kit';
 
 const start = async () => {
   const history: HostLogLine[] = Array.from({ length: 250 }, (_, at) => ({ at, text: `line ${at}` }));
   const watchers = new Set<(sessionId: string, line: HostLogLine) => void>();
-  const rig = await startLobbyRig(toolsOf({
+  const rig = await startTracked({
     roomLog: {
       lines: () => Promise.resolve(history),
       watch: (listener) => {
@@ -21,8 +14,7 @@ const start = async () => {
         return () => watchers.delete(listener);
       },
     },
-  }));
-  stops.push(rig.stop);
+  });
   const lobby = await rig.service.create({ name: 'Friday', engine: { id: 'e', ap: '0.6.8', python: '3.12.0' } });
   Object.assign((await rig.service.get(lobby.id)) ?? {}, { sessionId: 's1' });
   const say = (sessionId: string, text: string) => watchers.forEach((watcher) => watcher(sessionId, { at: 9, text }));

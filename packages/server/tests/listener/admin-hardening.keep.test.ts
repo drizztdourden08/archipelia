@@ -3,28 +3,23 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import type { ServerHost } from '@drizztdourden08/brock-electron/server';
 import { connectWebSocket } from '@drizztdourden08/archipelia-lobby-protocol/testing';
 import type { CoreDomains } from '../../src';
 import { startCore } from '../../src';
 import { createNodeDomains, createNodeRest } from '../../src/node';
 import { replies } from '../replies';
+import { trackStop } from './admin-calls-kit';
 
 const ENGINE = { id: 'e', ap: '0.6.8', python: '3.12.0' };
-
-const stops: (() => Promise<void>)[] = [];
-
-afterEach(async () => {
-  await Promise.all(stops.splice(0).map((stop) => stop()));
-});
 
 const serve = async (automation: boolean, mode: 'lan' | 'off' = 'off') => {
   const dataDir = await mkdtemp(join(tmpdir(), 'archipelia-hardening-'));
   const host: ServerHost<CoreDomains> = { dataDir, args: [], log: () => undefined, domains: createNodeDomains(dataDir) };
   const started = startCore(host, createNodeRest(host, { automation }));
   const endpoint = await started.listen({ port: 0, mode });
-  stops.push(async () => {
+  trackStop(async () => {
     await started.stop();
     await rm(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   });

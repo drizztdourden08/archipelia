@@ -1,22 +1,15 @@
 /* @layer tests @kind test */
 import { createHash } from 'node:crypto';
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import type { InstallRequest } from '@archipelia/catalog';
-import { startLobbyRig } from '../../src/testing';
-import { toolsOf, ZELDA } from './admin-calls-kit';
+import { startTracked, ZELDA } from './admin-calls-kit';
 
 const BYTES = Buffer.from('apworld bytes');
 const SHA = createHash('sha256').update(BYTES).digest('hex');
 
-const stops: (() => Promise<void>)[] = [];
-
-afterEach(async () => {
-  await Promise.all(stops.splice(0).map((stop) => stop()));
-});
-
 const start = async () => {
   const installs: InstallRequest[] = [];
-  const rig = await startLobbyRig(toolsOf({
+  const rig = await startTracked({
     catalog: {
       read: () => Promise.reject(new Error('unused')),
       packages: () => Promise.resolve({ sha256: '', packages: [] }),
@@ -26,8 +19,7 @@ const start = async () => {
       },
       remove: () => Promise.resolve(),
     },
-  }));
-  stops.push(rig.stop);
+  });
   return { rig, installs };
 };
 

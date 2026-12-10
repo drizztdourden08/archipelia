@@ -1,13 +1,7 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
-import type { ServerMessage } from '@drizztdourden08/archipelia-lobby-protocol';
 import { ROOM } from './runner-service';
-import { engine, helloOf, linkOf, startService } from './security-kit';
-
-const tokenOf = (sent: ServerMessage[]) => {
-  const welcome = sent.find((message) => message.type === 'welcome');
-  return welcome?.type === 'welcome' ? welcome.member.token : '';
-};
+import { engine, helloOf, linkOf, startService, tokenOf } from './security-kit';
 
 const seated = async () => {
   const kit = await startService();

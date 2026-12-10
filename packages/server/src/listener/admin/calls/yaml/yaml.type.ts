@@ -9,4 +9,4 @@ type YamlIssue = { document: number; name?: string; message: string };
 
 type YamlReport = { ok: boolean; issues: YamlIssue[]; slots: YamlSlot[] };
 
-export type { DocumentCheck, Identity, YamlIssue, YamlReport, YamlSlot };
+export type { DocumentCheck, Identity, YamlIssue, YamlReport };

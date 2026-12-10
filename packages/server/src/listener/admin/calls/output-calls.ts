@@ -19,7 +19,9 @@ const outputCalls: Record<string, AdminHandler> = {
   'output.get': async ({ service, files }, request) => {
     const params = adminParams(request);
     const lobby = await lobbyOf(service, params.text('lobbyId'));
-    return readChunk(files, lobby, params.text('name'), readCount(request, 'offset', 0), readCount(request, 'length', CHUNK_MAX));
+    return readChunk(files, lobby, {
+      name: params.text('name'), offset: readCount(request, 'offset', 0), length: readCount(request, 'length', CHUNK_MAX),
+    });
   },
 };
 
