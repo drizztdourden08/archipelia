@@ -12,7 +12,7 @@ import { adminToken } from '../listener/admin/admin-token';
 import type { CoreLobbyDeps } from './core-lobbies.type';
 import { SERVER_VERSION } from './core-lobbies.constants';
 
-const createCoreLobbies = ({ ports, sessions, runtime, runtimeFor, sessionFiles, sandbox }: CoreLobbyDeps) => {
+const createCoreLobbies = ({ ports, sessions, runtime, runtimeFor, sessionFiles, sandbox, installedGames }: CoreLobbyDeps) => {
   const watchers = new Set<(lobby: Lobby) => void>();
   const runOf = (template: SessionTemplate, lobby: LobbyRun) => {
     const run = () => sessions().run(template, undefined, lobby);
@@ -26,6 +26,7 @@ const createCoreLobbies = ({ ports, sessions, runtime, runtimeFor, sessionFiles,
     hostTools: createHostTools({ files: ports.domain(DOMAIN.hostTools), log: (message) => ports.log(message, 'info') }),
     sandbox,
     secrets: ports.secrets,
+    installedGames,
     activeEngine: () => runtime().then(sessionEngineOf, () => undefined),
     serverVersion: ports.environment?.version ?? SERVER_VERSION,
     ...(ports.network.publicHost ? { publicHost: ports.network.publicHost } : {}),

@@ -8,6 +8,7 @@ import { rejectionOf } from '../state/rejection-of';
 import { addMember } from './add-member';
 import { assessClient } from './assess-client';
 import { checkAccess } from './check-access';
+import { checkInstalled } from './check-installed';
 import { findLobby } from './find-lobby';
 import { resumeMember } from './resume-member';
 
@@ -27,7 +28,7 @@ const joinLobby = async (ctx: LobbyContext, hello: Hello, link: LobbyLink): Prom
   const found = await findLobby(ctx.book, hello.lobby);
   if (!found.ok) return found;
   const lobby = found.value;
-  const failure = checkAccess(lobby, hello) ?? checkHello(hello);
+  const failure = checkAccess(lobby, hello) ?? checkHello(hello) ?? (hello.resume ? null : await checkInstalled(ctx.deps, lobby, hello));
   if (failure) return { ok: false, failure };
   const assessed = await assessClient(hello, ctx.deps.trust, ctx.now());
   const join = async () => {
