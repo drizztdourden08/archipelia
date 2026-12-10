@@ -14,6 +14,7 @@ import { gamesSearchCommand } from './games/games-search-command';
 import { gamesShowCommand } from './games/games-show-command';
 import { gamesTemplateCommand } from './games/games-template-command';
 import { helpCommand } from './help-command';
+import { joinCommand } from './join/join-command';
 import { remoteAddCommand } from './remote-add-command';
 import { remoteListCommand } from './remote-list-command';
 import { remoteRemoveCommand } from './remote-remove-command';
@@ -38,7 +39,7 @@ const COMMANDS: readonly CommandSpec[] = [
   remoteAddCommand, remoteListCommand, remoteRemoveCommand,
   gamesListCommand, gamesSearchCommand, gamesShowCommand, gamesInstallCommand, gamesRemoveCommand, gamesTemplateCommand, gamesCheckCommand,
   roomStartCommand, roomStopCommand, roomResumeCommand, roomSendCommand, roomLogsCommand, roomAddressCommand,
-  filesListCommand, filesGetCommand, watchCommand,
+  filesListCommand, filesGetCommand, watchCommand, joinCommand,
   helpCommand,
 ];
 
