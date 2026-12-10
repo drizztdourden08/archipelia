@@ -1,5 +1,5 @@
 /* @layer core @kind logic */
-import { createCatalogService, listInstalled } from '@archipelia/catalog';
+import { listInstalled } from '@archipelia/catalog';
 import { currentTarget } from '@archipelia/engine';
 import { apVersionOfTest, createHostFactory, GG_OWNER_SECRET, hostBinding } from '@archipelia/hosts';
 import { DOMAIN } from '@archipelia/model';
@@ -15,13 +15,14 @@ import { createRunJobs } from './runs/create-run-jobs';
 import { createWatch } from './create-watch';
 import { tapJobs } from './tap-jobs';
 import type { JobUpdate } from '../listener/listener.type';
+import { createCoreCatalog } from './create-core-catalog';
 import { createCoreLobbies } from './create-core-lobbies';
 import { coreSandbox } from './core-sandbox';
 import { createRoomSecrets } from './room-secrets/create-room-secrets';
 import { roomBinding } from './room-binding';
 import { lobbyPasswords } from './room-secrets/lobby-passwords';
 import type { NetworkMode } from '../network';
-import { isOffline, offlineFetch, onlineFetch } from '../offline';
+import { onlineFetch } from '../offline';
 
 const createCore = (ports: CorePorts) => {
   const { domain, emit, log, network, environment = {} } = ports;
@@ -49,10 +50,7 @@ const createCore = (ports: CorePorts) => {
   });
   const { runtime, runtimeFor } = engine;
   const sandbox = coreSandbox(environment.platform ?? process.platform, log);
-  const toolFiles = domain(DOMAIN.tools);
-  const catalog = createCatalogService({
-    games, cache, engineDir: engine.engineDir, ...(isOffline() ? { fetch: offlineFetch } : {}), build: ports.build, buildSandbox: sandbox, tools: { dir: () => Promise.resolve(toolFiles.dir()), run: ports.tool }, log: (message) => log(message),
-  });
+  const catalog = createCoreCatalog({ ports, games, cache, engineDir: engine.engineDir, sandbox });
   const installed = () => listInstalled(games);
   const schemaOf = async (game: string): Promise<GameSchema | undefined> =>
     (await installed()).find((record) => record.game === game)?.schema;

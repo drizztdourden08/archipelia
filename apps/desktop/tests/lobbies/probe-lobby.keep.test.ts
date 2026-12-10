@@ -1,23 +1,11 @@
 /* @layer tests @kind test */
-import { afterEach, describe, expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { probeLobby } from '../../electron/lobbies/join/probe-lobby';
-import { ENGINE, startFixture } from './admin-fixture';
-
-type Fixture = Awaited<ReturnType<typeof startFixture>>;
-
-const running: Fixture[] = [];
-
-afterEach(async () => {
-  await Promise.all(running.splice(0).map((fixture) => fixture.stop()));
-});
+import { startOpenLobby } from './admin-fixture';
 
 const withLobby = async () => {
-  const fixture = await startFixture();
-  running.push(fixture);
-  const lobby = await fixture.started.core.lobbies.create({
-    name: 'Friday seed', engine: ENGINE, options: { admission: 'open', maxSlots: 4, room: { kind: 'archipelago-gg' } },
-  });
-  return { address: `127.0.0.1:${fixture.endpoint.port}`, code: lobby.code };
+  const { code, port } = await startOpenLobby();
+  return { address: `127.0.0.1:${port}`, code };
 };
 
 describe('S2 looking at a lobby from its address and code', { tags: ['standard'] }, () => {

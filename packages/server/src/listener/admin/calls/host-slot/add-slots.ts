@@ -5,9 +5,8 @@ import type { HostSlotInput } from '../../../../lobby/lobby-service.type';
 import { currentHost } from './current-host';
 import { editableLobby } from './editable-lobby';
 import { hostSlotsNow } from './host-slots-now';
-import type { NewSlot } from './host-slot.type';
-
-const HOST_NAME = 'Host';
+import { HOST_NAME } from './host-slot.constants';
+import type { AddSlotsRequest } from './host-slot.type';
 
 const versionOf = (installed: InstalledGame[], game: string): string => {
   const found = installed.find((record) => record.game === game);
@@ -15,7 +14,8 @@ const versionOf = (installed: InstalledGame[], game: string): string => {
   return found.version;
 };
 
-const addSlots = async (service: LobbyService, installed: InstalledGame[], lobbyId: string, displayName: string | undefined, added: NewSlot[]) => {
+const addSlots = async (service: LobbyService, installed: InstalledGame[], request: AddSlotsRequest) => {
+  const { lobbyId, displayName, added } = request;
   const lobby = await editableLobby(service, lobbyId);
   const live = lobby.members.filter((member) => member.admission === 'pending' || member.admission === 'approved');
   const taken = new Set(live.flatMap((member) => member.slots.map((slot) => slot.name)));

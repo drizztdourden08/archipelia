@@ -5,4 +5,6 @@ type OutputTarget = { name: string; kind: OutputKind; slot?: string; size?: numb
 
 type OutputEntry = { name: string; kind: OutputKind; size: number; slot?: string };
 
-export type { OutputEntry, OutputKind, OutputTarget };
+type ChunkRange = { name: string; offset: number; length: number };
+
+export type { ChunkRange, OutputEntry, OutputKind, OutputTarget };
