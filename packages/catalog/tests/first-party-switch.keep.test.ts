@@ -59,7 +59,7 @@ describe('an engine switch with an installed first-party world', () => {
 
   test('S3 reports the game unavailable when the new engine has no build', { tags: ['standard'] }, async () => {
     engineAp.value = '0.6.9';
-    await expect(reinstall('new-engine')).rejects.toThrow('No Relic of the Past build for Archipelago 0.6.9; builds exist for 0.6.5, 0.6.7');
+    await expect(reinstall('new-engine')).rejects.toThrow('Relic of the Past is not available for this engine');
     expect(placed).not.toHaveBeenCalled();
   });
 
@@ -82,7 +82,7 @@ describe('an engine switch with an installed first-party world', () => {
     });
     expect(result.reinstalled).toEqual([]);
     expect(result.problems).toHaveLength(1);
-    expect(result.problems[0]?.reason).toContain('No Relic of the Past build for Archipelago 0.6.9');
+    expect(result.problems[0]?.reason).toContain('Relic of the Past is not available for this engine');
   });
 });
 

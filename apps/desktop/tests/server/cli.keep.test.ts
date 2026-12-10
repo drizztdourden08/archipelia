@@ -55,7 +55,7 @@ describe('the archipelia-server commands', () => {
     const text = status.out.join('\n');
     expect(text).toContain(`data folder: ${scratch.dir}`);
     expect(text).toContain('lobby port: 38290, network: lan');
-    expect(text).toContain('health: unhealthy');
+    expect(text).toContain('health: no server is running in this data folder');
     expect(text).toContain('TLS: a self-signed certificate is made on the first start');
     expect(text).toContain('engine: missing');
     expect(status.code).toBe(1);
