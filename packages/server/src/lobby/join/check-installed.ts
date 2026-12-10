@@ -1,11 +1,10 @@
 /* @layer core @kind logic */
-import type { Failure, SlotEntry, WorldEntry } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { Failure } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { Lobby } from '@archipelia/model';
 import type { LobbyServiceDeps } from '../lobby-service.type';
 import { fixedWorlds } from '../state/fixed-worlds';
+import type { Wanted } from './check-installed.type';
 import { gameNotInstalled } from './join.constants';
-
-type Wanted = { slots: readonly SlotEntry[]; worlds: readonly WorldEntry[] };
 
 const checkInstalled = async ({ installedGames }: LobbyServiceDeps, lobby: Lobby, wanted: Wanted, memberId?: string): Promise<Failure | null> => {
   if (!installedGames) return null;

@@ -2,7 +2,7 @@
 import { readOptionsSchema } from '@archipelia/engine';
 import type { EngineRuntime } from '@archipelia/model';
 
-type InstalledGamesDeps = { runtime: () => Promise<EngineRuntime>; installed: () => Promise<string[]> };
+import type { InstalledGamesDeps } from './create-installed-games.type';
 
 const createInstalledGames = ({ runtime, installed }: InstalledGamesDeps) => {
   const cache = new Map<string, Promise<string[]>>();
