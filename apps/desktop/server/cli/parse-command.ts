@@ -1,8 +1,9 @@
 /* @layer server @kind logic */
-import { VALUE_FLAGS } from './cli.constants';
 import type { ParsedCommand } from './cli.type';
+import { CATALOG } from './commands/commands.constants';
+import { valueFlagNames } from './registry/value-flag-names';
 
-const parseCommand = (argv: readonly string[]): ParsedCommand => {
+const parseCommand = (argv: readonly string[], valueFlags: readonly string[] = valueFlagNames(CATALOG)): ParsedCommand => {
   const words: string[] = [];
   const flags: Record<string, string> = {};
   for (let index = 0; index < argv.length; index += 1) {
@@ -14,7 +15,7 @@ const parseCommand = (argv: readonly string[]): ParsedCommand => {
     const [name = '', inline] = arg.slice(2).split(/=(.*)/s);
     const next = argv[index + 1];
     if (inline !== undefined) flags[name] = inline;
-    else if (VALUE_FLAGS.includes(name) && next !== undefined && !next.startsWith('--')) {
+    else if (valueFlags.includes(name) && next !== undefined && !next.startsWith('--')) {
       flags[name] = next;
       index += 1;
     } else flags[name] = '';
