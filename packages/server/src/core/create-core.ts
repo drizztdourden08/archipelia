@@ -52,8 +52,7 @@ const createCore = (ports: CorePorts) => {
   const sandbox = coreSandbox(environment.platform ?? process.platform, log);
   const catalog = createCoreCatalog({ ports, games, cache, engineDir: engine.engineDir, sandbox });
   const installed = () => listInstalled(games);
-  const schemaOf = async (game: string): Promise<GameSchema | undefined> =>
-    (await installed()).find((record) => record.game === game)?.schema;
+  const schemaOf = async (game: string): Promise<GameSchema | undefined> => (await installed()).find((record) => record.game === game)?.schema;
   const remoteApVersion = async (serverId: string) => apVersionOfTest((await servers.require(serverId)).lastTest);
   const runJobs = createRunJobs({ job, cancel: (id) => sessions.cancel(id) });
   const sessions = createSessionService({

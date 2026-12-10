@@ -52,13 +52,17 @@ describe('K9 I-210: output.list and output.get serve a generated lobby', { tags:
     expect([...Buffer.from(slotFile.data, 'base64')]).toEqual([7, 8, 9]);
   });
 
-  test('serves only names it listed and refuses a lobby that has not generated', async () => {
+  test('serves only names it listed', async () => {
     const { on, lobbyId } = await generated();
     for (const name of ['../s1/generate.log', 'AP_1.zip/../AP_1.apsave', 'server.log', 'slots/Bob/Ana.apz', '/etc/passwd']) {
       await expect(on.call('output.get', { lobbyId, name })).rejects.toThrow('no output named');
     }
     await expect(on.call('output.get', { lobbyId, name: 'AP_1.zip', offset: -1 })).rejects.toThrow('whole number');
-    const fresh = (await on.call('lobby.create', { name: 'Empty', engine: ENGINE })) as Lobby;
-    await expect(on.call('output.list', { lobbyId: fresh.id })).rejects.toThrow('has not generated');
+  });
+
+  test('refuses a lobby that has not generated', async () => {
+    rig = await startLobbyRig();
+    const fresh = (await rig.call('lobby.create', { name: 'Empty', engine: ENGINE })) as Lobby;
+    await expect(rig.call('output.list', { lobbyId: fresh.id })).rejects.toThrow('has not generated');
   });
 });
