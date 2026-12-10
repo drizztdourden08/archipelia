@@ -24,4 +24,10 @@ type YamlReportRow = { ok: boolean; issues: YamlIssueRow[] };
 
 type Wanted = Record<string, unknown>;
 
-export type { AvailableRow, EntryRow, GameRow, InstallSource, PackageListing, PackageRow, SearchResult, ShowResult, Wanted, YamlReportRow };
+type Official = Pick<EntryRow, 'apworld' | 'game' | 'source'>;
+
+type Named = Pick<EntryRow, 'apworld' | 'game' | 'displayName' | 'source'>;
+
+type Chosen = { apworld: string; kind: 'official' | 'index' };
+
+export type { AvailableRow, Chosen, EntryRow, GameRow, InstallSource, Named, Official, PackageListing, PackageRow, SearchResult, ShowResult, Wanted, YamlReportRow };

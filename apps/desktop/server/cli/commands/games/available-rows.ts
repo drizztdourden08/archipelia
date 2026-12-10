@@ -1,7 +1,5 @@
 /* @layer server @kind logic */
-import type { AvailableRow, EntryRow, GameRow } from './games.type';
-
-type Official = Pick<EntryRow, 'apworld' | 'game' | 'source'>;
+import type { AvailableRow, GameRow, Official } from './games.type';
 
 const availableRows = (installed: readonly GameRow[], entries: readonly Official[]): AvailableRow[] => {
   const have = new Set(installed.map((row) => row.apworld));

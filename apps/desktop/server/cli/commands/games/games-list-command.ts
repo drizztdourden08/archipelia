@@ -4,7 +4,7 @@ import { emitResult } from '../../output/emit-result';
 import { printTable } from '../../output/print-table';
 import { adminFirst } from '../../target/admin-first';
 import { availableRows } from './available-rows';
-import { officialOf } from './core-entries-of';
+import { officialOf } from './official-of';
 import { gameRowOf } from './game-row-of';
 import type { AvailableRow, GameRow, SearchResult } from './games.type';
 

@@ -1,9 +1,5 @@
 /* @layer server @kind logic */
-import type { EntryRow } from './games.type';
-
-type Named = Pick<EntryRow, 'apworld' | 'game' | 'displayName' | 'source'>;
-
-type Chosen = { apworld: string; kind: 'official' | 'index' };
+import type { Chosen, Named } from './games.type';
 
 const same = (a: string | undefined, b: string): boolean => (a ?? '').toLowerCase() === b.toLowerCase();
 
