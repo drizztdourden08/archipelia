@@ -11,8 +11,8 @@ import { installViaCore } from './install-via-core';
 const gamesInstallCommand: CommandSpec = {
   group: 'games',
   name: 'install',
-  usage: 'install <id | file.apworld> [--version <v>] [--yes]',
-  summary: 'install a game from the catalog, or from an .apworld file on this machine',
+  usage: 'install <id | name | file.apworld> [--version <v>] [--yes]',
+  summary: 'install a game from the catalog, an official game by id or name, or an .apworld file on this machine',
   flags: [{ name: 'version', value: '<v>', summary: 'the game version to install (the latest when left out)' }],
   run: async (context) => {
     const word = context.words[0];

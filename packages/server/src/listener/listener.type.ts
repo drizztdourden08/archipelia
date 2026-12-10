@@ -23,7 +23,7 @@ type AdminTools = {
     switchTo: (id: string) => Promise<EngineOverview>;
     remove: (id: string) => Promise<EngineOverview>;
   };
-  catalog: Pick<ReturnType<typeof createCatalogService>, 'install' | 'packages' | 'read' | 'remove'>;
+  catalog: Pick<ReturnType<typeof createCatalogService>, 'install' | 'packages' | 'read' | 'remove'> & Partial<Pick<ReturnType<typeof createCatalogService>, 'official'>>;
   installed: () => Promise<InstalledGame[]>;
   watchJobs: (listener: (update: JobUpdate) => void) => () => void;
   roomLog: {

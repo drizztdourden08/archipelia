@@ -4,15 +4,15 @@ import type { CommandContext } from '../../cli.type';
 import { jobProgress } from '../../progress/job-progress';
 import { uploadFile } from '../../transfer/upload-file';
 import { INSTALL_TIMEOUT_MS } from '../engine.constants';
-import { catalogKindOf } from './catalog-kind-of';
+import { catalogEntryOf } from './catalog-entry-of';
 import type { GameRow, InstallSource, PackageListing, SearchResult, Wanted } from './games.type';
 import { printPackages } from './print-packages';
 
 const wantedOf = async (client: AdminClient, source: InstallSource, version: string): Promise<Wanted> => {
   if (source.kind === 'file') return { kind: 'file', uploadId: await uploadFile(client, source.path) };
   const found = (await client.call('game.search', { text: source.id })) as SearchResult;
-  const kind = catalogKindOf(found.entries, source.id);
-  return kind === 'official' ? { kind, apworld: source.id } : { kind, apworld: source.id, version };
+  const { kind, apworld } = catalogEntryOf(found.entries, source.id);
+  return kind === 'official' ? { kind, apworld } : { kind, apworld, version };
 };
 
 const needsConsent = async (client: AdminClient, context: CommandContext, wanted: Wanted): Promise<boolean> => {

@@ -5,13 +5,15 @@ import { entrySummary } from './entry-summary';
 import { gameMatches } from './game-matches';
 import { gameSummary } from './game-summary';
 import { installedGameOf } from './installed-game-of';
+import { officialEntriesOf } from './official-entries-of';
 
 const gameCalls: Record<string, AdminHandler> = {
   'game.list': async ({ tools }) => (await tools.installed()).map(gameSummary),
-  'game.search': async ({ tools }, request) => {
+  'game.search': async (deps, request) => {
     const text = adminParams(request).maybeText('text') ?? '';
-    const view = await tools.catalog.read(request.refresh === true);
-    return { apVersion: view.apVersion, fetchedAt: view.fetchedAt, entries: view.entries.filter((entry) => gameMatches(entry, text)).map(entrySummary) };
+    const view = await deps.tools.catalog.read(request.refresh === true);
+    const entries = [...(await officialEntriesOf(deps)), ...view.entries];
+    return { apVersion: view.apVersion, fetchedAt: view.fetchedAt, entries: entries.filter((entry) => gameMatches(entry, text)).map(entrySummary) };
   },
   'game.show': async (deps, request) => {
     const { apworld, game, version, schema } = await installedGameOf(deps, adminParams(request).text('game'));
