@@ -1,15 +1,17 @@
-/* @layer electron-main @kind logic */
+/* @layer protocol @kind logic */
 import type { Socket } from 'node:net';
-import type { ServerTarget } from '@drizztdourden08/archipelia-lobby-protocol';
-import { CERTIFICATE_PROBLEMS, openSocket, probeCertificate } from '@drizztdourden08/archipelia-lobby-protocol/node';
-import type { KnownLobbies } from '../lobbies.type';
+import type { ServerTarget } from '../../admin/admin.type';
+import { CERTIFICATE_PROBLEMS } from '../admin/admin.constants';
+import { openSocket } from '../admin/open-socket';
+import { probeCertificate } from '../admin/probe-certificate';
 import { CERTIFICATE_CHANGED, UNTRUSTED_CERTIFICATE } from './join.constants';
+import type { KnownHosts } from './join.type';
 
 const isObject = (error: unknown): error is Record<string, unknown> => typeof error === 'object' && error !== null;
 
 const isCertificateFault = (error: unknown) => isObject(error) && typeof error.code === 'string' && CERTIFICATE_PROBLEMS.includes(error.code);
 
-const openTrustedSocket = async (target: ServerTarget, pins?: KnownLobbies): Promise<Socket> => {
+const openTrustedSocket = async (target: ServerTarget, pins?: KnownHosts): Promise<Socket> => {
   const pin = target.secure ? await pins?.find(target) : undefined;
   try {
     return await openSocket(target, pin);

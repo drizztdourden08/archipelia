@@ -33,6 +33,7 @@
     "@archipelia/presets": "workspace:*",
     "@archipelia/server": "workspace:*",
     "@archipelia/sessions": "workspace:*",
+    "@drizztdourden08/archipelia-client-kit": "workspace:*",
     "@drizztdourden08/archipelia-lobby-protocol": "workspace:*",
     "@drizztdourden08/brock-core": "^0.120.1",
     "@drizztdourden08/brock-electron": "^0.120.1",

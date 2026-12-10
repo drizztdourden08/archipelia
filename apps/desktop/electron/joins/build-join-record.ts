@@ -1,12 +1,11 @@
 /* @layer electron-main @kind logic */
-import { normalizeLobbyCode } from '@drizztdourden08/archipelia-lobby-protocol';
+import { joinAddress, normalizeLobbyCode } from '@drizztdourden08/archipelia-lobby-protocol';
 import { sha256Hex } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import { newId } from '@drizztdourden08/brock-core/storage';
 import type { InstalledGame, SetPlayer } from '@archipelia/model';
 import { resolveValues } from '@archipelia/presets';
 import { renderPlayer, renderPresetYaml } from '@archipelia/sessions/players';
 import type { JoinRequest } from '../../src/joins/joins.type';
-import { joinAddress } from '../../src/lobbies/join-address';
 import { BAD_CODE } from '../lobbies/join/join.constants';
 import { DISPLAY_NAME_LIMIT, SLOT_NAME_LIMIT, TEXT } from './joins.constants';
 import type { JoinRecord, RecordDeps } from './joins.type';

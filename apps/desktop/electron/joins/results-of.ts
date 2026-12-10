@@ -1,6 +1,6 @@
 /* @layer electron-main @kind logic */
+import { joinAddress } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { LobbyStarted } from '@drizztdourden08/archipelia-lobby-protocol';
-import { joinAddress } from '../../src/lobbies/join-address';
 import { LOOPBACK_HOST } from '../../src/lobbies/lobbies.constants';
 import type { JoinResults } from '../../src/joins/joins.type';
 import type { JoinRecord } from './joins.type';

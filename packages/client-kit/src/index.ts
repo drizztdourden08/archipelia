@@ -34,6 +34,7 @@ export { validateOptions } from './yaml/schema/validate-options';
 export { checkWorldFit } from './versions/check-world-fit';
 export { compareApVersions } from './versions/compare-ap-versions';
 export { parseApVersion } from './versions/parse-ap-version';
+export { checkSlotName } from './yaml/check-slot-name';
 export { freeSeats } from './seats/free-seats';
 export { pickOpenSeat } from './seats/pick-open-seat';
 export { pickSeat } from './seats/pick-seat';

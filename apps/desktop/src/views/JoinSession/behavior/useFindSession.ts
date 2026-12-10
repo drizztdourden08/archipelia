@@ -4,7 +4,7 @@ import { useKeyedGuard } from '@drizztdourden08/brock-react';
 import { failWith } from '../../../hooks/fail-with';
 import { useLanServers } from '../../../hooks/useLanServers';
 import { appApi } from '../../../ipc/app-api';
-import { joinAddress } from '../../../lobbies/join-address';
+import { joinAddress } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { LanEntry, LobbyProbe, UntrustedCertificate } from '../../../lobbies/lobbies.type';
 import { FAILURE } from '../JoinSession.constants';
 

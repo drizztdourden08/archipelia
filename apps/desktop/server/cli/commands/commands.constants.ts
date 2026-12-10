@@ -14,6 +14,7 @@ import { gamesSearchCommand } from './games/games-search-command';
 import { gamesShowCommand } from './games/games-show-command';
 import { gamesTemplateCommand } from './games/games-template-command';
 import { helpCommand } from './help-command';
+import { joinCommand } from './join/join-command';
 import { lobbyCloseCommand } from './lobby/lobby-close-command';
 import { lobbyCreateCommand } from './lobby/lobby-create-command';
 import { lobbyInviteCommand } from './lobby/lobby-invite-command';
@@ -58,7 +59,7 @@ const COMMANDS: readonly CommandSpec[] = [
   remoteAddCommand, remoteListCommand, remoteRemoveCommand,
   gamesListCommand, gamesSearchCommand, gamesShowCommand, gamesInstallCommand, gamesRemoveCommand, gamesTemplateCommand, gamesCheckCommand,
   roomStartCommand, roomStopCommand, roomResumeCommand, roomSendCommand, roomLogsCommand, roomAddressCommand,
-  filesListCommand, filesGetCommand, watchCommand,
+  filesListCommand, filesGetCommand, watchCommand, joinCommand,
   lobbyListCommand, lobbyShowCommand, lobbyCreateCommand, lobbySetCommand, lobbyLockCommand, lobbyUnlockCommand, lobbyInviteCommand, lobbyRotateCommand, lobbyCloseCommand,
   playersListCommand, playersAddCommand, playersRemoveCommand, playersApproveCommand, playersRefuseCommand, playersKickCommand, playersYamlCommand,
   worldsListCommand, worldsAllowCommand, worldsDenyCommand,
