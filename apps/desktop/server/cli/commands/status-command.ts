@@ -29,7 +29,8 @@ const statusCommand: CommandSpec = {
       out(`data folder: ${dataDir}`);
       out(`configuration: ${file ?? 'none, the defaults and the environment apply'}`);
       out(`lobby port: ${config.port}, network: ${config.network}, public address lookup: ${config.publicLookup ? 'on' : 'off'}`);
-      out(health.healthy || !health.text.includes('no readable health file') ? `health: ${health.text}` : `health: no server is running in this data folder. Start it with: ${SERVER_COMMAND} start`);
+      const gone = health.text.includes('no readable health file') || health.text.includes('heartbeat is stale');
+      out(health.healthy || !gone ? `health: ${health.text}` : `health: no server is running in this data folder. Start it with: ${SERVER_COMMAND} start`);
       out(`admin token: ${result.tokenFile} (${present ? 'present' : 'not made yet'})`);
       out(tls);
       out(`engine: ${engine.state}${engine.apVersion ? `, Archipelago ${engine.apVersion}, Python ${engine.pythonVersion ?? '?'}` : ''}${engine.error ? ` (${engine.error})` : ''}`);

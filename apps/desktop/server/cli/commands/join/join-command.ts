@@ -8,7 +8,7 @@ import { runJoin } from './run-join';
 const joinCommand: CommandSpec = {
   group: '',
   name: 'join',
-  usage: JOIN_USAGE.replace(/^join /, ''),
+  usage: JOIN_USAGE,
   summary: 'join the lobby of another host from this terminal, send your YAML files and fetch your patch files',
   flags: [
     { name: 'apworld', value: '<file.apworld>', summary: 'an apworld to send when the host does not have the game; repeat for more' },
