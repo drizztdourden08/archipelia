@@ -1,10 +1,24 @@
 /* @layer server @kind logic */
-import { USAGE } from '../cli.constants';
-import type { CliCommand } from '../cli.type';
+import { EXIT } from '../cli.constants';
+import type { CommandSpec } from '../cli.type';
+import { usageLines } from '../registry/usage-lines';
 
-const helpCommand: CliCommand = (_command, { out }) => {
-  USAGE.forEach(out);
-  return Promise.resolve(0);
+const helpCommand: CommandSpec = {
+  group: '',
+  name: 'help',
+  usage: 'help [group]',
+  summary: 'show this text, or the commands of one group',
+  flags: [],
+  run: ({ words, catalog, out, err }) => {
+    const group = words[0];
+    if (group !== undefined && !catalog.some((info) => info.group === group)) {
+      err(`There is no command group "${group}".`);
+      usageLines(catalog).forEach(err);
+      return Promise.resolve(EXIT.usage);
+    }
+    usageLines(catalog, group).forEach(out);
+    return Promise.resolve(EXIT.ok);
+  },
 };
 
 export { helpCommand };

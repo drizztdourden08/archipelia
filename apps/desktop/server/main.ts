@@ -15,6 +15,7 @@ if (SERVE_COMMANDS.includes(command.name)) {
   const write = (stream: NodeJS.WriteStream) => (line: string) => void stream.write(`${line}\n`);
   void runCli(command, {
     dataDir: resolveDataDir(argv, process.env, process.cwd()), args: argv, env: process.env, out: write(process.stdout), err: write(process.stderr),
+    ...(process.stdout.isTTY ? { raw: (text: string) => void process.stdout.write(text) } : {}),
   }).then(
     (code) => { process.exitCode = code; },
     (error: unknown) => {
