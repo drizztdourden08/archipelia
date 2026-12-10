@@ -4,6 +4,7 @@ import { createError } from '@drizztdourden08/archipelia-lobby-protocol';
 import { admitInDraft } from '../join/admit-in-draft';
 import type { Admitted } from '../join/admit-slots.type';
 import { assessClient } from '../join/assess-client';
+import { checkInstalled } from '../join/check-installed';
 import { checkTrust } from '../join/check-trust';
 import type { Assessed } from '../join/join-lobby.type';
 import { SLOTS_FROZEN } from '../join/join.constants';
@@ -30,7 +31,7 @@ const replaceSlots = async (ctx: LobbyContext, ref: MemberRef, message: SlotsSet
 
 const admitReplacement = async (ctx: LobbyContext, { lobby, member, client, early }: Replacing, message: SlotsSet): Promise<ServerMessage[] | Failure> => {
   const ref = { lobbyId: lobby.id, memberId: member.id };
-  const rules = slotRules(client.capabilities, message);
+  const rules = slotRules(client.capabilities, message) ?? await checkInstalled(ctx.deps, lobby, message, member.id);
   if (rules) return rules;
   const assessed = early?.clientId === client.id ? early : await assessClient({ client, worlds: message.worlds }, ctx.deps.trust, ctx.now());
   const trust = checkTrust(lobby, assessed);
