@@ -70,7 +70,7 @@ describe('S2 the embedded lobby server', { tags: ['standard'] }, () => {
   test('drives the lobbies of this computer in process', async () => {
     const fixture = await serve();
     const { core } = fixture.started;
-    const channel = createLocalChannel({ service: core.lobbies, token: core.adminToken, watch: core.watchLobbies, sandbox: 'none', info: () => ({}), engines: () => core.engine.overview() });
+    const channel = createLocalChannel({ service: core.lobbies, token: core.adminToken, watch: core.watchLobbies, sandbox: 'none', info: () => ({}), engines: () => core.engine.overview(), files: core.sessionFiles, installed: core.installed });
     const ops = createLobbyOps(channel);
     const seen: string[] = [];
     channel.watch((lobby) => seen.push(lobby.phase));

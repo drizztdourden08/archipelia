@@ -3,7 +3,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { zipSync } from 'fflate';
-import type { Session, SessionTemplate } from '@archipelia/model';
+import type { InstalledGame, Session, SessionTemplate } from '@archipelia/model';
 import type { LobbyRun } from '@archipelia/sessions';
 import { adminHandlers } from '../listener/admin/admin-handlers';
 import type { AdminDeps } from '../listener/listener.type';
@@ -15,7 +15,7 @@ import { fakeTrust } from './fake-trust';
 import { testDeps } from './test-deps';
 import { RIG_HOST, RIG_ROOM, RIG_SEED, RIG_TOKEN, RIG_VERSION, RIG_ZIP } from './testing.constants';
 
-const startLobbyRig = async () => {
+const startLobbyRig = async (installed: InstalledGame[] = []) => {
   const dataDir = await mkdtemp(join(tmpdir(), 'archipelia-rig-'));
   const domains = createNodeDomains(dataDir);
   const output = domains.domain('sessions');
@@ -34,8 +34,8 @@ const startLobbyRig = async () => {
   const watch = () => () => undefined;
   const engines = () => Promise.resolve([]);
   const token = () => Promise.resolve(RIG_TOKEN);
-  const listener = await startListener({ service, host: RIG_HOST, port: 0, serverVersion: RIG_VERSION, admin: { token, watch, engines } });
-  const admin: AdminDeps = { service, token, watch, engines, sandbox: 'none', info: () => ({ name: 'Archipelia', version: RIG_VERSION, port: listener.port }) };
+  const listener = await startListener({ service, host: RIG_HOST, port: 0, serverVersion: RIG_VERSION, admin: { token, watch, engines, files: output, installed: () => Promise.resolve(installed) } });
+  const admin: AdminDeps = { service, token, watch, engines, files: output, installed: () => Promise.resolve(installed), sandbox: 'none', info: () => ({ name: 'Archipelia', version: RIG_VERSION, port: listener.port }) };
   const call = async (type: string, params: Record<string, unknown> = {}): Promise<unknown> => {
     const handler = adminHandlers[type];
     if (!handler) throw new Error(`The request ${type} is not known.`);
@@ -45,7 +45,7 @@ const startLobbyRig = async () => {
     await listener.stop();
     await rm(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   };
-  return { service, call, templates, lobbyRuns, address: `${RIG_HOST}:${listener.port}`, stop };
+  return { service, output, call, templates, lobbyRuns, address: `${RIG_HOST}:${listener.port}`, stop };
 };
 
 export { startLobbyRig };

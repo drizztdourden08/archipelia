@@ -11,6 +11,7 @@ import type { LobbyLink, LobbyTrust } from '../../src/lobby/lobby-service.type';
 import { createLobbyStore } from '../../src/lobby/store/create-lobby-store';
 import { createNodeDomains } from '../../src/node';
 import { fakeTrust, testDeps } from '../../src/testing';
+import { memory } from './memory-files';
 
 type KitOptions = { trust?: LobbyTrust; run?: (template: SessionTemplate, lobby: LobbyRun) => Promise<Session> };
 
@@ -69,6 +70,6 @@ const holdFiles = async (store: ReturnType<typeof createLobbyStore>, lobbyId: st
   for (const name of names) await store.writeFile(lobbyId, fileOf(name).sha256, fileOf(name).bytes);
 };
 
-const admin = { token: () => Promise.resolve('t'), watch: () => () => undefined, engines: () => Promise.resolve([]) };
+const admin = { token: () => Promise.resolve('t'), watch: () => () => undefined, engines: () => Promise.resolve([]), files: memory(), installed: () => Promise.resolve([]) };
 
 export { admin, engine, fileOf, helloOf, holdFiles, linkOf, startHeldCheck, startService };

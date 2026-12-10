@@ -1,5 +1,5 @@
 /* @layer core @kind types */
-import type { Lobby } from '@archipelia/model';
+import type { DataFiles, InstalledGame, Lobby } from '@archipelia/model';
 import type { RateLimiter } from '../lobby/link/link.type';
 import type { LobbyService } from '../lobby/lobby-service-api.type';
 import type { SandboxMode } from '../sandbox/sandbox.type';
@@ -17,6 +17,8 @@ type AdminDeps = {
   info: () => Record<string, unknown>;
   sandbox: SandboxMode;
   engines: () => Promise<unknown>;
+  files: DataFiles;
+  installed: () => Promise<InstalledGame[]>;
 };
 
 type AcceptDeps = { admin: AdminDeps; limiter: RateLimiter; log: (message: string) => void; upgraded: () => void };
