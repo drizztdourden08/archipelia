@@ -12,18 +12,18 @@ import { subjectNames } from '../../server/tls/subject-names';
 import { TLS_CERT_FILE } from '../../server/tls/tls.constants';
 import { runCliIn } from './support/run-cli-in';
 import { writeConfig } from './support/write-config';
-import { useTempDir } from './support/use-temp-dir';
+import { scratchFolder } from './support/scratch-folder';
 
 const PIN = 'ab'.repeat(32);
 let config = '';
 
-const temp = useTempDir('archipelia-remotes-');
+const scratch = scratchFolder('archipelia-remotes-');
 
 beforeEach(() => {
-  config = join(temp.dir, 'config');
+  config = join(scratch.dir, 'config');
 });
 
-const run = (words: string[]) => runCliIn(temp.dir, words, { XDG_CONFIG_HOME: config });
+const run = (words: string[]) => runCliIn(scratch.dir, words, { XDG_CONFIG_HOME: config });
 
 const writeToken = async (path: string) => {
   await mkdir(join(path, '..'), { recursive: true });
@@ -32,7 +32,7 @@ const writeToken = async (path: string) => {
 
 describe('K4 saved remotes', { tags: ['critical'] }, () => {
   test('add copies the token beside remotes.json, list never prints it, remove deletes both', async () => {
-    const source = join(temp.dir, 'source-token');
+    const source = join(scratch.dir, 'source-token');
     await writeToken(source);
     const added = await run(['remote', 'add', 'home', 'wss://example.org:38290', '--pin', PIN.toUpperCase(), '--token-file', source]);
     expect(added.code).toBe(0);
@@ -49,7 +49,7 @@ describe('K4 saved remotes', { tags: ['critical'] }, () => {
   });
 
   test('add refuses a bad pin, a bad address and a missing flag', async () => {
-    const source = join(temp.dir, 'source-token');
+    const source = join(scratch.dir, 'source-token');
     await writeToken(source);
     expect((await run(['remote', 'add', 'x', 'wss://example.org', '--pin', 'nothex', '--token-file', source])).code).toBe(1);
     expect((await run(['remote', 'add', 'x', 'http://example.org', '--pin', PIN, '--token-file', source])).code).toBe(1);
@@ -58,28 +58,28 @@ describe('K4 saved remotes', { tags: ['critical'] }, () => {
 });
 
 describe('K5 resolving the target', { tags: ['critical'] }, () => {
-  const local = (flags: Record<string, string> = {}) => resolveTarget({ dataDir: temp.dir, args: [], env: { XDG_CONFIG_HOME: config }, flags });
+  const local = (flags: Record<string, string> = {}) => resolveTarget({ dataDir: scratch.dir, args: [], env: { XDG_CONFIG_HOME: config }, flags });
 
   test('with TLS off it is plain ws on loopback with the token from the data folder', async () => {
-    await writeConfig(temp.dir, 'port = 41234\n[tls]\nselfSigned = false\n');
-    await writeToken(createNodeDomains(temp.dir).domain(DOMAIN.server).path(ADMIN_TOKEN_FILE));
+    await writeConfig(scratch.dir, 'port = 41234\n[tls]\nselfSigned = false\n');
+    await writeToken(createNodeDomains(scratch.dir).domain(DOMAIN.server).path(ADMIN_TOKEN_FILE));
     expect(await local()).toMatchObject({ url: 'ws://127.0.0.1:41234', token: 'secret-token', local: true });
   });
 
   test('with the kept certificate it is wss with the pin of that certificate', async () => {
-    await writeConfig(temp.dir, 'port = 41235\n');
-    const domain = createNodeDomains(temp.dir).domain(DOMAIN.server);
+    await writeConfig(scratch.dir, 'port = 41235\n');
+    const domain = createNodeDomains(scratch.dir).domain(DOMAIN.server);
     await writeToken(domain.path(ADMIN_TOKEN_FILE));
     const made = await makeCertificate(subjectNames());
-    await mkdir(join(temp.dir, 'Data', 'server', 'tls'), { recursive: true });
-    await writeFile(join(temp.dir, 'Data', 'server', TLS_CERT_FILE), made.cert);
+    await mkdir(join(scratch.dir, 'Data', 'server', 'tls'), { recursive: true });
+    await writeFile(join(scratch.dir, 'Data', 'server', TLS_CERT_FILE), made.cert);
     expect(await local()).toMatchObject({ url: 'wss://127.0.0.1:41235', pin: fingerprintOf(made.cert) });
   });
 
   test('a missing token file means no server, and a named remote uses its saved address', async () => {
-    await writeConfig(temp.dir, 'port = 41236\n');
+    await writeConfig(scratch.dir, 'port = 41236\n');
     await expect(local()).rejects.toMatchObject({ code: 'no-server' });
-    const source = join(temp.dir, 'source-token');
+    const source = join(scratch.dir, 'source-token');
     await writeToken(source);
     await run(['remote', 'add', 'far', 'wss://example.org:5', '--pin', PIN, '--token-file', source]);
     expect(await local({ server: 'far' })).toMatchObject({ url: 'wss://example.org:5', pin: PIN, token: 'secret-token', local: false });

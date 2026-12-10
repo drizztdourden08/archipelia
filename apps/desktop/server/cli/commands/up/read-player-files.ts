@@ -12,7 +12,7 @@ const readPlayerFiles = async (paths: readonly string[]): Promise<{ files: YamlF
     try {
       return await readYamlFiles(path);
     } catch (error) {
-      throw new Error(`players[${index}]: ${(error as Error).message}`);
+      throw new Error(`players[${index}]: ${(error as Error).message}`, { cause: error });
     }
   }))).flat();
   return { files, issues: syntaxIssues(files) };

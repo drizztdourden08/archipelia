@@ -14,7 +14,7 @@ const readMultiworld = async (path: string): Promise<Multiworld> => {
   try {
     raw = parse(text);
   } catch (error) {
-    throw new Error(`${path} is not valid YAML or JSON: ${(error as Error).message}`);
+    throw new Error(`${path} is not valid YAML or JSON: ${(error as Error).message}`, { cause: error });
   }
   return parseMultiworld(raw, dirname(full));
 };

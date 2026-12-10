@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach } from 'vitest';
 
-const useTempDir = (prefix: string): { dir: string } => {
+const scratchFolder = (prefix: string): { dir: string } => {
   const box = { dir: '' };
   beforeEach(async () => {
     box.dir = await mkdtemp(join(tmpdir(), prefix));
@@ -15,4 +15,4 @@ const useTempDir = (prefix: string): { dir: string } => {
   return box;
 };
 
-export { useTempDir };
+export { scratchFolder };

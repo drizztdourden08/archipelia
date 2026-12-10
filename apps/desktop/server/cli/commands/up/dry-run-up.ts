@@ -12,7 +12,7 @@ import type { PlayerFiles } from './up.type';
 
 const dryRunUp = async (client: AdminClient, context: CommandContext, multiworld: Multiworld, players: PlayerFiles): Promise<number> => {
   const plan = await gatherPlan(client, multiworld, 'yes' in context.flags);
-  describePlan(multiworld, plan.engine, plan.games, plan.lobby, players.files.length).forEach(([step, message]) => reportStep(context, step, message, { dryRun: true }));
+  describePlan(multiworld, plan, players.files.length).forEach(([step, message]) => reportStep(context, step, message, { dryRun: true }));
   if (context.flags.start !== undefined) reportStep(context, 'room', 'would start the room and print the address.', { dryRun: true });
   const gamesReady = plan.games.every((game) => game.action === 'have');
   const issues = gamesReady ? (await checkYamlFiles(client, players.files)).issues : players.issues;

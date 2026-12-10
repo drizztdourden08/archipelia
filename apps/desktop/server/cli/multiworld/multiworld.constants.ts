@@ -9,4 +9,8 @@ const GAME_KEYS = ['apworld', 'version', 'file'] as const;
 
 const SPOILER_WORDS: Record<string, string> = { true: '3', false: '0' };
 
-export { GAME_KEYS, LOBBY_KEYS, OPTION_KEYS, SPOILER_WORDS, TOP_KEYS };
+const ENGINE_VERSION = /^\d+(\.\d+){1,3}$/;
+
+const SCALAR_TYPES = new Set(['string', 'number', 'boolean']);
+
+export { ENGINE_VERSION, GAME_KEYS, LOBBY_KEYS, OPTION_KEYS, SCALAR_TYPES, SPOILER_WORDS, TOP_KEYS };

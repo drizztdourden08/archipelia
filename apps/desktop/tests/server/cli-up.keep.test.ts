@@ -20,9 +20,9 @@ const answers: Record<string, unknown> = {
 vi.mock('../../server/cli/target/with-admin', () => ({
   withAdmin: async (_context: unknown, work: (client: unknown) => Promise<unknown>) =>
     work({
-      call: async (type: string, params?: Record<string, unknown>) => {
+      call: (type: string, params?: Record<string, unknown>) => {
         calls.push({ type, params });
-        return answers[type];
+        return Promise.resolve(answers[type]);
       },
       on: () => () => undefined,
       close: () => undefined,

@@ -2,11 +2,10 @@
 import type { SettingEntry } from '../commands/lobby/lobby-set.type';
 import { settingReaders } from '../commands/lobby/setting-readers';
 import { failAt } from './fail-at';
-
-const SCALAR = new Set(['string', 'number', 'boolean']);
+import { SCALAR_TYPES } from './multiworld.constants';
 
 const readSetting = (key: string, path: string, value: unknown): SettingEntry[] => {
-  if (!SCALAR.has(typeof value)) return failAt(path, 'must be a single value.');
+  if (!SCALAR_TYPES.has(typeof value)) return failAt(path, 'must be a single value.');
   const read = settingReaders[key];
   if (!read) return failAt(path, 'is not a lobby setting.');
   try {

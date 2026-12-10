@@ -6,11 +6,11 @@ import { parseCommand } from '../../server/cli/parse-command';
 import { runCliIn } from './support/run-cli-in';
 import { runStarted } from './support/run-started';
 import { writeConfig } from './support/write-config';
-import { useTempDir } from './support/use-temp-dir';
+import { scratchFolder } from './support/scratch-folder';
 
-const temp = useTempDir('archipelia-cli-');
+const scratch = scratchFolder('archipelia-cli-');
 
-const run = (words: string[]) => runCliIn(temp.dir, words);
+const run = (words: string[]) => runCliIn(scratch.dir, words);
 
 describe('K1 parsing the command line', { tags: ['critical'] }, () => {
   test('defaults to start and keeps words and flags apart', () => {
@@ -36,11 +36,11 @@ describe('the archipelia-server commands', () => {
 
   test('K2 token prints the path and exits 1 until the server has made the file', { tags: ['standard'] }, async () => {
     const before = await run(['token']);
-    expect(before.out[0]).toBe(join(temp.dir, 'Data', 'server', 'admin-token'));
+    expect(before.out[0]).toBe(join(scratch.dir, 'Data', 'server', 'admin-token'));
     expect(before.code).toBe(1);
     const port = await freePort();
-    await writeConfig(temp.dir, `port = ${port}\nnetwork = "off"\nloopback = true\npublicLookup = false\n[engine]\nauto = false\n[tls]\nselfSigned = false\n`);
-    const server = await runStarted(temp.dir);
+    await writeConfig(scratch.dir, `port = ${port}\nnetwork = "off"\nloopback = true\npublicLookup = false\n[engine]\nauto = false\n[tls]\nselfSigned = false\n`);
+    const server = await runStarted(scratch.dir);
     try {
       const after = await run(['token']);
       expect(after.code).toBe(0);
@@ -53,7 +53,7 @@ describe('the archipelia-server commands', () => {
   test('K2 status reports the folder, the settings, the TLS state and a missing engine', { tags: ['standard'] }, async () => {
     const status = await run(['status']);
     const text = status.out.join('\n');
-    expect(text).toContain(`data folder: ${temp.dir}`);
+    expect(text).toContain(`data folder: ${scratch.dir}`);
     expect(text).toContain('lobby port: 38290, network: lan');
     expect(text).toContain('health: unhealthy');
     expect(text).toContain('TLS: a self-signed certificate is made on the first start');
