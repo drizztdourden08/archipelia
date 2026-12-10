@@ -1,8 +1,9 @@
-/* @layer electron-main @kind logic */
-import { decodeMessage, DEFAULT_LIMITS } from '@drizztdourden08/archipelia-lobby-protocol';
-import type { Transport } from '@drizztdourden08/archipelia-lobby-protocol/node';
-import { REPLY_TIMEOUT_MS, TEXT, UPLOAD_TIMEOUT_MS } from './joins.constants';
-import type { LinkMessage, LobbyLink } from './joins.type';
+/* @layer protocol @kind logic */
+import { decodeMessage } from '../../codec/decode-message';
+import { DEFAULT_LIMITS } from '../../protocol/protocol.constants';
+import type { Transport } from '../transport/transport.type';
+import { JOIN_TEXT, REPLY_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from './join.constants';
+import type { LinkMessage, LobbyLink } from './join.type';
 import { createWaiterBook } from './create-waiter-book';
 import { replyTo } from './reply-to';
 
@@ -57,7 +58,7 @@ const createLobbyLink = (transport: Transport): LobbyLink => {
     const stop = onMessage((part) => {
       if (replyTo(part) !== id || isEnd(part)) return;
       if (accept(part)) parts.push(part);
-      else refuse(new Error(TEXT.badFile));
+      else refuse(new Error(JOIN_TEXT.badFile));
     });
     const end = book.waitFor((answer) => (replyTo(answer) === id && isEnd(answer)) || isFatal(answer), UPLOAD_TIMEOUT_MS);
     end.catch(() => undefined);

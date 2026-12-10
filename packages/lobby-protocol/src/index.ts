@@ -1,5 +1,7 @@
 /* @layer protocol @kind barrel */
-export type { AdminMessage, ServerTarget } from './admin/admin.type';
+export type { AdminMessage, JoinAddress, ServerTarget } from './admin/admin.type';
+export { joinAddress } from './admin/join-address';
+export { parseInvite } from './admin/parse-invite';
 export { normalizePin } from './admin/normalize-pin';
 export { parseServerUrl } from './admin/parse-server-url';
 export { decodeMessage } from './codec/decode-message';

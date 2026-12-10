@@ -1,25 +1,11 @@
 /* @layer electron-main @kind types */
-import type { ClientInfo, ProtocolMessage } from '@drizztdourden08/archipelia-lobby-protocol';
-import type { SocketTransport } from '@drizztdourden08/archipelia-lobby-protocol/node';
+import type { ClientInfo } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { LinkMessage, LobbyLink, SocketTransport, UploadFile } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import type { DataFiles, InstalledGame, WorldAttestation } from '@archipelia/model';
 import type { Core } from '@archipelia/server';
 import type { PlayerSources } from '@archipelia/sessions/players';
-import type { JoinState, JoinView } from '../../src/joins/joins.type';
+import type { JoinView } from '../../src/joins/joins.type';
 import type { KnownLobbies } from '../lobbies/lobbies.type';
-
-type LinkMessage = ProtocolMessage;
-
-type Waiter = { match: (message: LinkMessage) => boolean; resolve: (message: LinkMessage) => void; reject: (error: Error) => void };
-
-type LobbyLink = {
-  send: (message: Record<string, unknown>) => void;
-  request: (message: Record<string, unknown>) => Promise<LinkMessage>;
-  stream: (message: Record<string, unknown>, isEnd: (message: LinkMessage) => boolean, accept: (part: LinkMessage) => boolean) => Promise<LinkMessage[]>;
-  waitFor: (match: (message: LinkMessage) => boolean, timeoutMs: number) => Promise<LinkMessage>;
-  onMessage: (listener: (message: LinkMessage) => void) => () => void;
-  onClose: (listener: (code: number) => void) => void;
-  close: (code?: number) => void;
-};
 
 type JoinWorld = { module: string; worldVersion: string; sha256: string; size: number; path: string; attestation?: WorldAttestation };
 
@@ -39,8 +25,6 @@ type JoinDeps = {
 };
 
 type JoinTiming = { pingMs: number; idleMs: number; retryMs: number; retryMaxMs: number };
-
-type JoinStop = Error & { state: JoinState; forget: boolean };
 
 type JoinRun = {
   link: LobbyLink;
@@ -79,6 +63,4 @@ type JoinServicesDeps = { core: Core; files: DataFiles; pins: KnownLobbies; name
 
 type JoinHandlers = { [Type in LinkMessage['type']]?: (run: JoinRun, message: Extract<LinkMessage, { type: Type }>) => Promise<unknown> };
 
-type UploadFile = { sha256: string; kind: 'world' | 'yaml'; bytes: () => Promise<Uint8Array> };
-
-export type { JoinContext, JoinDeps, JoinHandlers, JoinRecord, JoinRun, JoinServicesDeps, JoinStop, JoinTiming, RecordDeps, JoinWorld, LinkMessage, LobbyLink, UploadFile, Waiter };
+export type { JoinContext, JoinDeps, JoinHandlers, JoinRecord, JoinRun, JoinServicesDeps, JoinTiming, RecordDeps, JoinWorld, LinkMessage, LobbyLink, UploadFile };

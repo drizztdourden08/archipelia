@@ -1,7 +1,7 @@
 /* @layer tests @kind test */
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { createJoinService } from '../../electron/joins/create-join-service';
-import { clientInfo } from '../../electron/joins/client-info';
+import { clientInfo } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import { createLobbyCloser } from '../../electron/sessions/create-lobby-closer';
 import type { LobbyRequest } from '../../src/lobbies/lobbies.type';
 import type { LiveTab } from '../../src/live/live.type';

@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import type { DirectConnection, GamePreset, InstalledGame, LobbyServerEntry, ServerEntry, SessionTemplate } from '@archipelia/model';
 import type { SettingsOption } from '@drizztdourden08/tessera/composites';
-import { joinAddress } from '../../src/lobbies/join-address';
+import { joinAddress } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { LobbyServerStatus } from '../../src/lobbies/lobbies.type';
 import { lobbyRequest } from '../../src/lobbies/lobby-request';
 import { sessionReach } from '../../src/lobbies/session-reach';

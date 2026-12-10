@@ -2,9 +2,9 @@
 import { zipSync } from 'fflate';
 import type { startLobbyRig } from '@archipelia/server/testing';
 import type { AdminLobby, DataFiles, InstalledGame } from '@archipelia/model';
+import { clientInfo } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import type { JoinView } from '../../src/joins/joins.type';
 import { buildJoinRecord } from '../../electron/joins/build-join-record';
-import { clientInfo } from '../../electron/joins/client-info';
 import { connectJoin } from '../../electron/joins/connect-join';
 import { createJoinService } from '../../electron/joins/create-join-service';
 import { tempFiles } from './temp-files';

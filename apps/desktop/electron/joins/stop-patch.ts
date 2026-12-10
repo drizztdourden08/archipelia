@@ -1,6 +1,6 @@
 /* @layer electron-main @kind logic */
 import type { JoinRecord } from './joins.type';
-import { isJoinStop } from './is-join-stop';
+import { isJoinStop } from '@drizztdourden08/archipelia-lobby-protocol/node';
 
 const stopPatch = (error: unknown): Partial<JoinRecord> => {
   const message = error instanceof Error && error.message !== '' ? error.message : String(error);
