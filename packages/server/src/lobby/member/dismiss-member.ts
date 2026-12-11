@@ -11,7 +11,6 @@ const dismissMember = async (ctx: LobbyContext, ref: MemberRef, { admission, rea
     if (!member) return;
     member.admission = admission;
     member.ready = false;
-    member.slots = [];
     if (reason !== undefined) member.reason = reason;
   });
   ctx.hub.send(ref, message);
