@@ -23,7 +23,7 @@
     "lint": "tsc --noEmit && eslint ."
   },
   "devDependencies": {
-    "@drizztdourden08/brock-lint-config": "^0.124.5",
+    "@drizztdourden08/brock-lint-config": "^0.124.6",
     "@types/multicast-dns": "^7.2.4",
     "@types/node": "catalog:",
     "eslint": "catalog:",
@@ -40,9 +40,9 @@
     "@archipelia/trust": "workspace:*",
     "@drizztdourden08/archipelia-client-kit": "workspace:*",
     "@drizztdourden08/archipelia-lobby-protocol": "workspace:*",
-    "@drizztdourden08/brock-core": "^0.124.5",
-    "@drizztdourden08/brock-electron": "^0.124.5",
-    "@drizztdourden08/brock-secrets": "^0.124.5",
+    "@drizztdourden08/brock-core": "^0.124.6",
+    "@drizztdourden08/brock-electron": "^0.124.6",
+    "@drizztdourden08/brock-secrets": "^0.124.6",
     "@runonflux/nat-upnp": "^2.0.5",
     "fflate": "catalog:",
     "multicast-dns": "^7.2.5",
