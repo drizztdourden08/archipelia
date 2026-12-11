@@ -51,7 +51,7 @@ type ReceivedFile = { slot: string; name: string; size: number; bytes?: Uint8Arr
 
 type JoinEvent =
   | { event: 'connected'; lobby: string; ap: string }
-  | { event: 'welcome'; admission: 'pending' | 'approved' }
+  | { event: 'welcome'; admission: 'pending' | 'approved'; token: string }
   | { event: 'uploaded'; kind: UploadFile['kind']; sha256: string }
   | { event: 'admission'; state: 'pending' | 'approved' }
   | { event: 'slot'; name: string; state: string; reason?: string }
