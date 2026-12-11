@@ -6,15 +6,15 @@ import { createReadyGate } from './create-ready-gate';
 import { fetchSlotFiles } from './fetch-slot-files';
 import { followLobby } from './follow-lobby';
 import { helloOf } from './hello-of';
-import { IDLE_CLOSE_CODE, JOIN_TEXT, KEEP_ALIVE_TIMING } from './join.constants';
+import { IDLE_CLOSE_CODE, JOIN_TEXT, KEEP_ALIVE_TIMING, RESUME_LOST } from './join.constants';
 import type { FollowContext, JoinLobbyOptions, JoinOutcome, LinkMessage } from './join.type';
 import { joinStop } from './join-stop';
 import { keepAlive } from './keep-alive';
 import { uploadFiles } from './upload-files';
 
-const welcomeOf = async (reply: Promise<LinkMessage>): Promise<Welcome> => {
+const welcomeOf = async (reply: Promise<LinkMessage>, resuming: boolean): Promise<Welcome> => {
   const welcome = await reply;
-  if (welcome.type === 'error') throw joinStop('failed', welcome.message);
+  if (welcome.type === 'error') throw joinStop('failed', welcome.message, resuming && RESUME_LOST.includes(welcome.code));
   if (welcome.type !== 'welcome') throw joinStop('failed', JOIN_TEXT.noReply);
   return welcome;
 };
@@ -37,9 +37,9 @@ const joinLobby = async ({ transport, spec, uploads, client, onEvent, signal }: 
       link.onClose(() => fail(new Error(JOIN_TEXT.closed)));
     });
     started.catch(() => undefined);
-    const welcome = await welcomeOf(link.request(helloOf(spec, client, lobby.ap)));
+    const welcome = await welcomeOf(link.request(helloOf(spec, client, lobby.ap)), spec.token !== undefined);
     me.id = welcome.member.id;
-    onEvent({ event: 'welcome', admission: welcome.member.admission === 'approved' ? 'approved' : 'pending' });
+    onEvent({ event: 'welcome', admission: welcome.member.admission === 'approved' ? 'approved' : 'pending', token: welcome.member.token });
     if (welcome.member.admission === 'approved') gate.approved();
     await uploadFiles(link, welcome.need, uploads, welcome.limits.chunkBytes);
     for (const file of uploads.filter((entry) => welcome.need.includes(entry.sha256))) onEvent({ event: 'uploaded', kind: file.kind, sha256: file.sha256 });

@@ -73,6 +73,14 @@ docker compose exec archipelia-server /opt/archipelia/bin/archipelia-server stat
 Run every CLI command through `docker compose exec archipelia-server /opt/archipelia/bin/archipelia-server`.
 The sandbox needs the extra options the example sets, described in the server README.
 
+Inside a container the server only sees its container address, such as 172.17.0.2, which no
+other machine can reach. Set `ARCHIPELIA_PUBLIC_HOST` to the LAN or public address of the
+machine that runs Docker. The room address, the lobby and every `join` then use it.
+
+The example sets `ARCHIPELIA_NETWORK: "off"`, so only the machine itself can reach the server.
+For players on other machines, set it to `lan` (or `lan-and-internet`) along with
+`ARCHIPELIA_PUBLIC_HOST`.
+
 ## Start the server
 
 ```sh
@@ -350,6 +358,8 @@ Give the lobby as an address and a code, or as one invite link of the form `wss:
 (a private address may use `ws://`). `lobby invite` prints the code and the join token, so build
 the link from the host address and the code. The player file may also be a folder of them. Add
 `--out <folder>` to save your patch files in a folder (the default is the current folder).
+A host whose certificate changed since you trusted it is refused unless `--trust` gives the new
+fingerprint.
 
 It sends the player file to the lobby. The host sees the player in `players list` and approves it
 when the lobby asks for approval.

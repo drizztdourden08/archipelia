@@ -24,6 +24,12 @@ type JoinReport =
 
 type Book = Record<string, string>;
 
+type ResumeTokens = {
+  find: (key: string) => Promise<string | undefined>;
+  save: (key: string, token: string) => Promise<void>;
+  forget: (key: string) => Promise<void>;
+};
+
 type Line = (event: JoinReport) => string | undefined;
 
 type Target = { address: string; code: string; rest: string[] };
@@ -37,4 +43,4 @@ type TrustOptions = {
   report: (event: JoinReport) => void;
 };
 
-export type { Book, JoinArgs, JoinReport, Line, Saved, Target, TrustOptions, WorldEntry, YamlEntry };
+export type { Book, JoinArgs, JoinReport, Line, ResumeTokens, Saved, Target, TrustOptions, WorldEntry, YamlEntry };
