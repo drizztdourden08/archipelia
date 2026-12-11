@@ -77,6 +77,10 @@ Inside a container the server only sees its container address, such as 172.17.0.
 other machine can reach. Set `ARCHIPELIA_PUBLIC_HOST` to the LAN or public address of the
 machine that runs Docker. The room address, the lobby and every `join` then use it.
 
+The example sets `ARCHIPELIA_NETWORK: "off"`, so only the machine itself can reach the server.
+For players on other machines, set it to `lan` (or `lan-and-internet`) along with
+`ARCHIPELIA_PUBLIC_HOST`.
+
 ## Start the server
 
 ```sh
