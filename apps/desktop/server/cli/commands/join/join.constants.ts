@@ -3,6 +3,8 @@ import type { JoinReport } from './join.type';
 
 const JOIN_USAGE = 'join <invite link | address and code> <file.yaml | folder> [--apworld file.apworld]... [--name <name>] [--out <folder>] [--trust <sha256>] [--yes]';
 
+const RESUME_TOKENS_FILE = 'resume-tokens.json';
+
 const YAML_FILE = /\.ya?ml$/i;
 
 const KNOWN_HOSTS_FILE = 'known-hosts.json';
@@ -46,4 +48,4 @@ const LINES: { [Name in JoinReport['event']]: (event: Extract<JoinReport, { even
   saved: (event) => `Saved ${event.path} for ${event.slot}.`,
 };
 
-export { ANSWER_YES, APWORLD_FLAG, CLIENT_NAME, CLIENT_VERSION, INTERRUPTED, JOIN_USAGE, KNOWN_HOSTS_FILE, LINES, TEXT, YAML_FILE };
+export { ANSWER_YES, APWORLD_FLAG, CLIENT_NAME, CLIENT_VERSION, INTERRUPTED, JOIN_USAGE, KNOWN_HOSTS_FILE, LINES, RESUME_TOKENS_FILE, TEXT, YAML_FILE };
