@@ -10,6 +10,9 @@ services:
     environment:
       ARCHIPELIA_NETWORK: "off"
       ARCHIPELIA_PUBLIC_LOOKUP: "false"
+      # Set to the LAN or public address of this machine. Inside a container the server
+      # only sees its container IP, which other machines cannot reach.
+      # ARCHIPELIA_PUBLIC_HOST: "192.168.1.20"
     # bubblewrap runs unlisted worlds in a sandbox. It needs unprivileged user namespaces,
     # so the three options below open only what it needs. Replace seccomp=unconfined with
     # Docker's default profile plus unshare, setns, clone, clone3, mount, umount2 and

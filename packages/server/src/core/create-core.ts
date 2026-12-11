@@ -20,7 +20,7 @@ import { createCoreLobbies } from './create-core-lobbies';
 import { createInstalledGames } from './create-installed-games';
 import { coreSandbox } from './core-sandbox';
 import { createRoomSecrets } from './room-secrets/create-room-secrets';
-import { roomBinding } from './room-binding';
+import { advertisedHost, roomBinding } from './room-binding';
 import { lobbyPasswords } from './room-secrets/lobby-passwords';
 import type { NetworkMode } from '../network';
 import { onlineFetch } from '../offline';
@@ -31,7 +31,7 @@ const createCore = (ports: CorePorts) => {
   const logWatch = createWatch<{ sessionId: string; line: HostLogLine }>();
   const job = tapJobs(ports.job, jobWatch.notify);
   const secrets = createRoomSecrets({ vault: ports.secrets, canStore: ports.canStoreSecrets ?? (() => true), log });
-  const binding = hostBinding(network.automation, network.lanHost);
+  const binding = hostBinding(network.automation, advertisedHost(network));
   let lobbyMode: NetworkMode = 'off';
   const lanRooms = new Set<string>();
   const sessionFiles = domain(DOMAIN.sessions);
