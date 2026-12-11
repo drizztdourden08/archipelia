@@ -358,6 +358,8 @@ Give the lobby as an address and a code, or as one invite link of the form `wss:
 (a private address may use `ws://`). `lobby invite` prints the code and the join token, so build
 the link from the host address and the code. The player file may also be a folder of them. Add
 `--out <folder>` to save your patch files in a folder (the default is the current folder).
+A host whose certificate changed since you trusted it is refused unless `--trust` gives the new
+fingerprint.
 
 It sends the player file to the lobby. The host sees the player in `players list` and approves it
 when the lobby asks for approval.
