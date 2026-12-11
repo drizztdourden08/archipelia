@@ -15,11 +15,12 @@ export { joinLobby } from './join/join-lobby';
 export { joinStop } from './join/join-stop';
 export { IDLE_CLOSE_CODE, JOIN_TEXT, MAX_FILE_BYTES, MAX_JOIN_FILE_BYTES, ROOM_FILE_NAME } from './join/join.constants';
 export type {
-  JoinEvent, JoinLobbyOptions, JoinOutcome, JoinSlotSpec, JoinSpec, JoinStop, JoinWorldSpec, KnownHosts, LinkMessage, LobbyLink, ReceivedFile, UntrustedHost, UploadFile,
+  ChangedHost, JoinEvent, JoinLobbyOptions, JoinOutcome, JoinSlotSpec, JoinSpec, JoinStop, JoinWorldSpec, KnownHosts, LinkMessage, LobbyLink, ReceivedFile, UntrustedHost, UploadFile,
 } from './join/join.type';
 export { keepAlive } from './join/keep-alive';
 export { openLobbyTransport } from './join/open-lobby-transport';
 export { receiveFile } from './join/receive-file';
+export { changedOf } from './join/changed-of';
 export { untrustedOf } from './join/untrusted-of';
 export { uploadFiles } from './join/upload-files';
 export { hashToken } from './hash-token';

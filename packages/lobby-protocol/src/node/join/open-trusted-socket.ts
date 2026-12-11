@@ -16,7 +16,11 @@ const openTrustedSocket = async (target: ServerTarget, pins?: KnownHosts): Promi
   try {
     return await openSocket(target, pin);
   } catch (error) {
-    if (pin !== undefined) throw isObject(error) && 'sha256' in error ? new Error(CERTIFICATE_CHANGED, { cause: error }) : error;
+    if (pin !== undefined) {
+      if (!isObject(error) || typeof error.sha256 !== 'string') throw error;
+      const changed = { kind: 'changed-certificate', host: target.host, port: target.port, sha256: error.sha256 };
+      throw Object.assign(new Error(CERTIFICATE_CHANGED, { cause: error }), { changed });
+    }
     if (!target.secure || !isCertificateFault(error)) throw error;
     const sha256 = await probeCertificate(target);
     throw Object.assign(new Error(UNTRUSTED_CERTIFICATE), { untrusted: { kind: 'untrusted-certificate', host: target.host, port: target.port, sha256 } });

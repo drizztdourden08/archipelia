@@ -42,6 +42,8 @@ type KeepAliveTiming = { pingMs: number; idleMs: number };
 
 type UntrustedHost = { kind: 'untrusted-certificate'; host: string; port: number; sha256: string };
 
+type ChangedHost = { kind: 'changed-certificate'; host: string; port: number; sha256: string };
+
 type KnownHosts = {
   find: (target: ServerTarget) => Promise<string | undefined>;
   trust: (host: string, port: number, sha256: string) => Promise<void>;
@@ -85,5 +87,5 @@ type JoinOutcome ={ started: LobbyStarted; files: ReceivedFile[] };
 type Parsed = { message: LinkMessage | null; unreadable?: { re: number; reason: string } };
 
 export type {
-  FollowContext, FollowHandlers, JoinEvent, JoinLobbyOptions, JoinOutcome, JoinSlotSpec, JoinSpec, JoinStop, JoinStopState, JoinWorldSpec, KeepAliveTiming, KnownHosts, LinkMessage, LobbyLink, Parsed, ReceivedFile, UntrustedHost, UploadFile, Waiter,
+  ChangedHost, FollowContext, FollowHandlers, JoinEvent, JoinLobbyOptions, JoinOutcome, JoinSlotSpec, JoinSpec, JoinStop, JoinStopState, JoinWorldSpec, KeepAliveTiming, KnownHosts, LinkMessage, LobbyLink, Parsed, ReceivedFile, UntrustedHost, UploadFile, Waiter,
 };
