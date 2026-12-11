@@ -19,6 +19,12 @@ describe('K1 where the room of a lobby binds', { tags: ['critical'] }, () => {
     }
   });
 
+  test('a public host replaces the machine address in the room address, but never the loopback', () => {
+    const published = { ...network(false), publicHost: 'play.example.org' };
+    expect(roomBinding('lan', published).advertiseHost()).toBe('play.example.org');
+    expect(roomBinding('off', published).advertiseHost()).toBe('127.0.0.1');
+  });
+
   test('an automated launch keeps the loopback in every mode', () => {
     expect(roomBinding('lan', network(true)).bindHost).toBe('127.0.0.1');
   });
