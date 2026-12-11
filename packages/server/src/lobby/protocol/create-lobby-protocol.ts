@@ -6,7 +6,6 @@ import { joinLobby } from '../join/join-lobby';
 import type { LobbyContext } from '../lobby-context.type';
 import type { LobbyLink, MemberRef } from '../lobby-service.type';
 import { getFile } from '../member/get-file';
-import { dropIfPending } from '../member/drop-if-pending';
 import { leaveLobby } from '../member/leave-lobby';
 import { setReady } from '../member/set-ready';
 import { setSlots } from '../member/set-slots';
@@ -23,7 +22,6 @@ const createLobbyProtocol = (ctx: LobbyContext) => {
     detach: (ref: MemberRef, link: LobbyLink) => {
       ctx.hub.detach(ref, link);
       ctx.uploads.forgetLater(ref);
-      return dropIfPending(ctx, ref).catch(() => undefined);
     },
     ready: (ref: MemberRef, ready: boolean) => setReady(ctx, ref, ready),
     leave: (ref: MemberRef) => leaveLobby(ctx, ref),
