@@ -1,6 +1,6 @@
 /* @layer renderer-app @kind component */
 import { EmptyState, Stack } from '@drizztdourden08/tessera/primitives';
-import { checksLabel } from '@archipelia/sessions/live-room';
+import { checksLabel, duplicateClientsWarning } from '@archipelia/sessions/live-room';
 import { STATUS_TONE } from './PlayersPanel.constants';
 import type { PlayersPanelProps } from './PlayersPanel.type';
 import { LiveStatus } from '../LiveStatus';
@@ -23,6 +23,7 @@ const PlayersPanel = ({ rows, connection }: PlayersPanelProps) => (
             statusTone={STATUS_TONE[row.status]}
             checks={checksLabel(row)}
             progress={progressOf(row)}
+            warning={duplicateClientsWarning(row.name, row.clients)}
           />
         ))}
       </Stack>

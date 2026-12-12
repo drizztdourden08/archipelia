@@ -1,12 +1,8 @@
 /* @layer core @kind logic */
 import { networkInterfaces } from 'node:os';
+import { lanInterfacesOf } from '../network/ports/list-lan-interfaces';
 import { LOOPBACK } from './node-lan-host.constants';
 
-const nodeLanHost = (): string => {
-  const found = Object.values(networkInterfaces())
-    .flatMap((list) => list ?? [])
-    .find((entry) => entry.family === 'IPv4' && !entry.internal);
-  return found?.address ?? LOOPBACK;
-};
+const nodeLanHost = (): string => lanInterfacesOf(networkInterfaces())[0]?.address ?? LOOPBACK;
 
 export { nodeLanHost };

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { setPlayers } from '@archipelia/model';
 import type { Session } from '@archipelia/model';
 import type { HostLogLine } from '@archipelia/hosts';
-import { checksFromLog, hintsFromLog, playerRows, presenceOf, roomPasswordNeed, roomPlayersOf, scopedTo, targetKey, watchTarget } from '@archipelia/sessions/live-room';
+import { checksFromLog, clientCountsFromLog, hintsFromLog, playerRows, presenceOf, roomPasswordNeed, roomPlayersOf, scopedTo, targetKey, watchTarget } from '@archipelia/sessions/live-room';
 import type { ConsoleRoom } from './console-room.type';
 import { holdLiveRoom } from './hold-live-room';
 import { IDLE } from '../../../stores/live-room-store.constants';
@@ -31,11 +31,12 @@ const useLiveRoom = (session: Session | null, lines: readonly HostLogLine[]) => 
   const texts = useMemo(() => lines.map((line) => line.text), [lines]);
   const logChecks = useMemo(() => checksFromLog(texts, names), [texts, names]);
   const online = useMemo(() => presenceOf(texts, names), [texts, names]);
+  const clients = useMemo(() => clientCountsFromLog(texts), [texts]);
   const live = phase === 'live' && players.length > 0;
   const room: ConsoleRoom = useMemo(() => ({ players: live ? players : [], names: live ? gameNames : {} }), [live, players, gameNames]);
   const rows = useMemo(
-    () => playerRows({ players: live ? players : roomPlayersOf(planned ?? []), statuses: live ? statuses : {}, watched: live ? watched : null, logChecks, online }),
-    [live, players, planned, statuses, watched, logChecks, online],
+    () => playerRows({ players: live ? players : roomPlayersOf(planned ?? []), statuses: live ? statuses : {}, watched: live ? watched : null, logChecks, online, clients }),
+    [live, players, planned, statuses, watched, logChecks, online, clients],
   );
 
   const logHints = useMemo(() => (phase === 'live' ? [] : hintsFromLog(texts)), [phase, texts]);

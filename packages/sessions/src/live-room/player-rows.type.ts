@@ -7,6 +7,7 @@ type PlayerRowsInput = {
   watched: WatchedChecks | null;
   logChecks: Readonly<Record<string, number>>;
   online?: Readonly<Record<string, boolean>>;
+  clients?: Readonly<Record<string, number>>;
 };
 
 export type { PlayerRowsInput };
