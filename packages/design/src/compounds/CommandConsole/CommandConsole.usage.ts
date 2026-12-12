@@ -16,6 +16,7 @@ const usage = {
     'Keep the sent commands in the view and pass them as history, oldest first, so Up and Down walk them.',
     'Return false from onSubmit when the command was not sent, so the text stays in the line.',
     'Put quick commands, such as Save, in actions as small buttons that send through the same path.',
+    'Pasting text with line breaks, or Shift+Enter, turns the line into a growing multi-line box; Enter sends the whole text to onSubmit, which splits it into commands.',
     'Only the last CONSOLE_ROW_LIMIT rows show; pass limit only to keep fewer.',
     'Render it in a widget whose meta sets fill, so the replies fill the space above the line.',
   ],
