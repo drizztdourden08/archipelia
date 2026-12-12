@@ -34,11 +34,10 @@
   line-height: var(--leading-tight);
   flex: 1 1 0;
   min-inline-size: 0;
-  overflow: hidden;
   letter-spacing: var(--tracking-normal);
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   text-transform: none;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .lobby-stage__meta {

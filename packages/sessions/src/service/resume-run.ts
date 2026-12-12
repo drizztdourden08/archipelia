@@ -25,7 +25,7 @@ const hostAgain = async (ctx: ResumeRun, stopped: Session, signal: AbortSignal):
     const history = await deps.files.readJson<HostLogLine[]>(`${id}/${SERVER_LINES}`, []).catch(() => []);
     const session = await update(stopped, { status: 'starting', error: undefined });
     const endpoint = await hostSession({ deps, live, signal, history, resuming: { previous: stopped.endpoint } }, session);
-    const hosting = await update(session, { status: 'hosting', endpoint });
+    const hosting = await update(session, { status: 'hosting', endpoint, hostingSince: Date.now() });
     live.get(id)?.host.onExit?.(() => onExit(id));
     return hosting;
   } catch (err) {
