@@ -10,5 +10,5 @@
 
 .player-status-row__legend {
   font-variant-numeric: tabular-nums;
-  white-space: pre;
+  white-space: normal;
 }
