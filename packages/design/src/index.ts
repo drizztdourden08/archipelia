@@ -1,4 +1,8 @@
 /* @layer renderer-app @kind barrel */
+export { CheckTracker } from './compounds/CheckTracker';
+export type {
+  Check, CheckFilter, CheckGroupOption, CheckPlayer, CheckSection, CheckState, CheckTone, CheckTrackerProps, CheckView,
+} from './compounds/CheckTracker';
 export { CommandConsole } from './compounds/CommandConsole';
 export { CONNECTION_STATUS, ConnectionStatus } from './compounds/ConnectionStatus';
 export type { ConnectionPhase } from './compounds/ConnectionStatus';

@@ -1,8 +1,8 @@
 /* @layer renderer-app @kind constants */
-import type { SegmentOption, SelectOption } from '@drizztdourden08/tessera/primitives';
-import type { SpoilerMark, SpoilerRowState, SpoilerView } from '@archipelia/design';
+import type { CheckGroupOption, CheckState, CheckTone } from '@archipelia/design';
+import type { IconName } from '@drizztdourden08/tessera/primitives';
 import type { TrackerLogic } from '@archipelia/model';
-import type { TrackerFilter, TrackerRow, TrackerState } from '@archipelia/sessions/tracker';
+import type { TrackerFilter } from '@archipelia/sessions/tracker';
 
 const TRACKER_TABS: Record<'reach' | 'checks', readonly TrackerFilter[]> = {
   reach: ['available', 'locked', 'checked', 'all'],
@@ -13,30 +13,26 @@ const TAB_LABEL: Record<TrackerFilter, string> = {
   available: 'Available', locked: 'Locked', checked: 'Checked', unchecked: 'Not checked', all: 'All',
 };
 
-const STATE_TAG: Record<TrackerState, SpoilerRowState> = {
-  available: { label: 'Available', color: 'success' },
-  locked: { label: 'Locked', color: 'warning' },
-  checked: { label: 'Checked', color: 'info' },
-  unchecked: { label: 'Not checked', color: 'warning' },
+const TAB_ICON: Record<TrackerFilter, IconName> = {
+  available: 'lock-open', locked: 'lock', checked: 'check', unchecked: 'lock-open', all: 'list',
 };
 
-const ITEM_MARK: Record<TrackerRow['itemType'], SpoilerMark> = {
-  progression: { tone: 'key', label: 'Progression' },
-  useful: { tone: 'useful', label: 'Useful' },
-  trap: { tone: 'trap', label: 'Trap' },
-  filler: { tone: 'filler', label: 'Filler' },
+const TAB_TONE: Record<TrackerFilter, CheckTone> = {
+  available: 'success', locked: 'warning', checked: 'primary', unchecked: 'info', all: 'neutral',
 };
 
-const TRACKER_GROUPS: readonly SelectOption[] = [
-  { value: 'region', label: 'Region' },
+const TRACKER_GROUPS: readonly CheckGroupOption[] = [
+  { value: 'region', label: 'Area' },
   { value: 'sphere', label: 'Sphere' },
   { value: 'player', label: 'Player' },
 ];
 
-const TRACKER_VIEWS: SegmentOption<SpoilerView>[] = [
-  { value: 'compact', label: 'Compact' },
-  { value: 'detailed', label: 'Detailed' },
-];
+const STATE_TEXT: Record<CheckState, (finder: string) => string> = {
+  available: (finder) => `${finder} can get this now`,
+  locked: (finder) => `${finder} cannot reach this yet`,
+  checked: (finder) => `${finder} already found this`,
+  unchecked: () => 'Not checked yet',
+};
 
 const LOGIC_NOTE: Record<TrackerLogic, string | undefined> = {
   pending: 'Working out what each player can reach. Checks show already.',
@@ -48,8 +44,10 @@ const LOGIC_NOTE: Record<TrackerLogic, string | undefined> = {
 
 const OFFLINE_NOTE = 'Not connected to the room yet. Checks show once it connects.';
 
-const NO_EXPANDED: Record<string, readonly string[]> = {};
+const EMPTY_LABEL = 'No check is in this list.';
+
+const NO_FOLDED: Record<string, readonly string[]> = {};
 
 const NONE: readonly string[] = [];
 
-export { ITEM_MARK, LOGIC_NOTE, NO_EXPANDED, NONE, OFFLINE_NOTE, STATE_TAG, TAB_LABEL, TRACKER_GROUPS, TRACKER_TABS, TRACKER_VIEWS };
+export { EMPTY_LABEL, LOGIC_NOTE, NO_FOLDED, NONE, OFFLINE_NOTE, STATE_TEXT, TAB_ICON, TAB_LABEL, TAB_TONE, TRACKER_GROUPS, TRACKER_TABS };

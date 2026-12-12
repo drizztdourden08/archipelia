@@ -1,0 +1,13 @@
+/* @layer renderer-app @kind component */
+import { Box, Icon, Text } from '@drizztdourden08/tessera/primitives';
+import { STATE_ICON, STATE_LABEL } from '../../CheckTracker.constants';
+import type { StateBadgeProps } from './StateBadge.type';
+
+const StateBadge = ({ state, withText }: StateBadgeProps) => (
+  <Box as="span" className="check-badge" data-state={state} data-text={withText || undefined}>
+    <Icon name={STATE_ICON[state]} size={12} label={withText ? undefined : STATE_LABEL[state]} />
+    {withText && <Text as="span">{STATE_LABEL[state]}</Text>}
+  </Box>
+);
+
+export { StateBadge };

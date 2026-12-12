@@ -1,0 +1,13 @@
+/* @layer renderer-app @kind component */
+import { Box } from '@drizztdourden08/tessera/primitives';
+import { initialOf } from '../../behavior/initial-of';
+import { tintOf } from '../../behavior/tint-of';
+import type { PlayerAvatarProps } from './PlayerAvatar.type';
+
+const PlayerAvatar = ({ name, text }: PlayerAvatarProps) => (
+  <Box as="span" className="check-avatar" data-tint={name ? tintOf(name) : 'primary'} aria-hidden="true">
+    {text ?? initialOf(name ?? '')}
+  </Box>
+);
+
+export { PlayerAvatar };
