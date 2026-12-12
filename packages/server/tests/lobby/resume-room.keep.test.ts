@@ -1,5 +1,7 @@
 /* @layer tests @kind test */
+import type { Session } from '@archipelia/model';
 import { describe, expect, test } from 'vitest';
+import { resumedSession } from '../../src/testing/resumed-session';
 import { adminHandlers } from '../../src/listener/admin/admin-handlers';
 import { createAdminSession } from '../../src/listener/admin/create-admin-session';
 import { engine, startService } from './security-kit';
@@ -7,7 +9,7 @@ import { ROOM, runnerService } from './runner-service';
 
 const session = createAdminSession(() => undefined);
 
-const lobbyWith = async (state?: 'stopped', resume: (id: string) => Promise<unknown> = () => Promise.resolve(), sessionId: string | null = 's1') => {
+const lobbyWith = async (state?: 'stopped', resume: (id: string) => Promise<Session> = (id) => Promise.resolve(resumedSession(id)), sessionId: string | null = 's1') => {
   const kit = await startService();
   const lobby = await kit.service.create({ name: 'Friday', engine });
   await kit.store.save({ ...lobby, phase: 'hosting', ...(sessionId ? { sessionId } : {}), ...(state ? { room: { ...ROOM, state } } : {}) });
@@ -18,9 +20,10 @@ const lobbyWith = async (state?: 'stopped', resume: (id: string) => Promise<unkn
 describe('K7 I-194: a stopped lobby room can be resumed', { tags: ['critical'] }, () => {
   test('a stopped room asks the session service to resume its session', async () => {
     const resumed: string[] = [];
-    const { kit, lobbyId, service } = await lobbyWith('stopped', (id) => { resumed.push(id); return Promise.resolve(); });
+    const { kit, lobbyId, service } = await lobbyWith('stopped', (id) => { resumed.push(id); return Promise.resolve(resumedSession(id, { host: 'room.example', port: 4242 })); });
     await service.resumeRoom(lobbyId);
     expect(resumed).toEqual(['s1']);
+    expect((await kit.store.load()).find((l) => l.id === lobbyId)?.room).toMatchObject({ state: 'hosting', host: 'room.example', port: 4242 });
     await kit.stop();
   });
 

@@ -1,6 +1,7 @@
 /* @layer core @kind logic */
 import type { EngineRuntime } from '@archipelia/model';
 import type { LobbyServiceDeps } from '../lobby/lobby-service.type';
+import { resumedSession } from './resumed-session';
 import { noSandbox } from '../sandbox/no-sandbox';
 import type { TestDepsInput } from './testing.type';
 
@@ -13,7 +14,7 @@ const testDeps = ({ store, output, root, trust, run, sandbox = noSandbox('test')
   return {
     store,
     trust,
-    runner: { run, stop: () => Promise.resolve(), resume: () => Promise.resolve(), command: () => Promise.resolve(), running: () => true, runtimeFor: () => Promise.resolve(runtimeOf(root)), output },
+    runner: { run, stop: () => Promise.resolve(), resume: (id) => Promise.resolve(resumedSession(id)), command: () => Promise.resolve(), running: () => true, runtimeFor: () => Promise.resolve(runtimeOf(root)), output },
     overlay: ({ runtime }) => Promise.resolve(runtime),
     hostTools: () => Promise.resolve([]),
     sandbox: () => Promise.resolve(sandbox),
