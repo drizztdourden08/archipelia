@@ -13,6 +13,6 @@ const LIVE_FAILED = 'Could not connect to the room.';
 
 const LIVE_LOST = 'The room stopped answering.';
 
-const WRONG_PASSWORD = 'Wrong password';
+const ROOM_REFUSED = 'The room refused the password this app holds for it.';
 
-export { IDLE, LIVE_FAILED, LIVE_LOST, NO_RETRY, TRACKER_TAGS, WRONG_PASSWORD };
+export { IDLE, LIVE_FAILED, LIVE_LOST, NO_RETRY, ROOM_REFUSED, TRACKER_TAGS };

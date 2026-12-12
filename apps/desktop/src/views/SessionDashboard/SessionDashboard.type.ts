@@ -14,7 +14,6 @@ type LiveConnection = {
   attempt: number;
   attempts: number;
   retrying: boolean;
-  onPassword: (password: string) => void;
   onRetry: () => void;
 };
 

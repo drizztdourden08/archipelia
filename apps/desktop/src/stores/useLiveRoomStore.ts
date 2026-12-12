@@ -2,7 +2,7 @@
 import { Client, LoginError, itemsHandlingFlags } from 'archipelago.js';
 import { createSessionStore } from '@drizztdourden08/brock-react';
 import type { LiveRoomTarget } from '@archipelia/sessions/live-room';
-import { IDLE, LIVE_FAILED, LIVE_LOST, NO_RETRY, TRACKER_TAGS, WRONG_PASSWORD } from './live-room-store.constants';
+import { IDLE, LIVE_FAILED, LIVE_LOST, NO_RETRY, ROOM_REFUSED, TRACKER_TAGS } from './live-room-store.constants';
 import { logFailure } from '../hooks/log-failure';
 import { createRetryTimer } from './retry-timer';
 import { watchRoom } from './watch-room';
@@ -80,13 +80,8 @@ const useLiveRoomStore = createSessionStore<LiveRoomState>((set, get) => {
     set({ phase, error, ...NO_RETRY });
   };
 
-  const refused = (gen: number, error: unknown, password: string) => {
-    if (!wrongPassword(error)) {
-      later(gen, 'failed', LIVE_FAILED, reasonOf(error));
-      return;
-    }
-    tried = 0;
-    set({ phase: 'password', passwordRequired: true, error: password ? WRONG_PASSWORD : null, ...NO_RETRY });
+  const refused = (gen: number, error: unknown) => {
+    later(gen, 'failed', wrongPassword(error) ? ROOM_REFUSED : LIVE_FAILED, reasonOf(error));
   };
 
   const open = async (target: LiveRoomTarget, password: string, again: boolean) => {
@@ -103,7 +98,7 @@ const useLiveRoomStore = createSessionStore<LiveRoomState>((set, get) => {
       await watchOpened({ room, url, password, gen, set, onLost: () => later(gen, 'closed', LIVE_LOST, 'The room closed the connection') });
     } catch (error) {
       room.socket.disconnect();
-      if (current(gen)) refused(gen, error, password);
+      if (current(gen)) refused(gen, error);
     }
   };
 

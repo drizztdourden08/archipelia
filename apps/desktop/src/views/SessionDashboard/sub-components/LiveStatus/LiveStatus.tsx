@@ -1,11 +1,10 @@
 /* @layer renderer-app @kind component */
 import { ConnectionStatus } from '@archipelia/design';
 import type { LiveStatusProps } from './LiveStatus.type';
-import { RoomPassword } from '../RoomPassword';
 import { liveDetail } from '../../behavior/live-detail';
 
 const LiveStatus = ({ connection }: LiveStatusProps) => {
-  const { phase, error, retryAt, attempt, attempts, retrying, onPassword, onRetry } = connection;
+  const { phase, error, retryAt, attempt, attempts, retrying, onRetry } = connection;
   return (
     <ConnectionStatus
       phase={phase}
@@ -15,7 +14,6 @@ const LiveStatus = ({ connection }: LiveStatusProps) => {
       attempt={attempt || undefined}
       attempts={attempts || undefined}
       retrying={retrying}
-      auth={<RoomPassword error={error} onSubmit={onPassword} />}
     />
   );
 };
