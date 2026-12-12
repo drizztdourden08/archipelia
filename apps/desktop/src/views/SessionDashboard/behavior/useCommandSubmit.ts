@@ -1,22 +1,32 @@
 /* @layer renderer-app @kind hook */
 import { useCallback } from 'react';
-import { confirmAction } from '@drizztdourden08/brock-react';
+import { batchLinesOf } from './batch-lines';
 import { confirmCommandOf } from './confirm-command-of';
+import { warningSkipped } from './skipped-warnings';
 
-const useCommandSubmit = (send: (line: string) => Promise<void>, clear: () => void) =>
-  useCallback((line: string): boolean => {
+type CommandSubmitDeps = {
+  send: (line: string) => Promise<boolean>;
+  clear: () => void;
+  confirm: (line: string) => Promise<boolean>;
+  startBatch: (lines: readonly string[]) => boolean;
+};
+
+const useCommandSubmit = ({ send, clear, confirm, startBatch }: CommandSubmitDeps) =>
+  useCallback((text: string): boolean => {
+    const lines = batchLinesOf(text);
+    if (lines.length > 1) return startBatch(lines);
+    const line = lines[0] ?? text;
     const command = confirmCommandOf(line);
-    if (command === undefined) {
+    if (command === undefined || warningSkipped(command.id)) {
       void send(line);
       return true;
     }
-    const message = `${command.description} Command: ${line.trim()}`;
-    void confirmAction({ title: command.label, message, confirmLabel: 'Send', variant: 'danger' }).then((confirmed) => {
+    void confirm(line).then((confirmed) => {
       if (!confirmed) return;
       void send(line);
       clear();
     });
     return false;
-  }, [send, clear]);
+  }, [send, clear, confirm, startBatch]);
 
 export { useCommandSubmit };

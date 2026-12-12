@@ -14,17 +14,19 @@ const useConsole = (sessionId: string, lines: readonly HostLogLine[]) => {
   const [sent, setSent] = useState<SentCommand[]>([]);
   const nextId = useRef(0);
 
-  const send = useCallback(async (text: string) => {
+  const send = useCallback(async (text: string): Promise<boolean> => {
     const cmd = text.trim();
-    if (!cmd) return;
+    if (!cmd) return false;
     nextId.current += 1;
     const entry: SentCommand = { id: nextId.current, text: cmd, at: Date.now(), error: null };
     setSent((prev) => [...prev, entry].slice(-MAX_SENT));
     try {
       await command(sessionId, cmd);
+      return true;
     } catch (err) {
       const error = (err as Error).message;
       setSent((prev) => prev.map((item) => (item.id === entry.id ? { ...item, error } : item)));
+      return false;
     }
   }, [command, sessionId]);
 
