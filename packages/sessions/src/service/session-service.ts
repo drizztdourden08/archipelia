@@ -7,7 +7,6 @@ import { lobbyEngines } from './lobby-engines';
 import { startedRun } from './started-run';
 import { produceSession } from './produce-session';
 import { hostSession } from './host-session';
-import { resetRoomPassword } from './reset-room-password';
 import { sessionItemTypes } from './session-item-types';
 import { createTrackerRuns } from '../tracker-run/create-tracker-runs';
 import { sessionEngineOf } from '../engine/session-engine-of';
@@ -61,7 +60,6 @@ const createSessionService = (deps: ServiceDeps) => {
       const endpoint = await hostSession({ deps, live, signal, runtime: engines.host }, session);
       const hosting = await update(session, { status: 'hosting', endpoint });
       live.get(session.id)?.host.onExit?.(() => void serverExited(session.id));
-      await resetRoomPassword(live.get(session.id), hosting);
       return hosting;
     } catch (err) {
       await live.get(session.id)?.host.stop().catch(() => undefined);
