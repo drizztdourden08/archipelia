@@ -1,12 +1,11 @@
 /* @layer electron-main @kind logic */
 import type { MainContext } from '@drizztdourden08/brock-electron/main';
 import { app } from 'electron';
-import { embedServer } from '@drizztdourden08/brock-electron/main';
+import { embedServer, lanAddresses } from '@drizztdourden08/brock-electron/main';
 import { getSecrets } from '@drizztdourden08/brock-secrets/main';
 import { DOMAIN } from '@archipelia/model';
 import type { Session } from '@archipelia/model';
 import { startCore } from '@archipelia/server';
-import { nodeLanHost } from '@archipelia/server/node';
 import type { CoreDomains, CoreEvent, StartedCore } from '@archipelia/server';
 import { APP_CHANNELS } from '../../src/ipc/contract.constants';
 import { product } from '../../src/product';
@@ -26,7 +25,7 @@ import { createToolRunner } from '../builds/create-tool-runner';
 import { defineBuildProcesses } from '../builds/define-build-processes';
 import { defineToolProcesses } from '../builds/define-tool-processes';
 
-const lanHost = nodeLanHost;
+const lanHost = () => lanAddresses().find((lan) => lan.family === 'IPv4')?.address ?? '127.0.0.1';
 
 const forward = (ctx: MainContext, coreEvent: CoreEvent) => {
   if (coreEvent.kind === 'engine') ctx.emit(APP_CHANNELS.onEngineEvent, coreEvent.event);
