@@ -2,8 +2,7 @@
 import { useCallback } from 'react';
 import type { ClipboardEvent, KeyboardEvent } from 'react';
 import { spliceText } from './splice-text';
-
-type Field = HTMLInputElement | HTMLTextAreaElement;
+import type { Field } from './multiline.type';
 
 const focusTextarea = (root: HTMLElement): void => {
   requestAnimationFrame(() => {

@@ -2,14 +2,8 @@
 import { useCallback } from 'react';
 import { batchLinesOf } from './batch-lines';
 import { confirmCommandOf } from './confirm-command-of';
-import { warningSkipped } from './skipped-warnings';
-
-type CommandSubmitDeps = {
-  send: (line: string) => Promise<boolean>;
-  clear: () => void;
-  confirm: (line: string) => Promise<boolean>;
-  startBatch: (lines: readonly string[]) => boolean;
-};
+import { warningSkipped } from './warning-skipped';
+import type { CommandSubmitDeps } from './command-submit.type';
 
 const useCommandSubmit = ({ send, clear, confirm, startBatch }: CommandSubmitDeps) =>
   useCallback((text: string): boolean => {

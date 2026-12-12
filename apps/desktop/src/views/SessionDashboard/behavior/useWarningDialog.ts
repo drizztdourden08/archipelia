@@ -1,7 +1,9 @@
 /* @layer renderer-app @kind hook */
 import { useCallback, useRef, useState } from 'react';
 import type { ConsoleCommand } from '@archipelia/sessions/console-commands';
-import { canSkipWarning, skipWarning, warningSkipped } from './skipped-warnings';
+import { canSkipWarning } from './can-skip-warning';
+import { skipWarning } from './skip-warning';
+import { warningSkipped } from './warning-skipped';
 import type { AnswerWarning, AskWarning, PendingWarning } from './warning.type';
 
 const useWarningDialog = () => {

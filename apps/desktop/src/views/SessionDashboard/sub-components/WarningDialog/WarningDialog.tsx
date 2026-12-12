@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Checkbox } from '@drizztdourden08/tessera/primitives';
 import { Dialog } from '@drizztdourden08/tessera/composites';
-import { canSkipWarning } from '../../behavior/skipped-warnings';
+import { canSkipWarning } from '../../behavior/can-skip-warning';
 import type { WarningDialogProps } from './WarningDialog.type';
 
 const WarningDialog = ({ pending, onAnswer }: WarningDialogProps) => {
@@ -13,7 +13,7 @@ const WarningDialog = ({ pending, onAnswer }: WarningDialogProps) => {
     <Dialog
       open={pending !== null}
       title={command?.label ?? ''}
-      message={command && pending ? `${command.description} Command: ${pending.line.trim()}` : ''}
+      message={command ? `${command.description} Command: ${pending.line.trim()}` : ''}
       confirmLabel="Send"
       variant="danger"
       onConfirm={() => onAnswer(true, dontAsk)}

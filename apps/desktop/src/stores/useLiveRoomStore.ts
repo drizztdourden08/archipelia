@@ -87,8 +87,13 @@ const useLiveRoomStore = createSessionStore<LiveRoomState>((set, get) => {
       const url = await loginFirst(room, target, password);
       if (!current(gen)) return;
       tried = 0;
-      await watchRoom(room, set, () => current(gen), () => later(gen, 'closed', LIVE_LOST, 'The room closed the connection'),
-        (players, skip) => watchCounts({ url, password, players, skip, set, current: () => current(gen), track: (counter) => { counters.push(counter); } }));
+      await watchRoom({
+        room,
+        set,
+        current: () => current(gen),
+        onLost: () => later(gen, 'closed', LIVE_LOST, 'The room closed the connection'),
+        counts: (players, skip) => watchCounts({ url, password, players, skip, set, current: () => current(gen), track: (counter) => { counters.push(counter); } }),
+      });
     } catch (error) {
       room.socket.disconnect();
       if (current(gen)) refused(gen, error, password);

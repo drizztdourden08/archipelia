@@ -9,7 +9,7 @@ import { shownPhase } from '../../behavior/shown-phase';
 import { ChangesChip } from '../ChangesChip';
 import type { StageChipsProps } from './StageChips.type';
 
-const StageChips = ({ lobby, serverId, direct, changes, count, problems }: StageChipsProps) => {
+const StageChips = ({ lobby, direct, changes, problems }: StageChipsProps) => {
   const phase: StatusDef | undefined = lobby ? LOBBY_PHASES[shownPhase(lobby.phase, direct)] : undefined;
   return (
     <>

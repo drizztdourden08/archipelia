@@ -31,6 +31,7 @@ const usage = {
 const LobbyStageSample = ({ onEdit }: { onEdit: () => void }) => (
   <LobbyStage
     title="Sunday run"
+    meta={[{ icon: 'users', text: '4 players' }]}
     codes={[{ section: 'Lobby code', label: 'Lobby code', value: 'K7QF-22', copyLabel: 'Copy session code' }]}
     config={{ label: 'Config', facts: [{ label: 'Hint cost', value: '5' }], editLabel: 'Edit', onEdit }}
   >
@@ -38,7 +39,7 @@ const LobbyStageSample = ({ onEdit }: { onEdit: () => void }) => (
   </LobbyStage>
 );
 `,
-  propsHash: 'b1a4958a8b3128a1',
+  propsHash: 'f3ab9d876b9fb0b3',
 } satisfies ComponentUsage;
 
 export { usage };

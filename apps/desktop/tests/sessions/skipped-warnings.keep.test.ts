@@ -1,6 +1,9 @@
 /* @layer tests @kind test */
 import { afterEach, describe, expect, test } from 'vitest';
-import { canSkipWarning, resetSkippedWarnings, skipWarning, warningSkipped } from '../../src/views/SessionDashboard/behavior/skipped-warnings';
+import { canSkipWarning } from '../../src/views/SessionDashboard/behavior/can-skip-warning';
+import { resetSkippedWarnings } from '../../src/views/SessionDashboard/behavior/reset-skipped-warnings';
+import { skipWarning } from '../../src/views/SessionDashboard/behavior/skip-warning';
+import { warningSkipped } from '../../src/views/SessionDashboard/behavior/warning-skipped';
 
 describe('K1 skipped warnings', { tags: ['critical'] }, () => {
   afterEach(resetSkippedWarnings);

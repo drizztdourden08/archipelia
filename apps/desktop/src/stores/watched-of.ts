@@ -9,9 +9,4 @@ const watchedOf = (room: Client): WatchedChecks => ({
   total: room.room.allLocations.length,
 });
 
-const withWatched = (list: readonly WatchedChecks[], entry: WatchedChecks): WatchedChecks[] => [
-  ...list.filter((other) => other.team !== entry.team || other.slot !== entry.slot),
-  entry,
-];
-
-export { watchedOf, withWatched };
+export { watchedOf };

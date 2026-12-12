@@ -6,9 +6,9 @@ import { runBatch } from '../../src/views/SessionDashboard/behavior/run-batch';
 import type { BatchDeps } from '../../src/views/SessionDashboard/behavior/batch.type';
 
 const depsOf = (over: Partial<BatchDeps> = {}): BatchDeps => ({
-  send: vi.fn(async () => true),
-  confirm: vi.fn(async () => true),
-  waitReply: vi.fn(async () => undefined),
+  send: vi.fn(() => Promise.resolve(true)),
+  confirm: vi.fn(() => Promise.resolve(true)),
+  waitReply: vi.fn(() => Promise.resolve()),
   stopped: () => false,
   onProgress: vi.fn(),
   ...over,
@@ -22,8 +22,8 @@ describe('K1 console batch', { tags: ['critical'] }, () => {
   test('lines run one after another and each waits for its reply', async () => {
     const order: string[] = [];
     const deps = depsOf({
-      send: async (line) => { order.push(`send ${line}`); return true; },
-      waitReply: async () => { order.push('reply'); },
+      send: (line) => { order.push(`send ${line}`); return Promise.resolve(true); },
+      waitReply: () => { order.push('reply'); return Promise.resolve(); },
     });
     const result = await runBatch(['/a', '/b'], deps);
     expect(order).toEqual(['send /a', 'reply', 'send /b', 'reply']);
@@ -31,8 +31,8 @@ describe('K1 console batch', { tags: ['critical'] }, () => {
   });
 
   test('a failed line is counted and the batch carries on', async () => {
-    const send = vi.fn(async (line: string) => line !== '/b');
-    const waitReply = vi.fn(async () => undefined);
+    const send = vi.fn((line: string) => Promise.resolve(line !== '/b'));
+    const waitReply = vi.fn(() => Promise.resolve());
     const result = await runBatch(['/a', '/b', '/c'], depsOf({ send, waitReply }));
     expect(send).toHaveBeenCalledTimes(3);
     expect(waitReply).toHaveBeenCalledTimes(2);
@@ -40,15 +40,15 @@ describe('K1 console batch', { tags: ['critical'] }, () => {
   });
 
   test('a declined confirm skips that line only', async () => {
-    const send = vi.fn(async () => true);
-    const result = await runBatch(['/a', '/b'], depsOf({ send, confirm: async (line) => line !== '/a' }));
+    const send = vi.fn(() => Promise.resolve(true));
+    const result = await runBatch(['/a', '/b'], depsOf({ send, confirm: (line) => Promise.resolve(line !== '/a') }));
     expect(send).toHaveBeenCalledTimes(1);
     expect(result).toMatchObject({ declined: 1, done: 2 });
   });
 
   test('stop ends the rest of the batch', async () => {
     let stop = false;
-    const send = vi.fn(async () => { stop = true; return true; });
+    const send = vi.fn(() => { stop = true; return Promise.resolve(true); });
     const result = await runBatch(['/a', '/b', '/c'], depsOf({ send, stopped: () => stop }));
     expect(send).toHaveBeenCalledTimes(1);
     expect(result).toMatchObject({ done: 1, stopped: true });

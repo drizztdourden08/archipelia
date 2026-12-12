@@ -1,13 +1,7 @@
 /* @layer renderer-app @kind hook */
 import { useCallback, useRef, useState } from 'react';
-import type { BatchProgress } from './batch.type';
+import type { BatchIo, BatchProgress } from './batch.type';
 import { runBatch } from './run-batch';
-
-type BatchIo = {
-  send: (line: string) => Promise<boolean>;
-  confirm: (line: string) => Promise<boolean>;
-  waitReply: (since: number) => Promise<void>;
-};
 
 const useBatch = ({ send, confirm, waitReply }: BatchIo) => {
   const [progress, setProgress] = useState<BatchProgress | null>(null);

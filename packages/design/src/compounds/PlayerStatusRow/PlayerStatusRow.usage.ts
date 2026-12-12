@@ -33,11 +33,11 @@ const usage = {
 
 const PlayerStatusRowSample = () => (
   <div role="list">
-    <PlayerStatusRow slot={1} name="Ana" game="Timespinner" status="connected" statusTone="success" checks="12 of 80" progress={{ value: 12, max: 80 }} />
+    <PlayerStatusRow slot={1} name="Ana" game="Timespinner" status="connected" statusTone="success" checks="12 of 80" progress={{ value: 12, max: 80 }} available={20} />
   </div>
 );
 `,
-  propsHash: '8bf2b9d5d134d0e8',
+  propsHash: '5f222ee12412496c',
 } satisfies ComponentUsage;
 
 export { usage };
