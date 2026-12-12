@@ -10,6 +10,6 @@ type TrackerEntry = {
 
 type TrackedSession = Session & { output: SessionOutput };
 
-type TrackerEngine = { runtime: EngineRuntime; complete: boolean };
+type TrackerEngine = { runtime: EngineRuntime; complete: boolean; hostOptions?: Record<string, string> };
 
 export type { TrackedSession, TrackerEngine, TrackerEntry };

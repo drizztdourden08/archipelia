@@ -22,6 +22,11 @@ import zlib
 
 sys.path.insert(0, os.getcwd())
 
+import settings as host_settings  # noqa: E402
+
+host_settings.no_gui = True
+host_settings.skip_autosave = True
+
 from Utils import restricted_loads  # noqa: E402
 
 MARK = "${TRACKER_MARK}"
@@ -74,7 +79,18 @@ def base_table(multidata):
     return {"logic": "pending", "detail": None, "slots": named, "locations": rows}
 
 
+def set_options(options):
+    known = host_settings.get_settings()
+    for path, value in options.items():
+        *groups, key = path.split(".")
+        entry = {key: value}
+        for group in reversed(groups):
+            entry = {group: entry}
+        known.update(entry)
+
+
 def regenerate(args, out_dir):
+    set_options(json.loads(args.options))
     argv = ["Generate.py", "--seed", args.seed, "--player_files_path", args.players, "--outputpath", out_dir, "--spoiler", args.spoiler]
     if args.skip_balancing:
         argv.append("--skip_prog_balancing")
@@ -177,6 +193,7 @@ def main():
     parser.add_argument("--seed")
     parser.add_argument("--spoiler", default="1")
     parser.add_argument("--skip-balancing", action="store_true")
+    parser.add_argument("--options", default="{}")
     args = parser.parse_args()
     multidata = read_multidata(args.zip)
     table = base_table(multidata)

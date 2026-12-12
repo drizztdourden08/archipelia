@@ -17,7 +17,6 @@ import { tapJobs } from './tap-jobs';
 import type { JobUpdate } from '../listener/listener.type';
 import { createCoreCatalog } from './create-core-catalog';
 import { createCoreLobbies } from './create-core-lobbies';
-import { findOverlay } from '../lobby/overlay/find-overlay';
 import { disposeCore } from './dispose-core';
 import { createInstalledGames } from './create-installed-games';
 import { coreSandbox } from './core-sandbox';
@@ -63,7 +62,7 @@ const createCore = (ports: CorePorts) => {
     files: sessionFiles, presets, runs, runtime, runtimeFor, remoteApVersion, schemaOf,
     hostFor: usage.watch(createHostFactory({ runtime, secrets, servers, ...binding, ggOwnerSecret: GG_OWNER_SECRET })),
     lobbyBinding: (lobbyId) => roomBinding(lanRooms.has(lobbyId) ? 'lan' : lobbyMode, network),
-    lobbyRuntime: (lobbyId, base) => findOverlay(domain(DOMAIN.lobbies), lobbyId, base),
+    lobbyEngine: (lobbyId, base) => lobbyEngine(lobbyId, base),
     resolveSecret: (ref) => secrets.get(ref),
     emit: (event) => {
       usage.track(event);
@@ -74,7 +73,7 @@ const createCore = (ports: CorePorts) => {
     },
   });
   void sessions.recover().catch((err: unknown) => log(`the core did not close the runs the last session left open: ${String(err)}`, 'error'));
-  const { lobbies, watchLobbies, adminToken } = createCoreLobbies({ ports: { ...ports, secrets }, sessions: () => sessions, runtime, runtimeFor, sessionFiles, sandbox, forgetSecret: secrets.forget, installedGames: createInstalledGames({ runtime, installed: () => installed().then((records) => records.map((record) => record.game)) }) });
+  const { lobbies, lobbyEngine, watchLobbies, adminToken } = createCoreLobbies({ ports: { ...ports, secrets }, sessions: () => sessions, runtime, runtimeFor, sessionFiles, sandbox, forgetSecret: secrets.forget, installedGames: createInstalledGames({ runtime, installed: () => installed().then((records) => records.map((record) => record.game)) }) });
   const setLobbyNetworkMode = (mode: NetworkMode) => {
     lobbyMode = mode;
   };

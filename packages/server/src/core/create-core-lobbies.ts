@@ -6,6 +6,7 @@ import { sessionEngineOf } from '@archipelia/sessions';
 import { createLobbyService } from '../lobby/create-lobby-service';
 import { createHostTools } from '../lobby/host-tools/create-host-tools';
 import { buildOverlay } from '../lobby/overlay/build-overlay';
+import { lobbyEngine } from '../lobby/overlay/lobby-engine';
 import { createLobbyStore } from '../lobby/store/create-lobby-store';
 import { createLobbyTrust } from '../lobby/trust/create-lobby-trust';
 import { adminToken } from '../listener/admin/admin-token';
@@ -18,12 +19,15 @@ const createCoreLobbies = ({ ports, sessions, runtime, runtimeFor, sessionFiles,
     const run = () => sessions().run(template, undefined, lobby);
     return ports.lobbyRun ? ports.lobbyRun(template, lobby, { output: sessionFiles, report: (event) => lobbies.onSessionEvent(event), run }) : run();
   };
+  const hosting = {
+    trust: createLobbyTrust(ports.domain(DOMAIN.cache)),
+    hostTools: createHostTools({ files: ports.domain(DOMAIN.hostTools), log: (message) => ports.log(message, 'info') }),
+  };
   const lobbies = createLobbyService({
     store: createLobbyStore(ports.domain(DOMAIN.lobbies)),
-    trust: createLobbyTrust(ports.domain(DOMAIN.cache)),
+    ...hosting,
     runner: { run: runOf, stop: (id) => sessions().stop(id), resume: (id) => sessions().resume(id), dropPassword: (id, ref) => sessions().dropRoomPassword(id, ref), command: (id, line) => sessions().command(id, line), running: (id) => sessions().running(id), release: (id) => sessions().trackerClose(id), runtimeFor, output: sessionFiles },
     overlay: buildOverlay,
-    hostTools: createHostTools({ files: ports.domain(DOMAIN.hostTools), log: (message) => ports.log(message, 'info') }),
     sandbox,
     secrets: ports.secrets,
     ...(forgetSecret ? { forgetSecret } : {}),
@@ -43,7 +47,7 @@ const createCoreLobbies = ({ ports, sessions, runtime, runtimeFor, sessionFiles,
       watchers.delete(watcher);
     };
   };
-  return { lobbies, watchLobbies, adminToken: adminToken(ports.domain(DOMAIN.server), ports.log) };
+  return { lobbies, lobbyEngine: lobbyEngine(ports.domain(DOMAIN.lobbies), hosting), watchLobbies, adminToken: adminToken(ports.domain(DOMAIN.server), ports.log) };
 };
 
 export { createCoreLobbies };

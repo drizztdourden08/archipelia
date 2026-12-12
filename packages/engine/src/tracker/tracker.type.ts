@@ -3,7 +3,7 @@ import type { SpoilerLevel, TrackerSlotIds, TrackerTable } from '@archipelia/mod
 
 type TrackerStart = {
   zip: string;
-  regenerate?: { playersDir: string; seed: string; spoiler: SpoilerLevel; skipBalancing?: boolean };
+  regenerate?: { playersDir: string; seed: string; spoiler: SpoilerLevel; skipBalancing?: boolean; options?: Record<string, string> };
   onTable: (table: TrackerTable) => void;
   onExit?: (code: number) => void;
   onLine?: (line: string) => void;

@@ -13,22 +13,24 @@ const PLAIN = runtimeOf('ap-0.6.8', '0.6.8');
 
 const OWN = { ...PLAIN, root: '/lobbies/lb_1/overlay' };
 
+const TOOL = { 'ootrr_options.ootrr_exe': '/tools/ootrr.exe' };
+
 const SESSION: Session & { output: NonNullable<Session['output']> } = {
   id: 'r1', snapshot: SNAPSHOT, status: 'hosting', createdAt: 0, lobbyId: 'lb_1', output: { zip: 'AP_1.zip', files: [], generateLog: 'generate.log' },
 };
 
-const depsWith = (lobbyRuntime: ServiceDeps['lobbyRuntime']) => ({
+const depsWith = (lobbyEngine: ServiceDeps['lobbyEngine']) => ({
   runtime: () => Promise.resolve(PLAIN),
-  lobbyRuntime,
+  lobbyEngine,
   files: { ...runFiles({ 'r1/players': true }), readText: () => Promise.resolve('Generating for 2 players, 8 Seed 146 with plando: bosses') },
 }) as never;
 
 describe('K1 I-244 a lobby room is regenerated in its own engine', { tags: ['critical'] }, () => {
   test('with the lobby engine, the seed is regenerated there', async () => {
-    const deps = depsWith(() => Promise.resolve(OWN));
+    const deps = depsWith(() => Promise.resolve({ runtime: OWN, hostOptions: TOOL }));
     const engine = await trackerEngineOf(deps, SESSION);
-    expect(engine).toEqual({ runtime: OWN, complete: true });
-    expect(await regenerateOf(deps, SESSION, engine)).toMatchObject({ playersDir: 'r1/players', seed: '146' });
+    expect(engine).toEqual({ runtime: OWN, complete: true, hostOptions: TOOL });
+    expect(await regenerateOf(deps, SESSION, engine)).toMatchObject({ playersDir: 'r1/players', seed: '146', options: TOOL });
   });
 
   test('without it, the room is tracked but never regenerated in the wrong engine', async () => {

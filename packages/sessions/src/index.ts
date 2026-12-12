@@ -9,6 +9,7 @@ export type { PlayerDeps } from './players/write-players.type';
 export { createSessionService } from './service/session-service';
 export type { ServiceDeps } from './service/service-deps.type';
 export type { DiskLimit } from './service/disk-limit/disk-limit.type';
+export type { LobbyEngine } from './service/lobby-engine.type';
 export type { LobbyRun } from './service/lobby-run.type';
 export type { SessionService } from './service/session-service.type';
 export type { SessionEvent } from './service/session-event.type';

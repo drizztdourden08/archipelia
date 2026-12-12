@@ -17,7 +17,7 @@ const startRunTracker = async (deps: ServiceDeps, session: TrackedSession, cache
     entry.table = table;
     markReady(table.logic === 'ready');
     emit({ type: 'tracker', sessionId: session.id, table });
-    await files.writeText(`${session.id}/${TRACKER_LOG}`, lines.join('\n')).catch(() => undefined);
+    await files.writeText(`${session.id}/${TRACKER_LOG}`, [...lines, table.detail ?? ''].join('\n')).catch(() => undefined);
     if (table.logic !== 'failed') await files.writeJson(`${session.id}/output/${trackerFileOf(session.output.zip)}`, table).catch(() => undefined);
   };
   let settled = false;

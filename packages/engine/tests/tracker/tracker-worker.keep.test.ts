@@ -2,6 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { createReachQueue } from '../../src/tracker/create-reach-queue';
 import { trackerArgs } from '../../src/tracker/tracker-args';
+import { TRACKER_SCRIPT } from '../../src/tracker/tracker-script.constants';
 import { trackerMessageOf } from '../../src/tracker/tracker-message-of';
 
 const noTable = () => undefined;
@@ -19,6 +20,12 @@ describe('tracker worker', { tags: ['critical'] }, () => {
     expect(trackerArgs('t.py', { zip: 'a.zip', onTable: noTable })).toEqual(['t.py', '--zip', 'a.zip']);
     const args = trackerArgs('t.py', { zip: 'a.zip', onTable: noTable, regenerate: { playersDir: 'p', seed: '7', spoiler: 3, skipBalancing: true } });
     expect(args).toEqual(['t.py', '--zip', 'a.zip', '--players', 'p', '--seed', '7', '--spoiler', '3', '--skip-balancing']);
+  });
+
+  test('K1 I-244 hands the host options to the engine and never opens a window', () => {
+    const regenerate = { playersDir: 'p', seed: '7', spoiler: 0 as const, options: { 'a_options.exe': 'C:\\a.exe' } };
+    expect(trackerArgs('t.py', { zip: 'a.zip', onTable: noTable, regenerate }).slice(-2)).toEqual(['--options', '{"a_options.exe":"C:\\\\a.exe"}']);
+    expect(TRACKER_SCRIPT).toContain('host_settings.no_gui = True');
   });
 
   test('answers each reach request by its id and fails the rest on exit', async () => {

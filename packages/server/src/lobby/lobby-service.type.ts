@@ -41,6 +41,8 @@ type OverlayWorld = { module: string; sha256: string; bytes: Uint8Array };
 
 type OverlayInput = { lobbyId: string; dir: string; runtime: EngineRuntime; worlds: OverlayWorld[] };
 
+type HostToolSource = { trust: Pick<LobbyTrust, 'registry'>; hostTools: EnsureHostTools };
+
 type LobbyServiceDeps = {
   store: LobbyStore;
   trust: LobbyTrust;
@@ -74,7 +76,7 @@ type CreateLobbyInput = { name: string; engine?: SessionEngine; options?: Partia
 
 type LobbyPatch = { name?: string; options?: Partial<LobbyOptions>; source?: LobbySource; seats?: string[]; openSeats?: number };
 
-export type {
+export type { HostToolSource,
   CreateLobbyInput, HostMemberInput, HostSlotInput, LobbyLink, LobbyPatch, LobbyServiceDeps, LobbyStore, LobbyTrust,
   MemberRef, Outcome, OverlayInput, OverlayWorld,
 };

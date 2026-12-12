@@ -43,7 +43,7 @@ const generateAndHost = async (ctx: LobbyContext, lobby: Lobby) => {
   if (!runtime) return failLobby(ctx, lobby.id, { stage: 'generate', message: `Archipelago ${lobby.engine.ap} is not installed on this server.` });
   const players = participants(lobby);
   const owned = await participantWorlds(ctx, lobby, players);
-  const tools = await lobbyHostTools(ctx, players);
+  const tools = await lobbyHostTools(ctx.deps, players);
   const run = await lobbyRun(ctx, lobby, runtime, { owned, players, tools });
   const template = await lobbyTemplate(ctx, lobby, players);
   const session = await ctx.deps.runner.run(template, run);
