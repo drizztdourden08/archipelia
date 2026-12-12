@@ -1,6 +1,6 @@
 /* @layer tests @kind test */
 import { expect, test } from 'vitest';
-import { onlineFromLog, presenceOf, withPresence } from '../src/live-room';
+import { clientCountsFromLog, duplicateClientsWarning, onlineFromLog, presenceOf, withPresence } from '../src/live-room';
 
 const LOG = [
   'Notice (all): Link (Team #1) tracking Ship of Harkinian has joined. Client(0.6.7), [\'Tracker\', \'NoText\'].',
@@ -27,4 +27,25 @@ test('K1 a slot only our tracker joined reads offline with a server log and unkn
   expect(presenceOf(trackerOnly, ['Link', 'Lunais'])).toEqual({ Link: false, Lunais: false });
   expect(presenceOf([], ['Link'])).toEqual({});
   expect(withPresence('connected', undefined)).toBe('unknown');
+});
+
+test('K1 two game clients on one slot are counted and warned about by slot name', { tags: ['critical'] }, () => {
+  const twice = [
+    'Notice (all): Link (Team #1) playing Ship of Harkinian has joined. Client(0.6.7), [].',
+    'Notice (all): Link (Team #1) playing Ship of Harkinian has joined. Client(0.6.7), [].',
+  ];
+  expect(clientCountsFromLog(twice)).toEqual({ Link: 2 });
+  expect(duplicateClientsWarning('Link', 2)).toContain('slot Link');
+  expect(duplicateClientsWarning('Link', 1)).toBeUndefined();
+  expect(duplicateClientsWarning('Link', undefined)).toBeUndefined();
+});
+
+test('K1 tracker and text-only clients never count toward the duplicate slot warning', { tags: ['critical'] }, () => {
+  const mixed = [
+    'Notice (all): Link (Team #1) playing Ship of Harkinian has joined. Client(0.6.7), [].',
+    'Notice (all): Link (Team #1) tracking Ship of Harkinian has joined. Client(0.6.7), [\'Tracker\'].',
+    'Notice (all): Link (Team #1) viewing Ship of Harkinian has joined. Client(0.6.7), [\'TextOnly\'].',
+    'Notice (all): Link (Team #1) has left the game. Client(0.6.7), [\'Tracker\'].',
+  ];
+  expect(clientCountsFromLog(mixed)).toEqual({ Link: 1 });
 });

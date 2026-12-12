@@ -14,6 +14,7 @@ type PlayerStatusRowProps = {
   checks: string;
   progress: { value: number; max: number } | null;
   goal?: PlayerStatusGoal;
+  warning?: string | undefined;
   menu?: ReactNode;
 };
 

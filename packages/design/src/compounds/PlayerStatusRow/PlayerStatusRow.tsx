@@ -1,14 +1,15 @@
 /* @layer renderer-app @kind component */
 import { ListItemRow } from '@drizztdourden08/tessera/composites';
-import { Inline, ProgressBar, Stack, Status, Text } from '@drizztdourden08/tessera/primitives';
+import { Callout, Inline, ProgressBar, Stack, Status, Text } from '@drizztdourden08/tessera/primitives';
 import { initialsOf } from '../LobbySeat/behavior/initials-of';
 import type { PlayerStatusRowProps } from './PlayerStatusRow.type';
 import './PlayerStatusRow.css';
 
-const PlayerStatusRow = ({ slot, name, game, kind, status, statusTone, checks, progress, goal, menu }: PlayerStatusRowProps) => {
+const PlayerStatusRow = ({ slot, name, game, kind, status, statusTone, checks, progress, goal, warning, menu }: PlayerStatusRowProps) => {
   const meta = (
     <Stack gap="xs">
       <Text variant="caption">{kind ? `${game} · ${kind}` : game}</Text>
+      {warning && <Callout tone="warning">{warning}</Callout>}
       {progress && <ProgressBar value={progress.value} max={progress.max} />}
     </Stack>
   );

@@ -1,7 +1,9 @@
 /* @layer core @kind barrel */
 export { asHints } from './as-hints';
 export { checksLabel } from './checks-label';
+export { clientCountsFromLog } from './client-counts-from-log';
 export { connectedCount } from './connected-count';
+export { duplicateClientsWarning } from './duplicate-clients-warning';
 export { hintCounts } from './hint-counts';
 export { hintRows } from './hint-rows';
 export { hintsFromLog } from './hints-from-log';

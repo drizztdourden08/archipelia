@@ -45,6 +45,7 @@ type PlayerView = {
   status: PlayerStatus;
   checked: number | null;
   total: number | null;
+  clients?: number;
 };
 
 type LiveRoomPhase = 'idle' | 'connecting' | 'live' | 'reconnecting' | 'password' | 'failed' | 'closed';
