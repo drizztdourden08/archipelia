@@ -1,4 +1,4 @@
-/* @layer renderer-app @kind logic */
+/* @layer core @kind logic */
 import { areaOf } from './area-of';
 import { prefixAreasOf } from './prefix-areas-of';
 

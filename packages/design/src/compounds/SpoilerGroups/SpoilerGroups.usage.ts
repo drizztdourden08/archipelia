@@ -27,7 +27,19 @@ const usage = {
 
 const SpoilerGroupsSample = () => (
   <SpoilerGroups
-    root={{ key: 'root', label: '', counts: [], rows: [], children: [] }}
+    root={{
+      key: 'root',
+      label: '',
+      counts: [],
+      rows: [],
+      children: [{
+        key: 'region:Deku Tree',
+        label: 'Deku Tree',
+        counts: [{ key: 'checked', value: 1, label: 'checked' }, { key: 'available', value: 2, label: 'available' }],
+        rows: [{ id: '1:10', primary: 'Deku Tree Map Chest', secondary: 'Hookshot', state: { label: 'available', color: 'success' } }],
+        children: [],
+      }],
+    }}
     view="compact"
     expanded={[]}
     onExpandedChange={() => undefined}

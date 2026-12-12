@@ -2,6 +2,7 @@
 import type { Session } from '@archipelia/model';
 import type { PlayerView } from '@archipelia/sessions/live-room';
 import { checksLabel } from '@archipelia/sessions/live-room';
+import type { SlotProgress } from '@archipelia/sessions/tracker';
 import type { RunRow } from '../SessionDashboard.type';
 import { playerKindOf } from './player-kind-of';
 import { progressOf } from './progress-of';
@@ -15,7 +16,11 @@ const kindLabel = (row: PlayerView, session: Session, waiting: boolean): string 
   return playerKindOf(session, row.slot) === 'direct' ? RUN_STAGE_TEXT.direct : RUN_STAGE_TEXT.set;
 };
 
-const runRowOf = (row: PlayerView, session: Session): RunRow => {
+const withProgress = (row: PlayerView, progress: SlotProgress | undefined): PlayerView =>
+  (progress ? { ...row, checked: row.checked ?? progress.checked, total: row.total ?? progress.total } : row);
+
+const runRowOf = (seen: PlayerView, session: Session, progress?: SlotProgress): RunRow => {
+  const row = withProgress(seen, progress);
   const waiting = isWaiting(row) && playerKindOf(session, row.slot) === 'set';
   const look = waiting ? ROW_WAITING : ROW_STATUS[row.status];
   const done = row.status === 'goal';
@@ -28,6 +33,7 @@ const runRowOf = (row: PlayerView, session: Session): RunRow => {
     statusTone: look.tone,
     checks: checksLabel(row),
     progress: progressOf(row),
+    ...(progress?.available == null ? {} : { available: progress.available }),
     goal: { label: done ? RUN_STAGE_TEXT.goalDone : RUN_STAGE_TEXT.goalOpen, done },
   };
 };

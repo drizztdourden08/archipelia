@@ -3,6 +3,7 @@ import type { Session, TrackerTable } from '@archipelia/model';
 import { createSessionStore } from '@drizztdourden08/brock-react';
 import type { RunsState } from './runs-store.type';
 import { appApi } from '../ipc/app-api';
+import { askReach } from './ask-reach';
 import { MAX_LOG } from './runs-store.constants';
 
 const upsert = (runs: Session[], session: Session) =>
@@ -16,6 +17,8 @@ const useRunsStore = createSessionStore<RunsState>((set, get) => ({
   failed: false,
   logs: {},
   trackers: {},
+  reach: {},
+  askReach: (id, checked) => askReach(id, checked, (reach) => set((s) => ({ reach: { ...s.reach, [id]: reach } }))),
   load: async () => {
     try {
       set({ runs: await appApi().sessionsList(), loaded: true, failed: false });

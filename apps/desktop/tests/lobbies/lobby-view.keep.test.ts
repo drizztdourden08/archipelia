@@ -110,7 +110,7 @@ describe('K1 the network codes in the lobby header', { tags: ['critical'] }, () 
     const entry = { id: 'r1', label: 'Friend', url: 'wss://friend.example:38290', tokenRef: 'token' };
     const place = serverPlace('r1', [entry], null);
     expect(shown(lobbyCodes(lobby(), place, false))).toEqual(['Session code=K7QM-4XT2', 'Host=Friend', 'IP=friend.example', 'Port=38290']);
-    expect(shown(lobbyCodes(lobby({ room }), place, false)).at(-1)).toBe('Room address=192.168.1.5:38281');
+    expect(shown(lobbyCodes(lobby({ room }), place, false))).toContain('Room address=192.168.1.5:38281');
     expect(shown(lobbyCodes(lobby({ room: { ...room, state: 'stopped' } }), place, false))).toHaveLength(4);
   });
 

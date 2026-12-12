@@ -1,8 +1,8 @@
 /* @layer renderer-app @kind logic */
+import { locationAreasOf } from '@archipelia/sessions/areas';
 import type { SpoilerItemTypes, SpoilerLog } from '@archipelia/sessions/spoiler';
 import type { SpoilerEntry } from '../SpoilerWidget.type';
 import { entryOf } from './entry-of';
-import { locationAreasOf } from './location-areas-of';
 
 const entriesOf = (log: SpoilerLog, types: SpoilerItemTypes | null): SpoilerEntry[] => {
   const games = new Map(log.players.map((player) => [player.name, player.game]));

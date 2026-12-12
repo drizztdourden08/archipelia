@@ -6,6 +6,7 @@ import { IDLE, LIVE_FAILED, LIVE_LOST, NO_RETRY, TRACKER_TAGS, WRONG_PASSWORD } 
 import { logFailure } from '../hooks/log-failure';
 import { createRetryTimer } from './retry-timer';
 import { watchRoom } from './watch-room';
+import type { WatchRoomOptions } from './watch-room.type';
 import { watchCounts } from './watch-counts';
 import type { LiveRoomState } from './live-room-store.type';
 
@@ -48,6 +49,18 @@ const drop = () => {
   counters = [];
 };
 
+const watchOpened = (args: { room: Client; url: string; password: string; gen: number; set: WatchRoomOptions['set']; onLost: () => void }) => {
+  const { room, url, password, gen, set, onLost } = args;
+  const live = () => gen === generation;
+  return watchRoom({
+    room,
+    set,
+    current: live,
+    onLost,
+    counts: (players, skip) => watchCounts({ url, password, players, skip, set, current: live, track: (counter) => { counters.push(counter); } }),
+  });
+};
+
 const useLiveRoomStore = createSessionStore<LiveRoomState>((set, get) => {
   const current = (gen: number) => gen === generation;
 
@@ -87,13 +100,7 @@ const useLiveRoomStore = createSessionStore<LiveRoomState>((set, get) => {
       const url = await loginFirst(room, target, password);
       if (!current(gen)) return;
       tried = 0;
-      await watchRoom({
-        room,
-        set,
-        current: () => current(gen),
-        onLost: () => later(gen, 'closed', LIVE_LOST, 'The room closed the connection'),
-        counts: (players, skip) => watchCounts({ url, password, players, skip, set, current: () => current(gen), track: (counter) => { counters.push(counter); } }),
-      });
+      await watchOpened({ room, url, password, gen, set, onLost: () => later(gen, 'closed', LIVE_LOST, 'The room closed the connection') });
     } catch (error) {
       room.socket.disconnect();
       if (current(gen)) refused(gen, error, password);

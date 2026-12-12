@@ -5,6 +5,7 @@ import { canStop } from '../../behavior/can-stop';
 import { runCodes } from '../../behavior/run-codes';
 import { runConfig } from '../../behavior/run-config';
 import { runMeta } from '../../behavior/run-meta';
+import { useRunProgress } from '../../behavior/useRunProgress';
 import { useLiveRoom } from '../../behavior/useLiveRoom';
 import { useSessionDashboard } from '../../behavior/useSessionDashboard';
 import { FAILURE } from '../../SessionDashboard.constants';
@@ -17,6 +18,7 @@ import type { RunStageProps } from './RunStage.type';
 const RunStage = ({ sessionId, children }: RunStageProps) => {
   const board = useSessionDashboard(sessionId);
   const live = useLiveRoom(board.session, board.lines);
+  const progress = useRunProgress(sessionId, live.watched);
   const runFailure = useLoggedFailure(board.session?.error, FAILURE.run);
   const { session } = board;
   if (!session) return children(null);
@@ -34,7 +36,7 @@ const RunStage = ({ sessionId, children }: RunStageProps) => {
         <RunProgress job={board.progress} />
         {board.error && <ErrorCallout message={board.error} />}
         {runFailure && <ErrorCallout message={runFailure} />}
-        <RunPlayers session={session} rows={live.players} />
+        <RunPlayers session={session} rows={live.players} progress={progress} />
       </>
     ),
   });
