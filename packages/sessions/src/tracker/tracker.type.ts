@@ -30,4 +30,6 @@ type TrackerCounts = Record<TrackerState, number> & { total: number };
 
 type SlotProgress = { slot: number; name: string; total: number; checked: number; available: number | null; locked: number | null };
 
-export type { SlotProgress, TrackerBucket, TrackerCounts, TrackerFilter, TrackerGroupBy, TrackerRoom, TrackerRow, TrackerState };
+type IdSets = Map<number, Set<number>>;
+
+export type { IdSets, SlotProgress, TrackerBucket, TrackerCounts, TrackerFilter, TrackerGroupBy, TrackerRoom, TrackerRow, TrackerState };

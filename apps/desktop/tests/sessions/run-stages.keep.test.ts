@@ -20,9 +20,9 @@ describe('K1 finding the launched run', { tags: ['critical'] }, () => {
 describe('K1 the network codes in the run header', { tags: ['critical'] }, () => {
   const shown = (session: Session) => runCodes(session).map((code) => `${code.label}=${code.value}`);
 
-  test('shows only what is known: nothing before the room is up, then host, IP, port, room address and seed', () => {
+  test('shows only what is known: nothing before the room is up, then room address, host, IP, port and seed', () => {
     expect(shown(run('a', 't1', 1))).toEqual(['Host=local :38281']);
     const up = run('a', 't1', 1, { seed: '123', endpoint: { host: '192.168.1.5', port: 38281 } });
-    expect(shown(up)).toEqual(['Host=local :38281', 'IP=192.168.1.5', 'Port=38281', 'Room address=192.168.1.5:38281', 'Seed=123']);
+    expect(shown(up)).toEqual(['Room address=192.168.1.5:38281', 'Host=local :38281', 'IP=192.168.1.5', 'Port=38281', 'Seed=123']);
   });
 });

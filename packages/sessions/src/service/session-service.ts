@@ -1,6 +1,5 @@
 /* @layer core @kind logic */
 import type { RunEndReason, SessionTemplate } from '@archipelia/model';
-import type { HostLogLine } from '@archipelia/hosts';
 import { newId } from '@drizztdourden08/brock-core/storage';
 import type { LiveSession, ServiceDeps } from './service-deps.type';
 import type { LobbyRun } from './lobby-run.type';
@@ -12,11 +11,12 @@ import { sessionItemTypes } from './session-item-types';
 import { createTrackerRuns } from '../tracker-run/create-tracker-runs';
 import { sessionEngineOf } from '../engine/session-engine-of';
 import { liveEntry } from './live-entry';
+import { runLogOf } from './run-log-of';
 import { saveStopped } from './save-stopped';
 import { updateRun } from './update-run';
 import { recoverRuns } from './recover-runs';
 import { resumeRun } from './resume-run';
-import { CANCELLED, SERVER_LINES } from './session-service.constants';
+import { CANCELLED } from './session-service.constants';
 
 const createSessionService = (deps: ServiceDeps) => {
   const { files, runs } = deps;
@@ -71,8 +71,7 @@ const createSessionService = (deps: ServiceDeps) => {
 
   const command = (id: string, cmd: string) => liveOf(id).host.command(cmd);
 
-  const logOf = async (id: string): Promise<HostLogLine[]> =>
-    live.get(id)?.log ?? files.readJson<HostLogLine[]>(`${id}/${SERVER_LINES}`, []).catch(() => []);
+  const logOf = runLogOf(files, live);
 
   const cancel = async (id: string) => {
     const running = pending.get(id);

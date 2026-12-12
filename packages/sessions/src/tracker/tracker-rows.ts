@@ -3,9 +3,7 @@ import type { TrackerLocation, TrackerTable } from '@archipelia/model';
 import { classOfFlags } from '../spoiler/class-of-flags';
 import { regionsOf } from './regions-of';
 import { idSetsOf } from './id-sets-of';
-import type { TrackerRoom, TrackerRow, TrackerState } from './tracker.type';
-
-type IdSets = Map<number, Set<number>>;
+import type { IdSets, TrackerRoom, TrackerRow, TrackerState } from './tracker.type';
 
 const stateOf = (location: TrackerLocation, checked: IdSets, reach: IdSets | null): TrackerState => {
   if (checked.get(location.slot)?.has(location.id)) return 'checked';
