@@ -3,7 +3,7 @@ import { defineChannels, event, invoke } from '@drizztdourden08/brock-core';
 import type { CatalogView, EnrichRequest, GameEnrichment, InstallRequest, PackagePreview, VersionList, VersionsRequest } from '@archipelia/catalog';
 import type {
   AdminLobby, CatalogEntry, EngineChoice, EngineEvent, EngineInstallResult, EngineOverview, EngineStatus, GamePreset,
-  InstalledGame, LobbyServerEntry, MemberYaml, PackageSource, ServerEntry, Session, SessionTemplate, SourceBuildPrepared, SourceBuildRequest, SourceBuildStart, SourceBuilt,
+  InstalledGame, LobbyServerEntry, MemberYaml, PackageSource, SavedChecks, ServerEntry, Session, SessionTemplate, SourceBuildPrepared, SourceBuildRequest, SourceBuildStart, SourceBuilt,
   SourcePlan, SourcePypiInstall, SourceRef, SourceSuggestions, SourceToolAsk, SourceToolEnd, SourceToolPlan, SourceToolStart, SourceWheelRequest, StartupDecision, SuggestRequest, TrackerSlotIds, TrackerTable,
 } from '@archipelia/model';
 import type { HostLogLine, ServerTestResult } from '@archipelia/hosts';
@@ -67,6 +67,7 @@ const APP_CHANNELS = defineChannels({
   sessionsShowJob: invoke<(id: string) => Promise<void>>()('ap:sessions:showJob'),
   sessionsOpenOutput: invoke<(id: string) => Promise<void>>()('ap:sessions:openOutput'),
   sessionsItemTypes: invoke<(id: string) => Promise<boolean>>()('ap:sessions:itemTypes'),
+  sessionsSavedChecks: invoke<(id: string) => Promise<SavedChecks[]>>()('ap:sessions:savedChecks'),
   sessionsTracker: invoke<(id: string) => Promise<TrackerTable>>()('ap:sessions:tracker'),
   sessionsTrackerReach: invoke<(id: string, checked: TrackerSlotIds[]) => Promise<TrackerSlotIds[] | null>>()('ap:sessions:trackerReach'),
   serversList: invoke<() => Promise<ServerEntry[]>>()('ap:servers:list'),

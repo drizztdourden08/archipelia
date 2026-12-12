@@ -23,4 +23,6 @@ type TrackerTable = {
 
 type TrackerSlotIds = { slot: number; ids: number[] };
 
-export type { TrackerLocation, TrackerLogic, TrackerSlot, TrackerSlotIds, TrackerTable };
+type SavedChecks = TrackerSlotIds & { team: number };
+
+export type { SavedChecks, TrackerLocation, TrackerLogic, TrackerSlot, TrackerSlotIds, TrackerTable };

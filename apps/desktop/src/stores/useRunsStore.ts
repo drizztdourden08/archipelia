@@ -4,6 +4,7 @@ import { createSessionStore } from '@drizztdourden08/brock-react';
 import type { RunsState } from './runs-store.type';
 import { appApi } from '../ipc/app-api';
 import { askReach } from './ask-reach';
+import { readSavedOnce } from './read-saved-once';
 import { MAX_LOG } from './runs-store.constants';
 
 const upsert = (runs: Session[], session: Session) =>
@@ -18,6 +19,7 @@ const useRunsStore = createSessionStore<RunsState>((set, get) => ({
   logs: {},
   trackers: {},
   reach: {},
+  saved: {},
   askReach: (id, checked) => askReach(id, checked, (reach) => set((s) => ({ reach: { ...s.reach, [id]: reach } }))),
   load: async () => {
     try {
@@ -37,6 +39,10 @@ const useRunsStore = createSessionStore<RunsState>((set, get) => ({
   loadTracker: async (id) => {
     const table = await appApi().sessionsTracker(id);
     set((s) => ({ trackers: { ...s.trackers, [id]: settledOr(s.trackers[id], table) } }));
+  },
+  loadSaved: async (id) => {
+    const checks = await readSavedOnce(id);
+    set((s) => ({ saved: { ...s.saved, [id]: checks } }));
   },
   remove: async (id) => {
     await appApi().sessionsRemove(id);

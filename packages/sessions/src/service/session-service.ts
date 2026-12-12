@@ -8,6 +8,8 @@ import { startedRun } from './started-run';
 import { produceSession } from './produce-session';
 import { hostSession } from './host-session';
 import { sessionItemTypes } from './session-item-types';
+import { readRunChecks } from '../saved-checks/read-run-checks';
+import { savedChecksById } from '../saved-checks/saved-checks-by-id';
 import { createTrackerRuns } from '../tracker-run/create-tracker-runs';
 import { sessionEngineOf } from '../engine/session-engine-of';
 import { liveEntry } from './live-entry';
@@ -32,7 +34,7 @@ const createSessionService = (deps: ServiceDeps) => {
   const stop = async (id: string, reason: RunEndReason = 'stopped') => {
     const entry = liveOf(id);
     stopping.add(id);
-    trackers.close(id);
+    void trackers.close(id);
     await entry.host.stop().finally(() => stopping.delete(id));
     live.delete(id);
     return saveStopped(deps, id, entry, reason);
@@ -42,7 +44,7 @@ const createSessionService = (deps: ServiceDeps) => {
     if (live.has(id) && !stopping.has(id)) await stop(id, 'server exited').catch(() => undefined);
   };
 
-  const recover = () => recoverRuns({ files, runs, live, update });
+  const recover = () => recoverRuns({ files, runs, live, update, saved: readRunChecks(deps) });
 
   const resume = resumeRun({ deps, live, pending, update, onExit: (id) => void serverExited(id) });
 
@@ -86,12 +88,11 @@ const createSessionService = (deps: ServiceDeps) => {
     await Promise.all([...live].filter(([, entry]) => entry.host.kind === 'local').map(([id]) => stop(id)));
   };
 
-
   const running = (id: string) => live.has(id);
 
   const itemTypes = sessionItemTypes(deps);
 
-  return { cancel, command, dropRoomPassword: dropRoomPassword(deps, update), itemTypes, logOf, recover, resume, run, running, stop, stopLocal, trackerOpen: trackers.open, trackerReach: trackers.reach };
+  return { cancel, command, dropRoomPassword: dropRoomPassword(deps, update), itemTypes, logOf, recover, resume, run, running, savedChecks: savedChecksById(deps), stop, stopLocal, trackerClose: trackers.close, trackerOpen: trackers.open, trackerReach: trackers.reach };
 };
 
 export { createSessionService };

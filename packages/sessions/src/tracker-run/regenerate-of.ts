@@ -2,11 +2,11 @@
 import type { TrackerStart } from '@archipelia/engine';
 import { seedOfLog } from '../tracker/seed-of-log';
 import type { ServiceDeps } from '../service/service-deps.type';
-import type { TrackedSession } from './tracker-run.type';
+import type { TrackedSession, TrackerEngine } from './tracker-run.type';
 
-const regenerateOf = async ({ files }: ServiceDeps, session: TrackedSession): Promise<TrackerStart['regenerate']> => {
+const regenerateOf = async ({ files }: ServiceDeps, session: TrackedSession, { complete }: TrackerEngine): Promise<TrackerStart['regenerate']> => {
   const { generator } = session.snapshot;
-  if (session.lobbyId || generator.race) return undefined;
+  if (!complete || generator.race) return undefined;
   const players = `${session.id}/players`;
   const seed = seedOfLog(await files.readText(`${session.id}/${session.output.generateLog}`));
   if (!seed || !(await files.exists(players))) return undefined;

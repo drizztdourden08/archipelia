@@ -26,6 +26,7 @@ const overlayWorlds = (ctx: LobbyContext, lobby: Lobby, owned: WorldUpload[]): P
 
 const lobbyRun = async (ctx: LobbyContext, lobby: Lobby, engine: EngineRuntime, { owned, players, tools }: { owned: WorldUpload[]; players: Participant[]; tools: ReadyHostTool[] }): Promise<LobbyRun> => {
   const worlds = await overlayWorlds(ctx, lobby, owned);
+  if (lobby.sessionId) await ctx.deps.runner.release?.(lobby.sessionId);
   const overlay = await ctx.deps.overlay({ lobbyId: lobby.id, dir: `${ctx.deps.store.dir(lobby.id)}/${OVERLAY_DIR}`, runtime: engine, worlds });
   const run = { lobbyId: lobby.id, worlds: owned.map(({ game, sha256 }) => ({ game, sha256 })), runtime: overlay, timeoutMs: GENERATE_TIMEOUT_MS, ...(tools.length > 0 ? { hostOptions: hostOptionsOf(tools) } : {}), ...runRecordOf(lobby, players) };
   if (!owned.some((world) => world.trust.level === 'unlisted')) return run;

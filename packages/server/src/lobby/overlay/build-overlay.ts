@@ -1,9 +1,10 @@
 /* @layer core @kind logic */
 import { copyFile, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { join } from 'node:path';
 import type { EngineRuntime } from '@archipelia/model';
 import type { OverlayInput } from '../lobby-service.type';
 import { AP_DIR, CUSTOM_WORLDS, EMPTY_DIRS, FOLDER_WORLDS } from './overlay.constants';
+import { overlayRuntime } from './overlay-runtime';
 
 const copyTree = async (from: string, to: string): Promise<void> => {
   await mkdir(to, { recursive: true });
@@ -14,8 +15,6 @@ const copyTree = async (from: string, to: string): Promise<void> => {
     else if (entry.isFile()) await copyFile(source, target);
   }
 };
-
-const moved = (runtime: EngineRuntime, dir: string, path: string) => join(dir, relative(runtime.root, path));
 
 const buildOverlay = async ({ dir, runtime, worlds }: OverlayInput): Promise<EngineRuntime> => {
   const target = join(dir, AP_DIR);
@@ -28,7 +27,7 @@ const buildOverlay = async ({ dir, runtime, worlds }: OverlayInput): Promise<Eng
     await rm(placed, { force: true });
     await writeFile(placed, world.bytes);
   }
-  return { ...runtime, root: dir, generate: moved(runtime, dir, runtime.generate), multiServer: moved(runtime, dir, runtime.multiServer) };
+  return overlayRuntime(runtime, dir);
 };
 
 export { buildOverlay };

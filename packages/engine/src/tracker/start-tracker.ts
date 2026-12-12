@@ -17,6 +17,8 @@ const startTracker = async (runtime: EngineRuntime, start: TrackerStart): Promis
   await writeFile(script, TRACKER_SCRIPT, 'utf8');
   const queue = createReachQueue();
   let closed = false;
+  let markEnded: () => void = () => undefined;
+  const ended = new Promise<void>((resolve) => { markEnded = resolve; });
   const onLine = (line: string) => {
     const message = trackerMessageOf(line);
     if (!message) start.onLine?.(line);
@@ -30,6 +32,7 @@ const startTracker = async (runtime: EngineRuntime, start: TrackerStart): Promis
     queue.failAll(new Error(`${TRACKER_SCRIPT_NAME} exited ${code}`));
     void rm(dir, { recursive: true, force: true });
     start.onExit?.(code);
+    markEnded();
   };
   child.on('error', () => finish(-1));
   child.on('close', (code) => finish(code ?? -1));
@@ -37,7 +40,10 @@ const startTracker = async (runtime: EngineRuntime, start: TrackerStart): Promis
   const write = (text: string) => { child.stdin?.write(text); };
   return {
     reach: (checked) => (closed ? Promise.reject(new Error('The tracker has stopped.')) : queue.ask(checked, write)),
-    stop: () => { child.kill(); },
+    stop: () => {
+      child.kill();
+      return ended;
+    },
   };
 };
 

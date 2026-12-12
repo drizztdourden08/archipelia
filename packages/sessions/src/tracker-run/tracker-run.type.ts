@@ -1,6 +1,6 @@
 /* @layer core @kind types */
 import type { TrackerProcess } from '@archipelia/engine';
-import type { Session, SessionOutput, TrackerTable } from '@archipelia/model';
+import type { EngineRuntime, Session, SessionOutput, TrackerTable } from '@archipelia/model';
 
 type TrackerEntry = {
   table: TrackerTable;
@@ -10,4 +10,6 @@ type TrackerEntry = {
 
 type TrackedSession = Session & { output: SessionOutput };
 
-export type { TrackedSession, TrackerEntry };
+type TrackerEngine = { runtime: EngineRuntime; complete: boolean };
+
+export type { TrackedSession, TrackerEngine, TrackerEntry };

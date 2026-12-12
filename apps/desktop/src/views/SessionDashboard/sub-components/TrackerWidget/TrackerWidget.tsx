@@ -9,8 +9,8 @@ import { TextState } from '../TextState';
 import type { TrackerWidgetProps } from './TrackerWidget.type';
 
 const TrackerWidget = ({ session, lines }: TrackerWidgetProps) => {
-  const { watched, phase } = useLiveRoom(session, lines);
-  const { state, table, failed, retry, tab, root, stats, tabs } = useTrackerBoard(session.id, watched);
+  const { checked } = useLiveRoom(session, lines);
+  const { state, table, failed, retry, tab, root, stats, tabs } = useTrackerBoard(session.id, checked);
   if (!table) return <TextState failed={failed} loadingLabel="Opening the tracker" onRetry={retry} />;
   return (
     <SpoilerTracker
@@ -19,7 +19,7 @@ const TrackerWidget = ({ session, lines }: TrackerWidgetProps) => {
       activeTab={tab}
       onTabChange={(next) => state.setTab(next as TrackerFilter)}
       controls={trackerControlsOf(state)}
-      subtotal={trackerNoteOf(table.logic, phase === 'live', table.detail)}
+      subtotal={trackerNoteOf(table.logic, checked.length > 0, table.detail)}
     >
       <SpoilerGroups
         root={root}

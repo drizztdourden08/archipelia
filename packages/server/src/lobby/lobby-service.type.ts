@@ -32,6 +32,7 @@ type LobbyRunner = {
   dropPassword?: (sessionId: string, passwordRef: string) => Promise<void>;
   command: (sessionId: string, line: string) => Promise<unknown>;
   running: (sessionId: string) => boolean;
+  release?: (sessionId: string) => Promise<void>;
   runtimeFor: (engine: SessionEngine) => Promise<EngineRuntime | undefined>;
   output: DataFiles;
 };

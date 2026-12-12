@@ -11,7 +11,7 @@ const saveStopped = async (deps: ServiceDeps, id: string, entry: LiveSession, re
   await files.writeJson(`${id}/${SERVER_LINES}`, entry.log);
   const session = await runs.get(id);
   if (!session) return undefined;
-  const end = await liveEnd(files, session, entry, reason);
+  const end = await liveEnd(deps, session, entry, reason);
   return updateRun(deps)(session, { status: 'stopped', serverLog: SERVER_LOG, ...(end ? { end } : {}) });
 };
 

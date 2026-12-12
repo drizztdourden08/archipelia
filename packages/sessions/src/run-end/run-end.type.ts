@@ -1,5 +1,5 @@
 /* @layer core @kind types */
-import type { RunEndReason, RunPlayer } from '@archipelia/model';
+import type { RunEndReason, RunPlayer, SavedChecks } from '@archipelia/model';
 import type { HostLogLine } from '@archipelia/hosts';
 
 type SeenSpan = { first: number; last: number };
@@ -19,6 +19,7 @@ type RunEndInput = {
   reason: RunEndReason;
   tally?: RunTally;
   lines?: readonly HostLogLine[];
+  saved?: readonly SavedChecks[];
   totals?: Readonly<Record<string, number>>;
 };
 

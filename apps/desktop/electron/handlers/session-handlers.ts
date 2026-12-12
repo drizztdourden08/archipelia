@@ -35,7 +35,9 @@ const sessionHandlers: HandlerGroup = {
     ctx.handle(APP_CHANNELS.sessionsCommand, (_event, id, cmd) => sessions.command(id, cmd));
     ctx.handle(APP_CHANNELS.sessionsLog, (_event, id) => sessions.logOf(id));
     ctx.handle(APP_CHANNELS.sessionsRemove, async (_event, id) => {
-      await sessionFiles.remove(assertSafeName(id, 'session id'));
+      const safe = assertSafeName(id, 'session id');
+      await sessions.trackerClose(safe);
+      await sessionFiles.remove(safe);
       await runs.remove(id);
     });
     ctx.handle(APP_CHANNELS.sessionsOpenOutput, async (_event, id) => {
@@ -46,6 +48,7 @@ const sessionHandlers: HandlerGroup = {
       if (!opened.success) throw new Error(opened.error);
     });
     ctx.handle(APP_CHANNELS.sessionsItemTypes, (_event, id) => sessions.itemTypes(assertSafeName(id, 'session id')));
+    ctx.handle(APP_CHANNELS.sessionsSavedChecks, (_event, id) => sessions.savedChecks(assertSafeName(id, 'session id')));
     ctx.handle(APP_CHANNELS.sessionsTracker, (_event, id) => sessions.trackerOpen(assertSafeName(id, 'session id')));
     ctx.handle(APP_CHANNELS.sessionsTrackerReach, (_event, id, checked) => sessions.trackerReach(assertSafeName(id, 'session id'), slotIdsOf(checked)));
     ctx.handle(APP_CHANNELS.sessionsShowJob, async (_event, id) => {

@@ -18,7 +18,7 @@ import type { RunStageProps } from './RunStage.type';
 const RunStage = ({ sessionId, children }: RunStageProps) => {
   const board = useSessionDashboard(sessionId);
   const live = useLiveRoom(board.session, board.lines);
-  const progress = useRunProgress(sessionId, live.watched);
+  const progress = useRunProgress(sessionId, live.checked);
   const runFailure = useLoggedFailure(board.session?.error, FAILURE.run);
   const { session } = board;
   if (!session) return children(null);

@@ -1,20 +1,21 @@
 /* @layer core @kind logic */
 import type { RunEnd } from '@archipelia/model';
+import { checkedCount } from './checked-count';
 import type { RunEndInput } from './run-end.type';
 import { slotEndOf } from './slot-end-of';
 import { tallyOfLines } from './tally-of-lines';
 
-const runEndOf = ({ players, endedAt, reason, tally, lines = [], totals = {} }: RunEndInput): RunEnd | undefined => {
+const runEndOf = ({ players, endedAt, reason, tally, lines = [], saved = [], totals = {} }: RunEndInput): RunEnd | undefined => {
   const counted = tally ?? tallyOfLines(lines, players.map((player) => player.name));
   const { startedAt } = counted;
   if (startedAt === undefined) return undefined;
-  const slots = players.map(({ slot, name }) => slotEndOf({
-    slot,
-    checked: counted.checks[name] ?? 0,
-    total: totals[name],
-    goalAt: counted.goals[name],
-    seen: counted.seen[name],
-    online: counted.online[name] ?? false,
+  const slots = players.map((player) => slotEndOf({
+    slot: player.slot,
+    checked: checkedCount(player, counted, saved),
+    total: totals[player.name],
+    goalAt: counted.goals[player.name],
+    seen: counted.seen[player.name],
+    online: counted.online[player.name] ?? false,
     startedAt,
     endedAt,
   }));

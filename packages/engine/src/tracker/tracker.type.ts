@@ -11,7 +11,7 @@ type TrackerStart = {
 
 type TrackerProcess = {
   reach: (checked: readonly TrackerSlotIds[]) => Promise<TrackerSlotIds[]>;
-  stop: () => void;
+  stop: () => Promise<void>;
 };
 
 type TrackerMessage =

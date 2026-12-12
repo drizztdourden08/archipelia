@@ -1,15 +1,12 @@
 /* @layer core @kind logic */
 import { startTracker } from '@archipelia/engine';
 import type { TrackerTable } from '@archipelia/model';
-import { engineOfSession } from '../engine/engine-of-session';
 import type { ServiceDeps } from '../service/service-deps.type';
 import { trackerFileOf } from '../tracker/tracker-file-of';
 import { regenerateOf } from './regenerate-of';
+import { trackerEngineOf } from './tracker-engine-of';
 import { NOT_READ, TRACKER_LOG, TRACKER_LOG_LINES } from './tracker-run.constants';
 import type { TrackedSession, TrackerEntry } from './tracker-run.type';
-
-const runtimeOf = async (deps: ServiceDeps, session: TrackedSession) =>
-  (await deps.runtimeFor?.(engineOfSession(session)).catch(() => undefined)) ?? deps.runtime();
 
 const startRunTracker = async (deps: ServiceDeps, session: TrackedSession, cached: TrackerTable | null): Promise<TrackerEntry> => {
   const { files, emit } = deps;
@@ -45,8 +42,14 @@ const startRunTracker = async (deps: ServiceDeps, session: TrackedSession, cache
       if (lines.length > TRACKER_LOG_LINES) lines.shift();
     };
     const launch = async () => {
-      const regenerate = await regenerateOf(deps, session);
-      entry.handle = await startTracker(await runtimeOf(deps, session), { zip: files.path(`${session.id}/output/${session.output.zip}`), regenerate, onTable, onExit, onLine });
+      const engine = await trackerEngineOf(deps, session);
+      const regenerate = await regenerateOf(deps, session, engine);
+      if (cached && !regenerate) {
+        markReady(false);
+        resolve(entry);
+        return;
+      }
+      entry.handle = await startTracker(engine.runtime, { zip: files.path(`${session.id}/output/${session.output.zip}`), regenerate, onTable, onExit, onLine });
       if (cached) resolve(entry);
     };
     launch().catch(reject);
