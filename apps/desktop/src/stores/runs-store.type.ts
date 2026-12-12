@@ -1,5 +1,5 @@
 /* @layer renderer-app @kind types */
-import type { Session, TrackerTable } from '@archipelia/model';
+import type { Session, TrackerSlotIds, TrackerTable } from '@archipelia/model';
 import type { HostLogLine } from '@archipelia/hosts';
 import type { SessionEvent } from '@archipelia/sessions';
 
@@ -9,6 +9,8 @@ type RunsState = {
   failed: boolean;
   logs: Record<string, HostLogLine[]>;
   trackers: Record<string, TrackerTable>;
+  reach: Record<string, TrackerSlotIds[]>;
+  askReach: (id: string, checked: readonly TrackerSlotIds[]) => void;
   load: () => Promise<void>;
   stop: (id: string) => Promise<void>;
   cancel: (id: string) => Promise<void>;
