@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "@archipelia/model": "workspace:*",
-    "@drizztdourden08/tessera": ">=0.132.0 <1",
+    "@drizztdourden08/tessera": ">=0.144.0 <1",
     "react": "catalog:"
   }
 }

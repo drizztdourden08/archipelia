@@ -40,7 +40,7 @@
     "@drizztdourden08/brock-react": "^0.124.8",
     "@drizztdourden08/brock-secrets": "^0.124.8",
     "@drizztdourden08/brock-updater": "^0.124.8",
-    "@drizztdourden08/tessera": ">=0.132.0 <1",
+    "@drizztdourden08/tessera": ">=0.144.0 <1",
     "@electron-toolkit/utils": "catalog:",
     "@peculiar/x509": "^2.1.0",
     "@runonflux/nat-upnp": "^2.0.5",
