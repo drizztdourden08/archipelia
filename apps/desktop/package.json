@@ -79,7 +79,7 @@
     "vite": "catalog:"
   },
   "brock": {
-    "tessera": "0.143.0",
+    "tessera": "0.144.0",
     "version": "0.124.8"
   }
 }
