@@ -96,20 +96,26 @@ describe('K1 the network codes in the lobby header', { tags: ['critical'] }, () 
   const shown = (codes: ReturnType<typeof lobbyCodes>) => codes.map((code) => `${code.label}=${code.value}`);
 
   test('shows the host, the LAN address and the port of the server on this computer', () => {
-    const codes = lobbyCodes(lobby(), serverPlace('local', [], status));
+    const codes = lobbyCodes(lobby(), serverPlace('local', [], status), false);
     expect(shown(codes)).toEqual(['Session code=K7QM-4XT2', 'Host=This computer', 'IP=192.168.1.5', 'Port=38290']);
+  });
+
+  test('marks the host with the LAN icon only when the server is on the LAN', () => {
+    const iconOf = (lan: boolean) => lobbyCodes(lobby(), serverPlace('local', [], status), lan).find((code) => code.label === 'Host')?.icon;
+    expect(iconOf(true)).toBe('wifi');
+    expect(iconOf(false)).toBe('monitor');
   });
 
   test('shows the remote host and port of a remote server, and adds the room address once the room is up', () => {
     const entry = { id: 'r1', label: 'Friend', url: 'wss://friend.example:38290', tokenRef: 'token' };
     const place = serverPlace('r1', [entry], null);
-    expect(shown(lobbyCodes(lobby(), place))).toEqual(['Session code=K7QM-4XT2', 'Host=Friend', 'IP=friend.example', 'Port=38290']);
-    expect(shown(lobbyCodes(lobby({ room }), place)).at(-1)).toBe('Room address=192.168.1.5:38281');
-    expect(shown(lobbyCodes(lobby({ room: { ...room, state: 'stopped' } }), place))).toHaveLength(4);
+    expect(shown(lobbyCodes(lobby(), place, false))).toEqual(['Session code=K7QM-4XT2', 'Host=Friend', 'IP=friend.example', 'Port=38290']);
+    expect(shown(lobbyCodes(lobby({ room }), place, false)).at(-1)).toBe('Room address=192.168.1.5:38281');
+    expect(shown(lobbyCodes(lobby({ room: { ...room, state: 'stopped' } }), place, false))).toHaveLength(4);
   });
 
   test('shows nothing before the lobby exists and skips the address of a server that is not listening', () => {
-    expect(lobbyCodes(undefined, serverPlace('local', [], status))).toEqual([]);
-    expect(shown(lobbyCodes(lobby(), serverPlace('local', [], null)))).toEqual(['Session code=K7QM-4XT2', 'Host=This computer']);
+    expect(lobbyCodes(undefined, serverPlace('local', [], status), false)).toEqual([]);
+    expect(shown(lobbyCodes(lobby(), serverPlace('local', [], null), false))).toEqual(['Session code=K7QM-4XT2', 'Host=This computer']);
   });
 });

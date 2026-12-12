@@ -5,8 +5,9 @@ import type { HintLookup, ProtocolHint, RoomPlayer } from '@archipelia/sessions/
 import { HINTS_KEY_PREFIX, STATUS_KEY_PREFIX, asHints, hintRows, hintsKey, statusKey } from '@archipelia/sessions/live-room';
 import { NO_RETRY } from './live-room-store.constants';
 import { roomNamesOf } from './room-names-of';
-import { watchedOf, withWatched } from './watched-of';
-import type { LiveRoomSet } from './live-room-store.type';
+import { watchedOf } from './watched-of';
+import { withWatched } from './with-watched';
+import type { WatchRoomOptions } from './watch-room.type';
 
 const lookupOf = (room: Client): HintLookup => ({
   playerName: (slot) => room.players.slots[slot]?.name ?? `Slot ${slot}`,
@@ -23,7 +24,7 @@ const roomPlayers = (room: Client): RoomPlayer[] => {
     .sort((a, b) => a.slot - b.slot);
 };
 
-const watchRoom = async (room: Client, set: LiveRoomSet, current: () => boolean, onLost: () => void, counts: (players: RoomPlayer[], skip: number) => void): Promise<void> => {
+const watchRoom = async ({ room, set, current, onLost, counts }: WatchRoomOptions): Promise<void> => {
   let hintLists: Record<string, ProtocolHint[]> = {};
   const applyKey = (key: string, value: unknown) => {
     if (key.startsWith(STATUS_KEY_PREFIX)) set((s) => ({ statuses: { ...s.statuses, [key]: value } }));

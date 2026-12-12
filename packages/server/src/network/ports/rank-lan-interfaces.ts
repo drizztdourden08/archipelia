@@ -1,12 +1,7 @@
 /* @layer core @kind logic */
-import type { NetworkInterfaceInfo } from 'node:os';
 import { isVirtualAdapter } from './is-virtual-adapter';
 import { LINK_LOCAL_PREFIX } from './virtual-adapter.constants';
-import type { LanInterface } from './network-ports.type';
-
-type NamedInterfaces = Record<string, NetworkInterfaceInfo[] | undefined>;
-
-type Ranked = LanInterface & { virtual: boolean };
+import type { NamedInterfaces, Ranked } from './rank-lan-interfaces.type';
 
 const rankLanInterfaces = (all: NamedInterfaces): Ranked[] => {
   const usable = Object.entries(all)
@@ -17,4 +12,3 @@ const rankLanInterfaces = (all: NamedInterfaces): Ranked[] => {
 };
 
 export { rankLanInterfaces };
-export type { NamedInterfaces, Ranked };

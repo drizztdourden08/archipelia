@@ -2,18 +2,9 @@
 import { Client, itemsHandlingFlags } from 'archipelago.js';
 import type { RoomPlayer } from '@archipelia/sessions/live-room';
 import { TRACKER_TAGS } from './live-room-store.constants';
-import { watchedOf, withWatched } from './watched-of';
-import type { LiveRoomSet } from './live-room-store.type';
-
-type CountsInput = {
-  url: string;
-  password: string;
-  players: readonly RoomPlayer[];
-  skip: number;
-  set: LiveRoomSet;
-  current: () => boolean;
-  track: (room: Client) => void;
-};
+import { watchedOf } from './watched-of';
+import { withWatched } from './with-watched';
+import type { CountsInput } from './watch-counts.type';
 
 const watchCount = async (input: CountsInput, player: RoomPlayer): Promise<void> => {
   const room = new Client();

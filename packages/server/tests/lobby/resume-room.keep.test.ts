@@ -41,9 +41,11 @@ describe('K7 I-194: a stopped lobby room can be resumed', { tags: ['critical'] }
   test('the room.resume admin call goes to the service with the lobby id', async () => {
     const asked: string[] = [];
     const service = { resumeRoom: (id: string) => { asked.push(id); return Promise.resolve(undefined); } };
-    const reply = await adminHandlers['room.resume']({ service, sandbox: 'off' } as never, { lobbyId: 'lb_1' }, session);
+    const handler = adminHandlers['room.resume'];
+    if (!handler) throw new Error('no room.resume handler');
+    const reply = await handler({ service, sandbox: 'off' } as never, { lobbyId: 'lb_1' }, session);
     expect(asked).toEqual(['lb_1']);
     expect(reply).toBeNull();
-    await expect(adminHandlers['room.resume']({ service, sandbox: 'off' } as never, {}, session)).rejects.toThrow('lobbyId');
+    await expect(handler({ service, sandbox: 'off' } as never, {}, session)).rejects.toThrow('lobbyId');
   });
 });

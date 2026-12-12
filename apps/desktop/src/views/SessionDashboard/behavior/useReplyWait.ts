@@ -2,8 +2,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { HostLogLine } from '@archipelia/hosts';
 import { REPLY_WINDOW_MS } from '../SessionDashboard.constants';
-
-type Waiter = { since: number; done: () => void };
+import type { Waiter } from './reply-wait.type';
 
 const useReplyWait = (lines: readonly HostLogLine[]) => {
   const latest = useRef(lines);

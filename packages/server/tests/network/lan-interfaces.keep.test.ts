@@ -1,9 +1,9 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
-import type { NetworkInterfaceInfo } from 'node:os';
-import { lanInterfacesOf } from '../../src/network/ports/list-lan-interfaces';
+import type { NetworkInterfaceInfoIPv4 } from 'node:os';
+import { lanInterfacesOf } from '../../src/network/ports/lan-interfaces-of';
 
-const nic = (address: string, mac: string, extra: Partial<NetworkInterfaceInfo> = {}): NetworkInterfaceInfo => ({
+const nic = (address: string, mac: string, extra: Partial<NetworkInterfaceInfoIPv4> = {}): NetworkInterfaceInfoIPv4 => ({
   address, netmask: '255.255.255.0', family: 'IPv4', mac, internal: false, cidr: `${address}/24`, ...extra,
 });
 
