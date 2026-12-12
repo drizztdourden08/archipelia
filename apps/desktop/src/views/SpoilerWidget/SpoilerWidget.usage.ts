@@ -15,6 +15,8 @@ const usage = {
     'Keep the spoiler covered until the player presses Show spoiler, and keep that choice per session in the widget state.',
     'Once shown, read the log and list the placements, the playthrough, the entrances, the paths, the settings and the raw text in tabs.',
     'Group the placements by finder, receiver, game, sphere or item type, and filter them with the search box.',
+    'Inside a group, split the locations into areas: by the name before a dash or colon, else by the first words the names share, so a game like Ocarina of Time gets areas too.',
+    'Show the sections a world adds to the spoiler, such as shop prices, under the settings.',
     'Hide covers the spoiler again.',
   ],
   a11y: [
