@@ -3,30 +3,30 @@ import { useCallback, useMemo } from 'react';
 import { Box } from '@drizztdourden08/tessera/primitives';
 import { GroupTree } from '@drizztdourden08/tessera/composites';
 import type { TreeNode } from '@drizztdourden08/tessera/composites';
-import type { SpoilerBatch, SpoilerGroup, SpoilerGroupsProps } from './SpoilerGroups.type';
+import type { SpoilerGroup, SpoilerGroupsProps, SpoilerRowData } from './SpoilerGroups.type';
 import { GroupCounts } from './sub-components/GroupCounts';
-import { SpoilerRowList } from './sub-components/SpoilerRowList';
+import { SpoilerRowItem } from './sub-components/SpoilerRowItem';
 import './SpoilerGroups.css';
 
-const toTreeNode = (group: SpoilerGroup): TreeNode<SpoilerBatch> => ({
+const toTreeNode = (group: SpoilerGroup): TreeNode<SpoilerRowData> => ({
   key: group.key,
   label: group.label,
   meta: <GroupCounts counts={group.counts} />,
   children: group.children.map(toTreeNode),
-  items: group.rows.length > 0 ? [{ key: `${group.key}/rows`, rows: group.rows }] : [],
+  items: group.rows,
 });
 
-const batchKey = (batch: SpoilerBatch) => batch.key;
+const rowKey = (row: SpoilerRowData) => row.id;
 
 const SpoilerGroups = ({ root, view, expanded, onExpandedChange, label, emptyLabel }: SpoilerGroupsProps) => {
   const tree = useMemo(() => toTreeNode(root), [root]);
-  const renderItem = useCallback((batch: SpoilerBatch) => <SpoilerRowList key={batch.key} rows={batch.rows} view={view} />, [view]);
+  const renderItem = useCallback((row: SpoilerRowData) => <SpoilerRowItem row={row} view={view} />, [view]);
   return (
     <Box className="spoiler-groups">
       <GroupTree
         root={tree}
         label={label}
-        getItemKey={batchKey}
+        getItemKey={rowKey}
         renderItem={renderItem}
         showCounts={false}
         emptyLabel={emptyLabel}
