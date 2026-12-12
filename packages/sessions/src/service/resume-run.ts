@@ -3,6 +3,7 @@ import type { HostLogLine } from '@archipelia/hosts';
 import { resumeBlock } from '@archipelia/model';
 import type { Session } from '@archipelia/model';
 import { hostSession } from './host-session';
+import { resetRoomPassword } from './reset-room-password';
 import { RESUME_TEXT } from './resume-run.constants';
 import type { ResumeRun } from './resume-run.type';
 import { SERVER_LINES } from './session-service.constants';
@@ -27,6 +28,7 @@ const hostAgain = async (ctx: ResumeRun, stopped: Session, signal: AbortSignal):
     const endpoint = await hostSession({ deps, live, signal, history, resuming: { previous: stopped.endpoint } }, session);
     const hosting = await update(session, { status: 'hosting', endpoint, hostingSince: Date.now() });
     live.get(id)?.host.onExit?.(() => onExit(id));
+    await resetRoomPassword(live.get(id), hosting);
     return hosting;
   } catch (err) {
     await live.get(id)?.host.stop().catch(() => undefined);
