@@ -1,10 +1,11 @@
 /* @layer renderer-app @kind logic */
 import { slotTypes } from 'archipelago.js';
 import type { API, Client } from 'archipelago.js';
-import type { HintLookup, ProtocolHint, RoomPlayer, WatchedChecks } from '@archipelia/sessions/live-room';
+import type { HintLookup, ProtocolHint, RoomPlayer } from '@archipelia/sessions/live-room';
 import { HINTS_KEY_PREFIX, STATUS_KEY_PREFIX, asHints, hintRows, hintsKey, statusKey } from '@archipelia/sessions/live-room';
 import { NO_RETRY } from './live-room-store.constants';
 import { roomNamesOf } from './room-names-of';
+import { watchedOf, withWatched } from './watched-of';
 import type { LiveRoomSet } from './live-room-store.type';
 
 const lookupOf = (room: Client): HintLookup => ({
@@ -22,14 +23,7 @@ const roomPlayers = (room: Client): RoomPlayer[] => {
     .sort((a, b) => a.slot - b.slot);
 };
 
-const watchedOf = (room: Client): WatchedChecks => ({
-  team: room.players.self.team,
-  slot: room.players.self.slot,
-  checked: room.room.checkedLocations.length,
-  total: room.room.allLocations.length,
-});
-
-const watchRoom = async (room: Client, set: LiveRoomSet, current: () => boolean, onLost: () => void): Promise<void> => {
+const watchRoom = async (room: Client, set: LiveRoomSet, current: () => boolean, onLost: () => void, counts: (players: RoomPlayer[], skip: number) => void): Promise<void> => {
   let hintLists: Record<string, ProtocolHint[]> = {};
   const applyKey = (key: string, value: unknown) => {
     if (key.startsWith(STATUS_KEY_PREFIX)) set((s) => ({ statuses: { ...s.statuses, [key]: value } }));
@@ -39,9 +33,10 @@ const watchRoom = async (room: Client, set: LiveRoomSet, current: () => boolean,
     }
   };
   const players = roomPlayers(room);
-  set({ phase: 'live', error: null, players, watched: watchedOf(room), passwordRequired: room.room.password, ...NO_RETRY });
+  set({ phase: 'live', error: null, players, watched: [watchedOf(room)], passwordRequired: room.room.password, ...NO_RETRY });
   void roomNamesOf(room, players).then((names) => { if (current()) set({ names }); });
-  room.room.on('locationsChecked', () => { if (current()) set({ watched: watchedOf(room) }); });
+  room.room.on('locationsChecked', () => { if (current()) set((s) => ({ watched: withWatched(s.watched, watchedOf(room)) })); });
+  counts(players, room.players.self.slot);
   room.socket.on('disconnected', () => { if (current()) onLost(); });
   const keys = players.flatMap((p) => [statusKey(p.team, p.slot), hintsKey(p.team, p.slot)]);
   const onChange = (key: string, value: API.JSONSerializable) => { if (current()) applyKey(key, value); };

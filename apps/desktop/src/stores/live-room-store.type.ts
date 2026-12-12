@@ -16,7 +16,7 @@ type LiveRoomData = LiveRoomRetry & {
   names: RoomNames;
   statuses: Record<string, unknown>;
   hints: HintView[];
-  watched: WatchedChecks | null;
+  watched: WatchedChecks[];
   passwordRequired: boolean;
 };
 
