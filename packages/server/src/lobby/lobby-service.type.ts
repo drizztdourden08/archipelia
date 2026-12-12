@@ -29,6 +29,7 @@ type LobbyRunner = {
   run: (template: SessionTemplate, lobby: LobbyRun) => Promise<Session>;
   stop: (sessionId: string) => Promise<unknown>;
   resume: (sessionId: string) => Promise<Session>;
+  dropPassword?: (sessionId: string, passwordRef: string) => Promise<void>;
   command: (sessionId: string, line: string) => Promise<unknown>;
   running: (sessionId: string) => boolean;
   runtimeFor: (engine: SessionEngine) => Promise<EngineRuntime | undefined>;
@@ -47,6 +48,7 @@ type LobbyServiceDeps = {
   hostTools: EnsureHostTools;
   sandbox: () => Promise<SandboxRunner>;
   secrets: SecretStore;
+  forgetSecret?: (name: string) => Promise<void>;
   activeEngine: () => Promise<SessionEngine | undefined>;
   installedGames?: () => Promise<string[] | undefined>;
   serverVersion: string;

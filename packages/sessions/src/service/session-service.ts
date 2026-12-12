@@ -16,6 +16,7 @@ import { saveStopped } from './save-stopped';
 import { updateRun } from './update-run';
 import { recoverRuns } from './recover-runs';
 import { resumeRun } from './resume-run';
+import { dropRoomPassword } from './drop-room-password';
 import { CANCELLED } from './session-service.constants';
 
 const createSessionService = (deps: ServiceDeps) => {
@@ -85,11 +86,13 @@ const createSessionService = (deps: ServiceDeps) => {
     await Promise.all([...live].filter(([, entry]) => entry.host.kind === 'local').map(([id]) => stop(id)));
   };
 
+  const dropPassword = dropRoomPassword(deps, update);
+
   const running = (id: string) => live.has(id);
 
   const itemTypes = sessionItemTypes(deps);
 
-  return { cancel, command, itemTypes, logOf, recover, resume, run, running, stop, stopLocal, trackerOpen: trackers.open, trackerReach: trackers.reach };
+  return { cancel, command, dropRoomPassword: dropPassword, itemTypes, logOf, recover, resume, run, running, stop, stopLocal, trackerOpen: trackers.open, trackerReach: trackers.reach };
 };
 
 export { createSessionService };

@@ -45,9 +45,8 @@ describe('K1 consoleRows', { tags: ['critical'] }, () => {
 });
 
 describe('K1 liveDetail', { tags: ['critical'] }, () => {
-  test('explains the idle and password phases and gives the reason otherwise', () => {
+  test('explains the idle phase and gives the reason otherwise', () => {
     expect(liveDetail('idle', null)).toBe('Live data shows while the room is hosting.');
-    expect(liveDetail('password', 'Wrong password')).toBe('Enter it to watch the room.');
     expect(liveDetail('reconnecting', 'The room stopped answering.')).toBe('The room stopped answering.');
     expect(liveDetail('live', 'stale')).toBeNull();
     expect(liveDetail('connecting', null)).toBeNull();

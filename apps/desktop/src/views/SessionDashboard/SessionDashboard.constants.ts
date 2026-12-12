@@ -24,7 +24,6 @@ const REPLY_WINDOW_MS = 15000;
 
 const LIVE_DETAIL: Partial<Record<LiveRoomPhase, string>> = {
   idle: 'Live data shows while the room is hosting.',
-  password: 'Enter it to watch the room.',
 };
 
 const LOADING_RUN = 'Loading the run';

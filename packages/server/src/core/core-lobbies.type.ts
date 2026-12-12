@@ -11,6 +11,7 @@ type CoreLobbyDeps = {
   runtimeFor: (engine: SessionEngine) => Promise<EngineRuntime | undefined>;
   sessionFiles: DataFiles;
   sandbox: () => Promise<SandboxRunner>;
+  forgetSecret?: (name: string) => Promise<void>;
   installedGames: () => Promise<string[] | undefined>;
 };
 

@@ -11,13 +11,18 @@ import { FAILED_CALL } from '../sessions/sessions.constants';
 const sessionHandlers: HandlerGroup = {
   id: 'archipelia-sessions',
   register: (ctx) => {
-    const { live, roomSecret, runJobs, runs, sessionFiles, sessions } = ctx.services;
+    const { lobbies, live, roomSecret, runJobs, runs, sessionFiles, sessions } = ctx.services;
     ctx.handle(APP_CHANNELS.sessionsList, () => runs.newest());
     ctx.handle(APP_CHANNELS.sessionsRun, (_event, template) => sessions.run(template));
     ctx.handle(APP_CHANNELS.sessionsStart, (_event, sessionId, overrides) =>
       loggedCall(ctx.log, FAILED_CALL.start(String(sessionId)), () => live.start(sessionId, overrides)));
     ctx.handle(APP_CHANNELS.sessionsResume, (_event, id) =>
-      loggedCall(ctx.log, FAILED_CALL.resume(String(id)), () => sessions.resume(assertSafeName(id, 'session id'))));
+      loggedCall(ctx.log, FAILED_CALL.resume(String(id)), async () => {
+        const safe = assertSafeName(id, 'session id');
+        const lobbyId = (await runs.get(safe))?.lobbyId;
+        if (lobbyId) await lobbies.dropGeneratedPassword(lobbyId);
+        return sessions.resume(safe);
+      }));
     ctx.handle(APP_CHANNELS.sessionsRunLobby, (_event, tabId) => live.run(tabId));
     ctx.handle(APP_CHANNELS.liveList, () => live.list());
     ctx.handle(APP_CHANNELS.liveClose, (_event, tabId, mode) => live.close(tabId, mode));

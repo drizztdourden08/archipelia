@@ -1,5 +1,5 @@
 /* @layer renderer-app @kind hook */
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { setPlayers } from '@archipelia/model';
 import type { Session } from '@archipelia/model';
 import type { HostLogLine } from '@archipelia/hosts';
@@ -13,7 +13,7 @@ import type { LiveConnection } from '../SessionDashboard.type';
 const useLiveRoom = (session: Session | null, lines: readonly HostLogLine[]) => {
   const store = useLiveRoomStore();
   const sessionId = session?.id ?? null;
-  const { phase, error, players, names: gameNames, statuses, watched, hints, connect, retry, retryAt, attempt, attempts, retrying } = scopedTo(store, sessionId, { ...store, ...IDLE });
+  const { phase, error, players, names: gameNames, statuses, watched, hints, retry, retryAt, attempt, attempts, retrying } = scopedTo(store, sessionId, { ...store, ...IDLE });
   const passwordNeed = roomPasswordNeed(store, sessionId);
   const target = useMemo(() => (session ? watchTarget(session) : null), [session]);
   const targetRef = useRef(target);
@@ -21,10 +21,6 @@ const useLiveRoom = (session: Session | null, lines: readonly HostLogLine[]) => 
   const key = targetKey(target);
 
   useEffect(() => (targetRef.current ? holdLiveRoom(targetRef.current) : undefined), [key]);
-
-  const submitPassword = useCallback((password: string) => {
-    if (targetRef.current) void connect(targetRef.current, password);
-  }, [connect]);
 
   const planned = session?.snapshot.players;
   const names = useMemo(() => setPlayers(planned ?? []).map((player) => player.name), [planned]);
@@ -42,8 +38,8 @@ const useLiveRoom = (session: Session | null, lines: readonly HostLogLine[]) => 
   const logHints = useMemo(() => (phase === 'live' ? [] : hintsFromLog(texts)), [phase, texts]);
 
   const connection: LiveConnection = useMemo(
-    () => ({ phase, error, retryAt, attempt, attempts, retrying, onPassword: submitPassword, onRetry: retry }),
-    [phase, error, retryAt, attempt, attempts, retrying, submitPassword, retry],
+    () => ({ phase, error, retryAt, attempt, attempts, retrying, onRetry: retry }),
+    [phase, error, retryAt, attempt, attempts, retrying, retry],
   );
 
   return { connection, hints: phase === 'live' ? hints : logHints, passwordNeed, phase, players: rows, room, watched: live ? watched : IDLE.watched };

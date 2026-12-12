@@ -71,7 +71,7 @@ const createCore = (ports: CorePorts) => {
     },
   });
   void sessions.recover().catch((err: unknown) => log(`the core did not close the runs the last session left open: ${String(err)}`, 'error'));
-  const { lobbies, watchLobbies, adminToken } = createCoreLobbies({ ports: { ...ports, secrets }, sessions: () => sessions, runtime, runtimeFor, sessionFiles, sandbox, installedGames: createInstalledGames({ runtime, installed: () => installed().then((records) => records.map((record) => record.game)) }) });
+  const { lobbies, watchLobbies, adminToken } = createCoreLobbies({ ports: { ...ports, secrets }, sessions: () => sessions, runtime, runtimeFor, sessionFiles, sandbox, forgetSecret: secrets.forget, installedGames: createInstalledGames({ runtime, installed: () => installed().then((records) => records.map((record) => record.game)) }) });
   const dispose = async () => {
     await catalog.sources.dispose().catch((err: unknown) => log(`the core did not remove its build folder: ${String(err)}`, 'error'));
     await sessions.stopLocal().catch((err: unknown) => log(`the core did not stop its local servers: ${String(err)}`, 'error'));

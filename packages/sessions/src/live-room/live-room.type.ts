@@ -48,7 +48,7 @@ type PlayerView = {
   clients?: number;
 };
 
-type LiveRoomPhase = 'idle' | 'connecting' | 'live' | 'reconnecting' | 'password' | 'failed' | 'closed';
+type LiveRoomPhase = 'idle' | 'connecting' | 'live' | 'reconnecting' | 'failed' | 'closed';
 
 type RetryPlan = { attempt: number; attempts: number; retryAt: number };
 

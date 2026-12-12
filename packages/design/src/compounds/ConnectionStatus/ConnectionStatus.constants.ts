@@ -8,7 +8,6 @@ const CONNECTION_STATUS = defineStatuses({
   reconnecting: { label: 'Reconnecting', tone: 'warning', pulse: true },
   closed: { label: 'The room closed the connection', tone: 'neutral' },
   failed: { label: 'Live view failed', tone: 'danger' },
-  password: { label: 'This room has a password', tone: 'warning' },
 });
 
 const RETRY_PHASES: ReadonlySet<string> = new Set(['reconnecting', 'closed', 'failed']);
