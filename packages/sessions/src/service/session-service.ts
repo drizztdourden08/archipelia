@@ -86,13 +86,12 @@ const createSessionService = (deps: ServiceDeps) => {
     await Promise.all([...live].filter(([, entry]) => entry.host.kind === 'local').map(([id]) => stop(id)));
   };
 
-  const dropPassword = dropRoomPassword(deps, update);
 
   const running = (id: string) => live.has(id);
 
   const itemTypes = sessionItemTypes(deps);
 
-  return { cancel, command, dropRoomPassword: dropPassword, itemTypes, logOf, recover, resume, run, running, stop, stopLocal, trackerOpen: trackers.open, trackerReach: trackers.reach };
+  return { cancel, command, dropRoomPassword: dropRoomPassword(deps, update), itemTypes, logOf, recover, resume, run, running, stop, stopLocal, trackerOpen: trackers.open, trackerReach: trackers.reach };
 };
 
 export { createSessionService };

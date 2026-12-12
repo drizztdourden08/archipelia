@@ -1,7 +1,8 @@
 /* @layer core @kind logic */
 import type { Lobby } from '@archipelia/model';
 import type { LobbyContext } from '../lobby-context.type';
-import { generatedRoomRef, isGeneratedRoomPassword } from './is-generated-room-password';
+import { generatedRoomRef } from './generated-room-ref';
+import { isGeneratedRoomPassword } from './is-generated-room-password';
 
 const dropGeneratedPassword = async (ctx: LobbyContext, lobby: Lobby): Promise<void> => {
   const ref = generatedRoomRef(lobby.id);

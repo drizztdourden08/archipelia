@@ -38,7 +38,7 @@ const ConnectionStatusSample = ({ nextTry, onRetry }: { nextTry: number | null; 
   />
 );
 `,
-  propsHash: 'df0e4daeee88739b',
+  propsHash: 'cf7edc57b6900c1a',
 } satisfies ComponentUsage;
 
 export { usage };

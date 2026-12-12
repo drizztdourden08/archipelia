@@ -1,11 +1,10 @@
 /* @layer tests @kind test */
-import type { Lobby } from '@archipelia/model';
 import { describe, expect, test } from 'vitest';
 import { isGeneratedRoomPassword } from '../../src/lobby/host/is-generated-room-password';
 import { engine, startService } from './security-kit';
 import { ROOM, runnerService } from './runner-service';
 
-const lobbyOf = (id: string, passwordRef?: string) => ({ id, options: { server: { passwordRef } } }) as unknown as Pick<Lobby, 'id' | 'options'>;
+const lobbyOf = (id: string, passwordRef?: string) => ({ id, options: { server: passwordRef === undefined ? {} : { passwordRef } } });
 
 describe('I-229: a generated room password is a leftover, an owner one is real', { tags: ['critical'] }, () => {
   test('only the lobby-room secret of a lobby with no owner password is generated', () => {
