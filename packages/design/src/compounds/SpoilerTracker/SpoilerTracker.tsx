@@ -15,7 +15,7 @@ const SpoilerTracker = ({ stats, tabs, activeTab, onTabChange, actions, filters,
       <Tabs tabs={tabs} activeTab={activeTab} onTabChange={onTabChange} />
       {(filters ?? controls) && (
         <Box className="spoiler-tracker__tools">
-          {filters}
+          {filters && <Box className="spoiler-tracker__filters">{filters}</Box>}
           {controls && <SpoilerControls {...controls} />}
         </Box>
       )}
