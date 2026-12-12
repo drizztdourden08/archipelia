@@ -34,7 +34,7 @@ const useLiveRoom = (session: Session | null, lines: readonly HostLogLine[]) => 
   const live = phase === 'live' && players.length > 0;
   const room: ConsoleRoom = useMemo(() => ({ players: live ? players : [], names: live ? gameNames : {} }), [live, players, gameNames]);
   const rows = useMemo(
-    () => playerRows({ players: live ? players : roomPlayersOf(planned ?? []), statuses: live ? statuses : {}, watched: live ? watched : null, logChecks, online }),
+    () => playerRows({ players: live ? players : roomPlayersOf(planned ?? []), statuses: live ? statuses : {}, watched: live ? watched : [], logChecks, online }),
     [live, players, planned, statuses, watched, logChecks, online],
   );
 
