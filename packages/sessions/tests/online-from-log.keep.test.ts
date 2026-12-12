@@ -39,3 +39,13 @@ test('K1 two game clients on one slot are counted and warned about by slot name'
   expect(duplicateClientsWarning('Link', 1)).toBeUndefined();
   expect(duplicateClientsWarning('Link', undefined)).toBeUndefined();
 });
+
+test('K1 tracker and text-only clients never count toward the duplicate slot warning', { tags: ['critical'] }, () => {
+  const mixed = [
+    'Notice (all): Link (Team #1) playing Ship of Harkinian has joined. Client(0.6.7), [].',
+    'Notice (all): Link (Team #1) tracking Ship of Harkinian has joined. Client(0.6.7), [\'Tracker\'].',
+    'Notice (all): Link (Team #1) viewing Ship of Harkinian has joined. Client(0.6.7), [\'TextOnly\'].',
+    'Notice (all): Link (Team #1) has left the game. Client(0.6.7), [\'Tracker\'].',
+  ];
+  expect(clientCountsFromLog(mixed)).toEqual({ Link: 1 });
+});
