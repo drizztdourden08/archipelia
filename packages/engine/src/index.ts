@@ -5,6 +5,8 @@ export { matchStage } from './generate/stages';
 export { STAGE_RULES } from './generate/stages.constants';
 export { writeItemTypes } from './item-types/write-item-types';
 export type { ItemTypesWrite } from './item-types/write-item-types.type';
+export { startTracker } from './tracker/start-tracker';
+export type { TrackerProcess, TrackerStart } from './tracker/tracker.type';
 export { readOptionsSchema } from './options/read-options-schema';
 export { runPython } from './process/run-python';
 export type { PythonResult, PythonRun } from './process/run-python.type';

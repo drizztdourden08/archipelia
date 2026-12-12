@@ -14,6 +14,7 @@ export type * from './options.type';
 export type * from './preset.type';
 export type * from './server.type';
 export type * from './session.type';
+export type * from './tracker.type';
 export type * from './world-carry.type';
 export { lobbyTemplateId } from './lobby-template-id';
 export { ADMISSIONS, RELEASE_MODES, REMAINING_MODES, SPOILER_LEVELS } from './session-choices.constants';

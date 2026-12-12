@@ -49,7 +49,7 @@ const createRunJobs = ({ job, cancel }: RunJobsDeps) => {
   const onEvent = (event: SessionEvent) => {
     if (event.type === 'session') return onSession(event.session);
     const run = running.get(event.sessionId);
-    if (!run) return undefined;
+    if (!run || event.type === 'tracker') return undefined;
     if (event.type === 'progress') return advance(run, event.progress);
     return run.handle.log(event.type === 'log' ? event.line.text : event.line);
   };
