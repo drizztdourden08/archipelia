@@ -239,8 +239,6 @@
 }
 
 .area-banner {
-  --pic-fade: linear-gradient(90deg, transparent 5%, currentcolor 65%);
-
   position: sticky;
   inset-block-start: 0;
   z-index: var(--z-sticky);
@@ -266,7 +264,6 @@
   inline-size: 100%;
   block-size: 100%;
   opacity: var(--opacity-glow);
-  mask-image: var(--pic-fade);
 }
 
 .area-banner::after {
@@ -295,17 +292,9 @@
   block-size: var(--size-48);
 }
 
-.area-banner__ring .progress-ring {
+.area-banner__ring .area-banner__gauge {
   inline-size: 100%;
   block-size: 100%;
-}
-
-.area-banner__ring .progress-ring__track {
-  stroke: var(--c-border-strong);
-}
-
-.area-banner__ring .progress-ring__fill {
-  stroke: var(--c-primary-bright);
 }
 
 .area-banner__ratio {
@@ -376,8 +365,6 @@
 }
 
 .check-card__art {
-  --image-box: transparent;
-
   position: relative;
   display: grid;
   place-items: center;
@@ -484,8 +471,6 @@
 }
 
 .check-row .check-row__pic {
-  --image-box: transparent;
-
   inline-size: var(--size-40);
   block-size: var(--size-40);
   border-radius: var(--radius-md);
@@ -586,8 +571,6 @@
 }
 
 .check-detail__big {
-  --image-box: transparent;
-
   display: grid;
   grid-row: span 3;
   place-items: center;

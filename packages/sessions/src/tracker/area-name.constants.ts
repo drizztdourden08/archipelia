@@ -39,4 +39,6 @@ const AREA_NAMES: ReadonlyMap<string, string> = new Map([
 
 const SHORT_CODE = /^(?:[A-Z]{2,3}|Kak|ToT)$/;
 
-export { AREA_NAMES, OOT_GAME, SHORT_CODE };
+const PLACE_SEPARATOR = /^[\s:-]+/;
+
+export { AREA_NAMES, OOT_GAME, PLACE_SEPARATOR, SHORT_CODE };

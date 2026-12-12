@@ -54,7 +54,7 @@ const CheckTrackerSample = () => (
   />
 );
 `,
-  propsHash: '0000000000000000',
+  propsHash: '23d12b560ab8d7b3',
 } satisfies ComponentUsage;
 
 export { usage };

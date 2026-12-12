@@ -1,9 +1,9 @@
 /* @layer renderer-app @kind logic */
 import type { Check } from '@archipelia/design';
-import { NO_REGION, NO_SPHERE, placeOf } from '@archipelia/sessions/tracker';
+import { NO_REGION, NO_SPHERE, itemArtOf, placeOf } from '@archipelia/sessions/tracker';
 import type { TrackerRow } from '@archipelia/sessions/tracker';
 import { STATE_TEXT } from './tracker-board.constants';
-import { itemArtUrlOf } from './tracker-art-url';
+import { trackerArtUrlOf } from './tracker-art-url-of';
 
 const trackerCheckOf = (row: TrackerRow): Check => ({
   id: row.key,
@@ -16,7 +16,7 @@ const trackerCheckOf = (row: TrackerRow): Check => ({
   finder: row.finder,
   receiver: row.own ? undefined : row.receiver,
   state: row.state,
-  art: itemArtUrlOf(row.item),
+  art: trackerArtUrlOf('items', itemArtOf(row.item)),
   stateText: STATE_TEXT[row.state](row.finder),
 });
 
