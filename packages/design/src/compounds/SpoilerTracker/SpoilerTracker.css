@@ -22,7 +22,7 @@
 }
 
 .spoiler-tracker__filters {
-  flex: 1 1 24rem;
+  flex: 1 1 0;
   min-inline-size: 0;
 }
 

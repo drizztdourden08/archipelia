@@ -5,7 +5,7 @@ import type { SpoilerControlsProps } from './SpoilerControls.type';
 const SpoilerControls = ({ groupBy, view }: SpoilerControlsProps) => (
   <Box className="spoiler-controls">
     {groupBy && (
-      <Select value={groupBy.value} options={groupBy.options} onChange={groupBy.onChange} aria-label={groupBy.label} title={groupBy.label} />
+      <Select value={groupBy.value} options={groupBy.options} onChange={groupBy.onChange} aria-label={groupBy.label} />
     )}
     {view && <SegmentedControl size="sm" value={view.value} options={view.options} onChange={view.onChange} aria-label={view.label} />}
   </Box>
