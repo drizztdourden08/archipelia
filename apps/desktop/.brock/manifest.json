@@ -1,16 +1,16 @@
 {
-  "brock": "0.124.7",
-  "generatedAt": "2026-12-11T17:21:56.356Z",
+  "brock": "0.124.8",
+  "generatedAt": "2026-12-12T04:27:59.458Z",
   "modules": [
     {
       "id": "secrets",
       "package": "@drizztdourden08/brock-secrets",
-      "version": "0.124.7"
+      "version": "0.124.8"
     },
     {
       "id": "updater",
       "package": "@drizztdourden08/brock-updater",
-      "version": "0.124.7"
+      "version": "0.124.8"
     }
   ]
 }
