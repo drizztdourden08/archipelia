@@ -37,6 +37,7 @@ describe('K1 session status', { tags: ['critical'] }, () => {
     expect(formatDuration(((25 * 3600) + 61) * 1000)).toBe('25:01:01');
     expect(uptimeOf(run('a', 1000, { status: 'hosting' }), 4000, 64_000)).toBe('00:01:00');
     expect(uptimeOf(run('a', 1000, { status: 'hosting' }), undefined, 61_000)).toBe('00:01:00');
+    expect(uptimeOf(run('a', 1000, { status: 'hosting', hostingSince: 60_000 }), 4000, 64_000)).toBe('00:00:04');
     expect(uptimeOf(run('a', 1000), 4000, 64_000)).toBeNull();
   });
 

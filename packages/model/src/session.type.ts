@@ -137,6 +137,7 @@ type Session = {
   snapshot: SessionTemplate;
   status: SessionStatus;
   createdAt: number;
+  hostingSince?: number;
   engine?: SessionEngine;
   lobbyId?: string;
   worlds?: SessionWorld[];
