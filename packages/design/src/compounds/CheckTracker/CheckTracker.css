@@ -1,7 +1,6 @@
 /* @layer renderer-app @kind style */
 .check-tracker {
   container: check-tracker / size;
-  position: relative;
   display: flex;
   box-sizing: border-box;
   block-size: 100%;
@@ -9,6 +8,14 @@
   overflow: hidden;
   background: var(--c-bg);
   font-family: var(--font-sans);
+}
+
+.check-tracker__body {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
 }
 
 .check-tracker__main {

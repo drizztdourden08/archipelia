@@ -17,41 +17,43 @@ const CheckTracker = (props: CheckTrackerProps) => {
   const open = checkIn(sections, selected);
   const names = useMemo(() => players.map(({ name }) => name), [players]);
   const close = () => onSelectedChange('');
-  useEscapeStack({ level: 'screen', active: open !== undefined, onEscape: close });
+  useEscapeStack({ level: 'dialog', active: open !== undefined, onEscape: close });
   return (
     <PlayerTints.Provider value={names}>
       <Box className="check-tracker">
-        <Box className="check-tracker__main">
-          <Box className="check-tracker__head">
-            <StatusFilters filters={props.filters} active={props.filter} onChange={props.onFilterChange} />
-            <PlayerChips players={players} active={props.player} onChange={props.onPlayerChange} />
-            <TrackerTools
-              query={props.query}
-              onQueryChange={props.onQueryChange}
-              groupOptions={props.groupOptions}
-              groupBy={props.groupBy}
-              onGroupByChange={props.onGroupByChange}
-              view={view}
-              onViewChange={props.onViewChange}
-            />
-            {note && <Text as="p" variant="caption" tone="dim" className="check-tracker__note">{note}</Text>}
-          </Box>
-          <Box className="check-tracker__list">
-            {sections.length === 0 && <Text as="p" tone="dim" className="check-tracker__empty">{emptyLabel}</Text>}
-            {sections.map((section) => (
-              <AreaSection
-                key={section.key}
-                section={section}
+        <Box className="check-tracker__body">
+          <Box className="check-tracker__main">
+            <Box className="check-tracker__head">
+              <StatusFilters filters={props.filters} active={props.filter} onChange={props.onFilterChange} />
+              <PlayerChips players={players} active={props.player} onChange={props.onPlayerChange} />
+              <TrackerTools
+                query={props.query}
+                onQueryChange={props.onQueryChange}
+                groupOptions={props.groupOptions}
+                groupBy={props.groupBy}
+                onGroupByChange={props.onGroupByChange}
                 view={view}
-                folded={folded.includes(section.key)}
-                onToggle={(key) => onFoldedChange(toggledOf(folded, key))}
-                selected={selected}
-                onPick={onSelectedChange}
+                onViewChange={props.onViewChange}
               />
-            ))}
+              {note && <Text as="p" variant="caption" tone="dim" className="check-tracker__note">{note}</Text>}
+            </Box>
+            <Box className="check-tracker__list">
+              {sections.length === 0 && <Text as="p" tone="dim" className="check-tracker__empty">{emptyLabel}</Text>}
+              {sections.map((section) => (
+                <AreaSection
+                  key={section.key}
+                  section={section}
+                  view={view}
+                  folded={folded.includes(section.key)}
+                  onToggle={(key) => onFoldedChange(toggledOf(folded, key))}
+                  selected={selected}
+                  onPick={onSelectedChange}
+                />
+              ))}
+            </Box>
           </Box>
+          {open && <CheckDetail key={open.id} check={open} onClose={close} />}
         </Box>
-        {open && <CheckDetail key={open.id} check={open} onClose={close} />}
       </Box>
     </PlayerTints.Provider>
   );
