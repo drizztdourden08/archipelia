@@ -26,7 +26,7 @@ const checkArt = (tour: AppReviewTour) => {
 
 const checkStage = (tour: AppReviewTour) => {
   const text = tabBody(tour)?.innerText ?? '';
-  tour.check('lobby-stage-config', LOBBY_STAGE.config.test(text), 'the stage ends with the config line and its Edit', 'the stage has no config line with the session settings');
+  tour.check('lobby-stage-config', LOBBY_STAGE.config.test(text), 'the side panel lists the config facts and its Edit', 'the side panel has no config facts');
   tour.check('lobby-stage-count', LOBBY_STAGE.count.test(text), 'the header counts the players', 'the header does not count the players');
 };
 

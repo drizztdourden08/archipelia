@@ -2,7 +2,7 @@
 import type { ComponentUsage } from '@drizztdourden08/tessera';
 
 const usage = {
-  job: 'One player of a hosted room: the initials of the game, name, game with how the player came in, connection status, checks done with a progress bar, the goal and a menu of commands for that player.',
+  job: 'One player of a hosted room: a square game icon from the art of the game or its initials, name, game with how the player came in, connection status, checks done with a progress bar, the goal and a menu of commands for that player.',
   useWhen: [
     'The player rows of the session stage while a room is hosting.',
     'The players list of the Players widget.',
@@ -15,6 +15,8 @@ const usage = {
   rules: [
     'Write checks as done of total, such as 12 of 80.',
     'Pass progress as null until the room reports the totals.',
+    'Pass available, the checks that can be reached now, to split the bar into done, available and locked with a legend under it; leave it out for a plain done of total bar.',
+    'Pass art with the art of the game when there is one; the row falls back to the initials.',
     'Pick statusTone from the connection: success connected, neutral not yet, danger lost.',
     'Pass kind as Set or Direct when the session lets players join on their own.',
     'Pass goal with a short label and whether it is done, and menu with a DropdownMenu of the commands for that player.',

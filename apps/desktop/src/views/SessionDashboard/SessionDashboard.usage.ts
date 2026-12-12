@@ -2,7 +2,7 @@
 import type { ComponentUsage } from '@drizztdourden08/tessera';
 
 const usage = {
-  job: 'The room of one run as the same framed LobbyStage as the lobby: the name with the run state, the place, the player count and the uptime, Copy address and Stop, the address and the seed, the generation progress, a row per player with its commands, and the config line locked while running.',
+  job: 'The room of one run as the same framed LobbyStage as the lobby: the name with the run state, the player count and the uptime on one line and Stop, a side panel with the room address, host, IP, port and seed each with a copy button, the generation progress, a row per player with its commands, and the config facts in the side panel, locked while running.',
   useWhen: [
     'The room phase of a session tab, once the session has a run.',
   ],

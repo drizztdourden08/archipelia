@@ -1,15 +1,16 @@
 /* @layer renderer-app @kind component */
 import { ListItemRow } from '@drizztdourden08/tessera/composites';
-import { Inline, ProgressBar, Stack, Status, Text } from '@drizztdourden08/tessera/primitives';
-import { initialsOf } from '../LobbySeat/behavior/initials-of';
+import { Inline, Stack, Status, Text } from '@drizztdourden08/tessera/primitives';
+import { SeatAvatar } from '../LobbySeat/sub-components/SeatAvatar';
+import { PlayerProgress } from './sub-components/PlayerProgress';
 import type { PlayerStatusRowProps } from './PlayerStatusRow.type';
 import './PlayerStatusRow.css';
 
-const PlayerStatusRow = ({ slot, name, game, kind, status, statusTone, checks, progress, goal, menu }: PlayerStatusRowProps) => {
+const PlayerStatusRow = ({ slot, name, game, kind, status, statusTone, checks, progress, available, art, goal, menu }: PlayerStatusRowProps) => {
   const meta = (
     <Stack gap="xs">
       <Text variant="caption">{kind ? `${game} · ${kind}` : game}</Text>
-      {progress && <ProgressBar value={progress.value} max={progress.max} />}
+      {progress && <PlayerProgress value={progress.value} max={progress.max} available={available} />}
     </Stack>
   );
   const action = (
@@ -27,7 +28,7 @@ const PlayerStatusRow = ({ slot, name, game, kind, status, statusTone, checks, p
       actionVisibility="always"
       className="player-status-row"
       role="listitem"
-      icon={initialsOf(game)}
+      icon={<SeatAvatar key={art ?? ''} label={game} art={art} />}
       data={{ 'data-slot': String(slot) }}
       name={name}
       meta={meta}

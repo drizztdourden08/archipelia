@@ -7,3 +7,8 @@
 .player-status-row__goal {
   white-space: nowrap;
 }
+
+.player-status-row__legend {
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
