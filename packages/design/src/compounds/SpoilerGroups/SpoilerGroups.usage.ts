@@ -2,7 +2,7 @@
 import type { ComponentUsage } from '@drizztdourden08/tessera';
 
 const usage = {
-  job: 'Collapsible groups of spoiler placements with counts, each group opening to a paged list of rows with an item mark, the location, the item and the receiver.',
+  job: 'Collapsible groups of spoiler placements with counts, each group opening to its rows, one tree row per placement, with an item mark, the location, the item and the receiver.',
   useWhen: [
     'The grouped lists of a spoiler tracker, one level of groups or two.',
   ],
@@ -12,7 +12,8 @@ const usage = {
   rules: [
     'Pass root as a group whose children are the first level; each group has counts (total, required, others) and rows.',
     'Pass expanded keys and onExpandedChange: groups start collapsed and only expanded groups render rows.',
-    'Rows load 200 at a time with a Show more button. The detailed view adds a second line of detail.',
+    'Each row is its own tree row, so the tree stays virtual and a group of hundreds of rows scrolls. The detailed view adds the detail after the item on the same line.',
+    'Give the component a parent with a height: the tree scrolls inside it.',
   ],
   a11y: [
     'The groups follow the GroupTree pattern. The item mark is an image with a label.',

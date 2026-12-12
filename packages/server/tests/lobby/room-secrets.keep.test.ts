@@ -81,7 +81,7 @@ describe('K4 starting a lobby on a system with no keyring', { tags: ['critical']
   const failedRun = (template: SessionTemplate, lobby: LobbyRun): Session =>
     ({ id: `s_${lobby.lobbyId}`, snapshot: template, status: 'failed', createdAt: 0, lobbyId: lobby.lobbyId, error: 'stopped by the test' });
 
-  test('the start succeeds, and the room password the run is given can be read back', async () => {
+  test('the start succeeds, and with no owner password the run is given none', async () => {
     const dataDir = await mkdtemp(join(tmpdir(), 'archipelia-room-secrets-'));
     const domains = createNodeDomains(dataDir);
     const store = createLobbyStore(domains.domain('lobbies'));
@@ -98,11 +98,9 @@ describe('K4 starting a lobby on a system with no keyring', { tags: ['critical']
     await service.protocol.settle(lobby.id);
     const finished = await (await service.start(lobby.id)).finished;
     expect(finished.failure?.message).not.toContain('cannot keep a secret');
-    const ref = templates[0]?.server.passwordRef ?? '';
-    expect(ref).toMatch(/^lobby-room-/);
-    expect(await secrets.get(ref)).toBeTruthy();
+    expect(templates[0]?.server.passwordRef).toBeUndefined();
     expect(calls).toEqual([]);
-    expect(logs).toEqual([IN_MEMORY_NOTICE]);
+    expect(logs).toEqual([]);
     await rm(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   });
 });

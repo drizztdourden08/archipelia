@@ -68,7 +68,7 @@ const DIRECT_TEXT = {
   },
   password: { title: 'Room password', description: 'Players type it to join the room.', hint: 'Kept in the vault, never in the saved session.' },
   passwordStored: 'A password is stored. Type to replace it.',
-  passwordRemote: 'An Archipelia server makes its own room password and gives it to the players with their files.',
+  passwordRemote: 'An Archipelia room has a password only when you set one. Archipelia gives it to the players with their files.',
 } as const;
 
 export { DIRECT_TEXT, GG_VALUE, LOBBY_PREFIX, PLACE_CAPTION, PLACE_TEXT, REMOTE_TEXT, SSH_PREFIX };

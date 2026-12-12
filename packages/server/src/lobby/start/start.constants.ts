@@ -17,8 +17,6 @@ const NOT_READY_FIX = 'Approve the player or allow the world, or remove that pla
 const OUTPUT_SLOT = /_P(\d+)_(.+)$/;
 const SKIPPED_OUTPUT = /\.archipelago$|_Spoiler\.txt$/;
 
-const PASSWORD_BYTES = 9;
-
 const ENGINE_STAGES = ['rolling', 'worlds', 'items', 'rules', 'fill', 'balance', 'output', 'archive', 'done'];
 
 const GENERATE_SHARE = 0.8;
@@ -33,5 +31,5 @@ const LOOPBACK_PREFIX = '127.';
 
 export {
   ENGINE_STAGES, GENERATE_DISK_BYTES, GENERATE_SHARE, GENERATE_TIMEOUT_MS, HOSTING_FRACTION, LOOPBACK_NAME, LOOPBACK_PREFIX,
-  NOT_READY_FIX, NOT_READY_REASONS, OUTPUT_SLOT, PASSWORD_BYTES, PENDING_REASON, SKIPPED_OUTPUT, STARTABLE_PHASES,
+  NOT_READY_FIX, NOT_READY_REASONS, OUTPUT_SLOT, PENDING_REASON, SKIPPED_OUTPUT, STARTABLE_PHASES,
 };
