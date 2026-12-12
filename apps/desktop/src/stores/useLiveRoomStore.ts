@@ -6,9 +6,12 @@ import { IDLE, LIVE_FAILED, LIVE_LOST, NO_RETRY, TRACKER_TAGS, WRONG_PASSWORD } 
 import { logFailure } from '../hooks/log-failure';
 import { createRetryTimer } from './retry-timer';
 import { watchRoom } from './watch-room';
+import { watchCounts } from './watch-counts';
 import type { LiveRoomState } from './live-room-store.type';
 
 let client: Client | null = null;
+
+let counters: Client[] = [];
 
 let generation = 0;
 
@@ -18,12 +21,12 @@ let tried = 0;
 
 const retryTimer = createRetryTimer();
 
-const loginFirst = async (room: Client, target: LiveRoomTarget, password: string) => {
+const loginFirst = async (room: Client, target: LiveRoomTarget, password: string): Promise<string> => {
   let lastError: unknown = new Error('No address to watch');
   for (const url of target.urls) {
     try {
       await room.login(url, target.slotName, '', { tags: TRACKER_TAGS, password, items: itemsHandlingFlags.minimal, slotData: false });
-      return;
+      return url;
     } catch (error) {
       if (error instanceof LoginError) throw error;
       lastError = error;
@@ -41,6 +44,8 @@ const drop = () => {
   retryTimer.stop();
   client?.socket.disconnect();
   client = null;
+  counters.forEach((room) => room.socket.disconnect());
+  counters = [];
 };
 
 const useLiveRoomStore = createSessionStore<LiveRoomState>((set, get) => {
@@ -79,10 +84,11 @@ const useLiveRoomStore = createSessionStore<LiveRoomState>((set, get) => {
     client = room;
     set(again ? { retrying: true, retryAt: null } : { ...IDLE, sessionId: target.sessionId, phase: 'connecting' });
     try {
-      await loginFirst(room, target, password);
+      const url = await loginFirst(room, target, password);
       if (!current(gen)) return;
       tried = 0;
-      await watchRoom(room, set, () => current(gen), () => later(gen, 'closed', LIVE_LOST, 'The room closed the connection'));
+      await watchRoom(room, set, () => current(gen), () => later(gen, 'closed', LIVE_LOST, 'The room closed the connection'),
+        (players, skip) => watchCounts({ url, password, players, skip, set, current: () => current(gen), track: (counter) => { counters.push(counter); } }));
     } catch (error) {
       room.socket.disconnect();
       if (current(gen)) refused(gen, error, password);

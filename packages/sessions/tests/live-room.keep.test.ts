@@ -103,20 +103,20 @@ describe('K1 checks from the server log', { tags: ['critical'] }, () => {
 });
 
 describe('K1 player rows', { tags: ['critical'] }, () => {
-  test('the watched slot gets exact numbers, the others the log count', () => {
+  test('every watched slot gets exact numbers, an unwatched one the log count', () => {
     const players = [{ team: 0, slot: 1, name: 'Johnny', game: 'ALttP' }, { team: 0, slot: 2, name: 'Marie', game: 'OoT' }];
     const rows = playerRows({
       players,
       statuses: { [statusKey(0, 1)]: 20, [statusKey(0, 2)]: 0 },
-      watched: { team: 0, slot: 1, checked: 142, total: 216 },
+      watched: [{ team: 0, slot: 1, checked: 142, total: 216 }, { team: 0, slot: 2, checked: 7, total: 449 }],
       logChecks: { Johnny: 99, Marie: 88 },
     });
-    expect(rows.map((row) => [row.status, checksLabel(row)])).toEqual([['playing', '142 / 216'], ['offline', '88 checks']]);
+    expect(rows.map((row) => [row.status, checksLabel(row)])).toEqual([['playing', '142 / 216'], ['offline', '7 / 449']]);
     expect(connectedCount(rows)).toBe(1);
   });
 
   test('without live data the planned players show in slot order', () => {
-    const rows = playerRows({ players: roomPlayersOf(session({}).snapshot.players), statuses: {}, watched: null, logChecks: {} });
+    const rows = playerRows({ players: roomPlayersOf(session({}).snapshot.players), statuses: {}, watched: [], logChecks: {} });
     expect(rows.map((row) => [row.name, row.status, checksLabel(row)]))
       .toEqual([['Johnny', 'unknown', 'no checks seen'], ['Marie', 'unknown', 'no checks seen']]);
   });
