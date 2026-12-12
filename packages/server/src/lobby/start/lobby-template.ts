@@ -16,7 +16,7 @@ const lobbyTemplate = async (ctx: LobbyContext, lobby: Lobby, players: Participa
   name: lobby.name,
   players: await Promise.all(players.map((player, index) => playerOf(ctx, lobby, player, index))),
   generator: lobby.options.generator,
-  server: { ...lobby.options.server, passwordRef: roomPassword(lobby) },
+  server: { ...lobby.options.server, passwordRef: roomPassword(lobby.options.server) },
   host: lobby.options.room,
   updatedAt: ctx.now(),
 });

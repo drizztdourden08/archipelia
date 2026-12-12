@@ -1,6 +1,5 @@
 /* @layer core @kind logic */
-import type { Lobby } from '@archipelia/model';
 
-const roomPassword = (lobby: Lobby): string | undefined => lobby.options.server.passwordRef || undefined;
+const roomPassword = ({ passwordRef }: { readonly passwordRef?: string }): string | undefined => (passwordRef === '' ? undefined : passwordRef);
 
 export { roomPassword };
