@@ -36,8 +36,6 @@ type SpoilerGroupsProps = {
   emptyLabel: string;
 };
 
-type SpoilerBatch = { key: string; rows: readonly SpoilerRowData[] };
-
 export type {
-  SpoilerBatch, SpoilerCount, SpoilerCountKey, SpoilerGroup, SpoilerGroupsProps, SpoilerMark, SpoilerRowData, SpoilerTone, SpoilerView,
+  SpoilerCount, SpoilerCountKey, SpoilerGroup, SpoilerGroupsProps, SpoilerMark, SpoilerRowData, SpoilerTone, SpoilerView,
 };
