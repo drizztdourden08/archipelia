@@ -1,6 +1,6 @@
 /* @layer renderer-app @kind logic */
 import type { SpoilerGroup } from '@archipelia/design';
-import { SHARED_AREA } from '../SpoilerWidget.constants';
+import { SHARED_AREA } from '@archipelia/sessions/areas';
 import type { SpoilerEntry } from '../SpoilerWidget.type';
 import { countsOf } from './counts-of';
 import { rowOf } from './row-of';

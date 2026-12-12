@@ -1,5 +1,5 @@
-/* @layer renderer-app @kind logic */
-import { SHARED_AREA } from '../SpoilerWidget.constants';
+/* @layer core @kind logic */
+import { SHARED_AREA } from './areas.constants';
 
 const sharedLength = (members: readonly (readonly string[])[]): number => {
   const first = members[0] ?? [];

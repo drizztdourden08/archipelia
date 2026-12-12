@@ -1,6 +1,7 @@
 /* @layer core @kind logic */
 import type { TrackerLocation, TrackerTable } from '@archipelia/model';
 import { classOfFlags } from '../spoiler/class-of-flags';
+import { regionsOf } from './regions-of';
 import { idSetsOf } from './id-sets-of';
 import type { TrackerRoom, TrackerRow, TrackerState } from './tracker.type';
 
@@ -17,12 +18,13 @@ const trackerRows = (table: TrackerTable, room: TrackerRoom): TrackerRow[] => {
   const nameOf = (slot: number) => names.get(slot) ?? `Slot ${slot}`;
   const checked = idSetsOf(room.checked);
   const reach = table.logic === 'ready' && room.reach ? idSetsOf(room.reach) : null;
+  const regions = regionsOf(table);
   return table.locations.map((location) => ({
     key: `${location.slot}:${location.id}`,
     slot: location.slot,
     finder: nameOf(location.slot),
     location: location.name,
-    region: location.region,
+    region: regions.get(`${location.slot}:${location.id}`) ?? location.region,
     sphere: location.sphere,
     item: location.item,
     receiver: nameOf(location.receiver),

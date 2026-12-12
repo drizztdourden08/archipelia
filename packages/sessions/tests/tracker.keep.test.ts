@@ -77,3 +77,18 @@ describe('tracker inputs', { tags: ['critical'] }, () => {
     expect(slotIdsOf('nope')).toEqual([]);
   });
 });
+
+describe('tracker regions', { tags: ['critical'] }, () => {
+  test('a slot with one generic region is grouped by the area of each location name', () => {
+    const table: TrackerTable = {
+      logic: 'unavailable',
+      detail: null,
+      slots: [{ slot: 1, name: 'Johnny', game: 'Ocarina of Time', player: true }],
+      locations: ['Deku Tree Map Chest', 'Deku Tree Compass Chest', 'Song from Impa'].map((name, index) => (
+        { slot: 1, id: index, name, region: 'Menu', sphere: null, item: 'Rupees', receiver: 1, flags: 0 }
+      )),
+    };
+    const rows = trackerRows(table, { checked: [], reach: null });
+    expect(rows.map((row) => row.region)).toEqual(['Deku Tree', 'Deku Tree', 'Menu']);
+  });
+});
