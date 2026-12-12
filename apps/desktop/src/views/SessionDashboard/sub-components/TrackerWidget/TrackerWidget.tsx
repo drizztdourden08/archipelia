@@ -10,8 +10,8 @@ import type { TrackerWidgetProps } from './TrackerWidget.type';
 
 const TrackerWidget = ({ session, lines }: TrackerWidgetProps) => {
   const { checked } = useLiveRoom(session, lines);
-  const { state, table, failed, retry, tab, player, players, filters, sections } = useTrackerBoard(session.id, checked);
-  if (!table) return <TextState failed={failed} loadingLabel="Opening the tracker" onRetry={retry} />;
+  const { state, logic, table, failed, retry, tab, player, players, filters, sections } = useTrackerBoard(session.id, checked);
+  if (!table || !logic) return <TextState failed={failed} loadingLabel="Opening the tracker" onRetry={retry} />;
   return (
     <CheckTracker
       filters={filters}
@@ -32,7 +32,7 @@ const TrackerWidget = ({ session, lines }: TrackerWidgetProps) => {
       onFoldedChange={state.setFolded}
       selected={state.selected}
       onSelectedChange={state.setSelected}
-      note={trackerNoteOf(table.logic, checked.length > 0, table.detail)}
+      note={trackerNoteOf(logic, checked.length > 0, table.detail)}
       emptyLabel={EMPTY_LABEL}
     />
   );

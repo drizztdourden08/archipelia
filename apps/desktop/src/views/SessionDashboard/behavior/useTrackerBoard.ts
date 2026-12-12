@@ -19,7 +19,8 @@ const useTrackerBoard = (sessionId: string, checked: readonly TrackerSlotIds[]) 
   const filters = useMemo(() => trackerFiltersOf(countRows(mine), withReach), [mine, withReach]);
   const shown = useMemo(() => searchRows(filterRows(mine, tab), state.query), [mine, tab, state.query]);
   const sections = useMemo(() => trackerSectionsOf(mine, shown, state.by, withReach), [mine, shown, state.by, withReach]);
-  return { state, table, failed, retry, tab, player, players, filters, sections };
+  const logic = table?.logic === 'ready' && !withReach ? 'pending' : table?.logic;
+  return { state, logic, table, failed, retry, tab, player, players, filters, sections };
 };
 
 export { useTrackerBoard };
