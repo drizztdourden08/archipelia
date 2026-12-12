@@ -13,6 +13,8 @@ type PlayerStatusRowProps = {
   statusTone: StatusTone;
   checks: string;
   progress: { value: number; max: number } | null;
+  available?: number;
+  art?: string;
   goal?: PlayerStatusGoal;
   warning?: string | undefined;
   menu?: ReactNode;

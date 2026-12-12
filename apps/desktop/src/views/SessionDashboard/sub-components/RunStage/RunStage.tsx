@@ -1,10 +1,10 @@
 /* @layer renderer-app @kind component */
 import { ErrorCallout } from '@archipelia/design';
-import { hostLabel } from '@archipelia/model';
 import { useLoggedFailure } from '../../../../hooks/useLoggedFailure';
 import { canStop } from '../../behavior/can-stop';
 import { runCodes } from '../../behavior/run-codes';
 import { runConfig } from '../../behavior/run-config';
+import { runMeta } from '../../behavior/run-meta';
 import { useLiveRoom } from '../../behavior/useLiveRoom';
 import { useSessionDashboard } from '../../behavior/useSessionDashboard';
 import { FAILURE } from '../../SessionDashboard.constants';
@@ -24,17 +24,9 @@ const RunStage = ({ sessionId, children }: RunStageProps) => {
   const { snapshot } = session;
   return children({
     title: snapshot.name,
-    chips: (
-      <RunChips
-        status={session.status}
-        job={board.progress}
-        place={hostLabel(snapshot.host)}
-        lan={snapshot.lan === true}
-        count={live.players.length || snapshot.players.length}
-        uptime={board.uptime}
-      />
-    ),
-    actions: <RunActions address={board.address} stoppable={canStop(session.status)} onStop={board.stopSession} />,
+    chips: <RunChips status={session.status} job={board.progress} />,
+    meta: runMeta(live.players.length || snapshot.players.length, board.uptime),
+    actions: <RunActions stoppable={canStop(session.status)} onStop={board.stopSession} />,
     codes: runCodes(session),
     config: runConfig(snapshot),
     children: (

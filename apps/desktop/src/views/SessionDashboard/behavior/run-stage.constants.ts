@@ -8,7 +8,6 @@ const RUN_STAGE_TEXT = {
   up: 'Up',
   seed: 'Seed',
   copySeed: 'Copy seed',
-  copyAddress: 'Copy address',
   stop: 'Stop',
   config: 'Config',
   locked: 'Locked while running',

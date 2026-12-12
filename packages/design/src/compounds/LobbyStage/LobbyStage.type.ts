@@ -1,7 +1,12 @@
 /* @layer renderer-app @kind types */
 import type { ReactNode } from 'react';
+import type { IconName } from '@drizztdourden08/tessera/primitives';
 
-type LobbyStageCode = { label: string; value: string; copyLabel?: string };
+type LobbyStageCode = { section: string; label: string; value: string; copyLabel?: string; icon?: IconName };
+
+type CodeGroup = { section: string; codes: LobbyStageCode[] };
+
+type LobbyStageMeta = { icon: IconName; text: string };
 
 type LobbyStageFact = { label: string; value: string };
 
@@ -19,6 +24,7 @@ type LobbyStageConfig = {
 type LobbyStageProps = {
   title: string;
   chips?: ReactNode;
+  meta?: readonly LobbyStageMeta[];
   actions?: ReactNode;
   codes?: readonly LobbyStageCode[];
   note?: ReactNode;
@@ -26,4 +32,4 @@ type LobbyStageProps = {
   children: ReactNode;
 };
 
-export type { LobbyStageCode, LobbyStageConfig, LobbyStageFact, LobbyStageGames, LobbyStageProps };
+export type { CodeGroup, LobbyStageCode, LobbyStageConfig, LobbyStageFact, LobbyStageGames, LobbyStageMeta, LobbyStageProps };

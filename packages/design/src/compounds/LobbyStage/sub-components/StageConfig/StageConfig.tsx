@@ -1,14 +1,13 @@
 /* @layer renderer-app @kind component */
-import { Box, Flex, Icon, Text } from '@drizztdourden08/tessera/primitives';
+import { Box, Flex, Text } from '@drizztdourden08/tessera/primitives';
 import type { StageConfigProps } from './StageConfig.type';
 import { StageEdit } from '../StageEdit';
 import { StageGames } from '../StageGames';
+import { StageSection } from '../StageSection';
 
 const StageConfig = ({ label, facts, games, editLabel, onEdit, locked }: StageConfigProps) => (
-  <Flex as="footer" className="lobby-stage__config" gap="sm" align="center" wrap>
-    <Icon name="sliders-horizontal" />
-    <Text as="span" variant="overline" tone="dim">{label}</Text>
-    <Flex as="dl" className="lobby-stage__facts" gap="md" align="center" wrap>
+  <StageSection title={label}>
+    <Flex as="dl" className="lobby-stage__facts" direction="column" gap="xs">
       {facts.map((fact) => (
         <Box key={fact.label} className="lobby-stage__fact">
           <Text as="dt" variant="caption" tone="dim">{fact.label}</Text>
@@ -18,7 +17,7 @@ const StageConfig = ({ label, facts, games, editLabel, onEdit, locked }: StageCo
       {games && <StageGames {...games} />}
     </Flex>
     <StageEdit editLabel={editLabel} onEdit={onEdit} locked={locked} />
-  </Flex>
+  </StageSection>
 );
 
 export { StageConfig };

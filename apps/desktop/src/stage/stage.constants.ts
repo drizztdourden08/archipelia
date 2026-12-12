@@ -34,6 +34,7 @@ const RUN_STATUS: Record<SessionStatus, RunStatusView> = {
 };
 
 const NETWORK_CODE_TEXT = {
+  section: 'Connect',
   host: 'Host',
   hostCopy: 'Copy host',
   ip: 'IP',

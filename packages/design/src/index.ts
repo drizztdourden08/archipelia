@@ -27,7 +27,7 @@ export { LobbySeat } from './compounds/LobbySeat';
 export type { LobbySeatAction, LobbySeatProps, LobbySeatSide, LobbySeatSideValue, LobbySeatState, LobbySeatStatus, LobbySeatTone } from './compounds/LobbySeat';
 export { LobbySeatGrid } from './compounds/LobbySeatGrid';
 export { LobbyStage } from './compounds/LobbyStage';
-export type { LobbyStageCode, LobbyStageConfig, LobbyStageFact, LobbyStageGames, LobbyStageProps } from './compounds/LobbyStage';
+export type { LobbyStageCode, LobbyStageConfig, LobbyStageFact, LobbyStageGames, LobbyStageMeta, LobbyStageProps } from './compounds/LobbyStage';
 export { OptionControl, coercePresetValues, hintOf, isChangedValue, isLoose } from './compounds/OptionControl';
 export type { CoercedValues } from './compounds/OptionControl';
 export { PlayerStatusRow } from './compounds/PlayerStatusRow';

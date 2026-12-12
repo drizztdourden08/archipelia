@@ -8,13 +8,13 @@ import { splitAddress } from '../../../lobbies/split-address';
 import { networkCodes } from '../../../stage';
 import { LOBBY_SCREEN } from '../SessionLobby.constants';
 
-const lobbyCodes = (lobby: AdminLobby | undefined, place: ServerPlace): LobbyStageCode[] => {
+const lobbyCodes = (lobby: AdminLobby | undefined, place: ServerPlace, lan: boolean): LobbyStageCode[] => {
   if (!lobby) return [];
   const { room } = lobby;
   const where = splitAddress(place.address);
   return [
-    { label: LOBBY_SCREEN.code, value: formatLobbyCode(lobby.code) ?? lobby.code, copyLabel: LOBBY_SCREEN.codeCopy },
-    ...networkCodes({ host: place.label, ip: where?.ip, port: where?.port }, room?.state === 'hosting' ? addressText(room.host, room.port) : null),
+    { section: LOBBY_SCREEN.code, label: LOBBY_SCREEN.code, value: formatLobbyCode(lobby.code) ?? lobby.code, copyLabel: LOBBY_SCREEN.codeCopy },
+    ...networkCodes({ host: place.label, ip: where?.ip, port: where?.port, lan }, room?.state === 'hosting' ? addressText(room.host, room.port) : null),
   ];
 };
 
