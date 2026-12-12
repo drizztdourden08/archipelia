@@ -2,7 +2,7 @@
 import type { ComponentUsage } from '@drizztdourden08/tessera';
 
 const usage = {
-  job: 'The live checks of a room as picture cards or compact rows, grouped in sections with a banner each, with status tiles, player chips, search, and a detail panel for the check picked.',
+  job: 'The live checks of a room as cards or compact rows, grouped in sections with a progress banner each, with status tiles, player chips, search, and a detail panel for the check picked.',
   useWhen: [
     'The tracker of a running room, where every check shows at once with its state.',
   ],
@@ -13,7 +13,7 @@ const usage = {
   rules: [
     'Pass filters as the big tiles with a count each, and filter as the key of the one that is on; pass players with the checks they can reach now, and player as their key, or an empty text for everyone.',
     'Pass sections already grouped and filtered: the counts of a section cover all its checks, while checks holds only the ones to show, and a section with none is left out.',
-    'Pass art as a picture address for each check and each section; a section without art gets a plain banner.',
+    'Nothing here depends on one game: a card shows the item, its type, the place, the players and the state, which every game gives.',
     'Every section is open until its key is in folded; a press on a banner calls onFoldedChange.',
     'No detail shows until a check is picked; a second press on it, the close button or Escape calls onSelectedChange with an empty text.',
     'The component is one layout that follows the width of its box: from 760 px it shows the detail beside the list, below that as a sheet at the bottom.',
@@ -25,7 +25,7 @@ const usage = {
     'The detail is a complementary region with a close button.',
   ],
   tree: {
-    path: ['data', 'the live checks of a room as picture cards'],
+    path: ['data', 'the live checks of a room as cards'],
     rule: 'The live tracker of a running room.',
   },
   example: `import { CheckTracker } from '@archipelia/design';

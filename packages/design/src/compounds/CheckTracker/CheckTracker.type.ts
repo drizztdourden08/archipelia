@@ -20,7 +20,6 @@ type Check = {
   finder: string;
   receiver?: string;
   state: CheckState;
-  art: string;
   stateText: string;
 };
 
@@ -33,7 +32,6 @@ type CheckGroupOption = { value: string; label: string };
 type CheckSection = {
   key: string;
   label: string;
-  art?: string;
   checked: number;
   total: number;
   available?: number;
@@ -67,5 +65,5 @@ type CheckTrackerProps = {
 type CheckItemProps = { check: Check; selected: boolean; onPick: (id: string) => void };
 
 export type {
-  Check, CheckItemProps, CheckFilter, CheckGroupOption, CheckPlayer, CheckSection, CheckState, CheckTone, CheckTrackerProps, CheckView,
+  Check, CheckClass, CheckItemProps, CheckFilter, CheckGroupOption, CheckPlayer, CheckSection, CheckState, CheckTone, CheckTrackerProps, CheckView,
 };

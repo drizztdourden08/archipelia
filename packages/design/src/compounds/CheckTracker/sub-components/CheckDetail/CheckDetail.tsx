@@ -1,7 +1,9 @@
 /* @layer renderer-app @kind component */
-import { Box, Icon, Image, Pressable, Text } from '@drizztdourden08/tessera/primitives';
+import { Box, Icon, Pressable, Text } from '@drizztdourden08/tessera/primitives';
 import { detailRowsOf } from '../../behavior/detail-rows-of';
 import { TRACKER_TEXT } from '../../CheckTracker.constants';
+import { ClassTag } from '../ClassTag';
+import { PlayerRoute } from '../PlayerRoute';
 import type { CheckDetailProps } from './CheckDetail.type';
 
 const CheckDetail = ({ check, onClose }: CheckDetailProps) => (
@@ -9,11 +11,10 @@ const CheckDetail = ({ check, onClose }: CheckDetailProps) => (
     <Pressable className="check-detail__close" aria-label={TRACKER_TEXT.close} onClick={onClose}>
       <Icon name="x" size={14} />
     </Pressable>
-    <Box className="check-detail__big">
-      <Image className="check-detail__pic" src={check.art} alt="" fit="contain" placeholder="none" decoding="async" />
-    </Box>
+    <ClassTag itemClass={check.itemClass} />
     <Text as="h2" className="check-detail__title">{check.item}</Text>
     <Text as="span" className="check-detail__now">{check.stateText}</Text>
+    <PlayerRoute finder={check.finder} receiver={check.receiver} />
     <Box as="dl" className="check-detail__facts">
       {detailRowsOf(check).map(([label, value]) => (
         <Box key={label} className="check-detail__fact">

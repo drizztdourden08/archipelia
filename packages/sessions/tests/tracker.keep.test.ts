@@ -1,8 +1,7 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
 import type { TrackerLogic, TrackerTable } from '@archipelia/model';
-import { areaArtOf, countRows, filterRows, groupRows, itemArtOf, placeOf, seedOfLog, slotIdsOf, slotProgress, trackerFileOf, trackerRows } from '../src/tracker';
-import { areaNameOf } from '../src/tracker/area-name-of';
+import { countRows, filterRows, groupRows, placeOf, seedOfLog, slotIdsOf, slotProgress, trackerFileOf, trackerRows } from '../src/tracker';
 
 const tableOf = (logic: TrackerLogic): TrackerTable => ({
   logic,
@@ -84,50 +83,20 @@ describe('tracker regions', { tags: ['critical'] }, () => {
     const table: TrackerTable = {
       logic: 'unavailable',
       detail: null,
-      slots: [{ slot: 1, name: 'Johnny', game: 'OOTRR', player: true }],
-      locations: ['Deku Tree Map Chest', 'Deku Theater Skull Mask', 'DMC Chest', 'Morpha', 'Ice Cavern Map Chest', 'Ice Cavern Compass Chest', 'Pocket'].map((name, index) => (
+      slots: [{ slot: 1, name: 'Johnny', game: 'Ocarina of Time', player: true }],
+      locations: ['Deku Tree Map Chest', 'Deku Tree Compass Chest', 'Song from Impa'].map((name, index) => (
         { slot: 1, id: index, name, region: 'Menu', sphere: null, item: 'Rupees', receiver: 1, flags: 0 }
       )),
     };
     const rows = trackerRows(table, { checked: [], reach: null });
-    expect(rows.map((row) => row.region)).toEqual(['Deku Tree', 'Lost Woods', 'Death Mountain Crater', 'Water Temple', 'Ice Cavern', 'Ice Cavern', 'Menu']);
+    expect(rows.map((row) => row.region)).toEqual(['Deku Tree', 'Deku Tree', null]);
   });
 });
 
-describe('tracker names and pictures', { tags: ['critical'] }, () => {
-  test('an item picks a picture by the start of a word, the specific before the general', () => {
-    expect(itemArtOf('Boss Key (Forest Temple)')).toBe('boss-key');
-    expect(itemArtOf('Small Key (Fire Temple)')).toBe('key');
-    expect(itemArtOf('Bombchus (10)')).toBe('bomb');
-    expect(itemArtOf('Fairy Slingshot')).toBe('slingshot');
-    expect(itemArtOf('Progressive Bow')).toBe('bow');
-    expect(itemArtOf('Rainbow Bridge')).toBe('chest');
-    expect(itemArtOf('Hover Boots')).toBe('boots');
-  });
-
-  test('rupees pick a gem by amount', () => {
-    expect(['Rupee (1)', 'Rupees (5)', 'Rupees (20)', 'Rupees (50)', 'Rupees (100)', 'Rupees (200)', 'Rupees (500)'].map(itemArtOf)).toEqual([
-      'gem', 'gem-blue', 'gem-red', 'gem-purple', 'gem-silver', 'gem-gold', 'gem-gold',
-    ]);
-  });
-
-  test('an area picks a picture, the temples first', () => {
-    expect(areaArtOf('Forest Temple')).toBe('forest');
-    expect(areaArtOf('Fire Temple')).toBe('volcano');
-    expect(areaArtOf('Ice Cavern')).toBe('ice');
-    expect(areaArtOf('Temple of Time')).toBe('temple');
-    expect(areaArtOf('Dodongos Cavern')).toBe('dungeon');
-  });
-
-  test('short Ocarina of Time areas read in full and other names stay', () => {
-    expect(areaNameOf('DMC')).toBe('Death Mountain Crater');
-    expect(areaNameOf('Queen')).toBe('Deku Tree');
-    expect(areaNameOf('Light World')).toBe('Light World');
-  });
-
+describe('tracker names', { tags: ['critical'] }, () => {
   test('a place drops its area prefix and is never empty', () => {
     expect(placeOf('Deku Tree Map Chest', 'Deku Tree')).toBe('Map Chest');
-    expect(placeOf('KF Kokiri Sword Chest', 'Kokiri Forest')).toBe('Kokiri Sword Chest');
+    expect(placeOf('KF Kokiri Sword Chest', 'KF')).toBe('Kokiri Sword Chest');
     expect(placeOf('Link House - Chest', 'Link House')).toBe('Chest');
     expect(placeOf('Sanctuary', 'Sanctuary')).toBe('Sanctuary');
     expect(placeOf('Song from Impa', null)).toBe('Song from Impa');

@@ -22,7 +22,7 @@ const trackerRows = (table: TrackerTable, room: TrackerRoom): TrackerRow[] => {
     slot: location.slot,
     finder: nameOf(location.slot),
     location: location.name,
-    region: regions.get(`${location.slot}:${location.id}`) ?? location.region,
+    region: regions.get(`${location.slot}:${location.id}`) ?? null,
     sphere: location.sphere,
     item: location.item,
     receiver: nameOf(location.receiver),

@@ -1,7 +1,6 @@
 /* @layer renderer-app @kind component */
 import { useMemo } from 'react';
-import type { KeyboardEvent } from 'react';
-import { Box, Text } from '@drizztdourden08/tessera/primitives';
+import { Box, Text, useEscapeStack } from '@drizztdourden08/tessera/primitives';
 import { checkIn } from './behavior/check-in';
 import { PlayerTints } from './behavior/player-tints';
 import { toggledOf } from './behavior/toggled-of';
@@ -17,14 +16,11 @@ const CheckTracker = (props: CheckTrackerProps) => {
   const { players, sections, folded, onFoldedChange, selected, onSelectedChange, view, note, emptyLabel } = props;
   const open = checkIn(sections, selected);
   const names = useMemo(() => players.map(({ name }) => name), [players]);
-  const closeOnEscape = (event: KeyboardEvent) => {
-    if (event.key !== 'Escape' || !open) return;
-    event.preventDefault();
-    onSelectedChange('');
-  };
+  const close = () => onSelectedChange('');
+  useEscapeStack({ level: 'screen', active: open !== undefined, onEscape: close });
   return (
     <PlayerTints.Provider value={names}>
-      <Box className="check-tracker" onKeyDown={closeOnEscape}>
+      <Box className="check-tracker">
         <Box className="check-tracker__main">
           <Box className="check-tracker__head">
             <StatusFilters filters={props.filters} active={props.filter} onChange={props.onFilterChange} />
@@ -55,7 +51,7 @@ const CheckTracker = (props: CheckTrackerProps) => {
             ))}
           </Box>
         </Box>
-        {open && <CheckDetail key={open.id} check={open} onClose={() => onSelectedChange('')} />}
+        {open && <CheckDetail key={open.id} check={open} onClose={close} />}
       </Box>
     </PlayerTints.Provider>
   );

@@ -43,7 +43,7 @@ const APP_TREE = [
       'a game in the store': null,
       'a player of a live room': null,
       'a hint in a live room': null,
-      'the live checks of a room as picture cards': null,
+      'the live checks of a room as cards': null,
       'a saved session': null,
       'a seat of a session lobby': null,
       'the seats of a session lobby': null,

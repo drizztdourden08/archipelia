@@ -1,8 +1,7 @@
 /* @layer renderer-app @kind logic */
 import type { CheckSection } from '@archipelia/design';
-import { areaArtOf, countRows, groupRows } from '@archipelia/sessions/tracker';
+import { countRows, groupRows } from '@archipelia/sessions/tracker';
 import type { TrackerGroupBy, TrackerRow } from '@archipelia/sessions/tracker';
-import { trackerArtUrlOf } from './tracker-art-url-of';
 import { trackerCheckOf } from './tracker-check-of';
 
 const trackerSectionsOf = (all: readonly TrackerRow[], shown: readonly TrackerRow[], by: TrackerGroupBy, reach: boolean): CheckSection[] => {
@@ -12,7 +11,6 @@ const trackerSectionsOf = (all: readonly TrackerRow[], shown: readonly TrackerRo
     return {
       key,
       label,
-      art: by === 'region' ? trackerArtUrlOf('areas', areaArtOf(label)) : undefined,
       checked: counts.checked,
       total: counts.total,
       available: reach ? counts.available : undefined,
