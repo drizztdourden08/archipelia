@@ -21,6 +21,7 @@
     "lint": "tsc --noEmit && eslint ."
   },
   "devDependencies": {
+    "archipelia": "workspace:*",
     "@drizztdourden08/brock-lint-config": "^0.124.8",
     "@sigstore/mock": "catalog:",
     "@sigstore/sign": "catalog:",
@@ -36,7 +37,6 @@
     "@sigstore/protobuf-specs": "catalog:",
     "@sigstore/tuf": "catalog:",
     "@sigstore/verify": "catalog:",
-    "archipelia": "workspace:*",
     "fflate": "catalog:"
   }
 }

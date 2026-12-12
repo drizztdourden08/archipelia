@@ -627,9 +627,6 @@ importers:
       '@sigstore/verify':
         specifier: 'catalog:'
         version: 4.1.2
-      archipelia:
-        specifier: workspace:*
-        version: link:../..
       fflate:
         specifier: 'catalog:'
         version: 0.8.3
@@ -649,6 +646,9 @@ importers:
       ajv:
         specifier: 'catalog:'
         version: 8.20.0
+      archipelia:
+        specifier: workspace:*
+        version: link:../..
       eslint:
         specifier: 'catalog:'
         version: 10.11.0(jiti@2.7.0)
