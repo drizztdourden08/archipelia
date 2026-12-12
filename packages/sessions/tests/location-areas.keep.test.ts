@@ -25,3 +25,10 @@ test('K1 locations without a dash or colon fall into areas by the first words th
   expect(areas.get('Hyrule Castle - Boss')).toBe('Hyrule Castle');
   expect(areas.get('Song from Impa')).toBeNull();
 });
+
+test('K2 one odd place does not shorten the name of a whole area', { tags: ['critical'] }, () => {
+  const rooms = ['Map', 'Compass', 'Slingshot', 'Basement', 'Lobby'].map((room) => `Deku Tree ${room} Chest`);
+  const areas = locationAreasOf([...rooms, 'Deku Theater Skull Mask']);
+  expect(areas.get('Deku Tree Map Chest')).toBe('Deku Tree');
+  expect(areas.get('Deku Theater Skull Mask')).toBe('Deku');
+});

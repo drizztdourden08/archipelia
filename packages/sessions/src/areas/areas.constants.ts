@@ -3,4 +3,6 @@ const AREA_SPLIT = /^(.+?)(?: - |: )(.+)$/;
 
 const SHARED_AREA = 2;
 
-export { AREA_SPLIT, SHARED_AREA };
+const MAIN_SHARE = 0.8;
+
+export { AREA_SPLIT, MAIN_SHARE, SHARED_AREA };
