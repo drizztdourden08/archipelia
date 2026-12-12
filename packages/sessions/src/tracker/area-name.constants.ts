@@ -1,7 +1,9 @@
 /* @layer core @kind config */
-const OOT_GAME = 'Ocarina of Time';
+const OOT_GAMES: ReadonlySet<string> = new Set(['Ocarina of Time', 'OOTRR']);
 
 const AREA_NAMES: ReadonlyMap<string, string> = new Map([
+  ['Deku Theater', 'Lost Woods'],
+  ['Deku', 'Deku Tree'],
   ['KF', 'Kokiri Forest'],
   ['LW', 'Lost Woods'],
   ['SFM', 'Sacred Forest Meadow'],
@@ -41,4 +43,4 @@ const SHORT_CODE = /^(?:[A-Z]{2,3}|Kak|ToT)$/;
 
 const PLACE_SEPARATOR = /^[\s:-]+/;
 
-export { AREA_NAMES, OOT_GAME, PLACE_SEPARATOR, SHORT_CODE };
+export { AREA_NAMES, OOT_GAMES, PLACE_SEPARATOR, SHORT_CODE };

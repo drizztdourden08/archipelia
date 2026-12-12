@@ -40,6 +40,6 @@ const TRACKER_TEXT = {
 
 const DETAIL_LABEL = { where: 'Where', area: 'Area', sphere: 'Sphere', found: 'Found by', goes: 'Goes to' } as const;
 
-const AVATAR_TINTS = ['violet', 'blue', 'teal', 'green', 'amber', 'orange', 'rose', 'pink', 'cyan', 'lime'] as const;
+const AVATAR_TINTS = ['amber', 'teal', 'rose', 'blue', 'lime', 'orange', 'pink', 'green', 'cyan', 'violet'] as const;
 
 export { AVATAR_TINTS, CHECK_FIELDS, DETAIL_LABEL, STATE_ICON, STATE_LABEL, TRACKER_TEXT, VIEW_OPTIONS };

@@ -14,7 +14,7 @@ const tableOf = (logic: TrackerLogic): TrackerTable => ({
   locations: [
     { slot: 1, id: 10, name: 'Link House', region: 'Light World', sphere: 1, item: 'Hookshot', receiver: 2, flags: 1 },
     { slot: 1, id: 11, name: 'Sanctuary', region: 'Light World', sphere: 2, item: 'Rupees', receiver: 1, flags: 0 },
-    { slot: 2, id: 20, name: 'Deku Tree', region: null, sphere: null, item: 'Bomb Trap', receiver: 1, flags: 4 },
+    { slot: 2, id: 20, name: 'Links Pocket', region: null, sphere: null, item: 'Bomb Trap', receiver: 1, flags: 4 },
   ],
 });
 
@@ -84,13 +84,13 @@ describe('tracker regions', { tags: ['critical'] }, () => {
     const table: TrackerTable = {
       logic: 'unavailable',
       detail: null,
-      slots: [{ slot: 1, name: 'Johnny', game: 'Ocarina of Time', player: true }],
-      locations: ['Deku Tree Map Chest', 'Deku Tree Compass Chest', 'Song from Impa'].map((name, index) => (
+      slots: [{ slot: 1, name: 'Johnny', game: 'OOTRR', player: true }],
+      locations: ['Deku Tree Map Chest', 'Deku Theater Skull Mask', 'DMC Chest', 'Morpha', 'Ice Cavern Map Chest', 'Ice Cavern Compass Chest', 'Pocket'].map((name, index) => (
         { slot: 1, id: index, name, region: 'Menu', sphere: null, item: 'Rupees', receiver: 1, flags: 0 }
       )),
     };
     const rows = trackerRows(table, { checked: [], reach: null });
-    expect(rows.map((row) => row.region)).toEqual(['Deku Tree', 'Deku Tree', 'Menu']);
+    expect(rows.map((row) => row.region)).toEqual(['Deku Tree', 'Lost Woods', 'Death Mountain Crater', 'Water Temple', 'Ice Cavern', 'Ice Cavern', 'Menu']);
   });
 });
 

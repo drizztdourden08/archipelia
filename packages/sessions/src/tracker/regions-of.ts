@@ -1,11 +1,8 @@
 /* @layer core @kind logic */
 import type { TrackerLocation, TrackerTable } from '@archipelia/model';
 import { locationAreasOf } from '../areas';
-import { areaNameOf } from './area-name-of';
-import { OOT_GAME } from './area-name.constants';
-
-const readableOf = (area: string | null | undefined, readable: boolean): string | null | undefined =>
-  (readable && area ? areaNameOf(area) : area);
+import { OOT_GAMES } from './area-name.constants';
+import { ootAreaOf } from './oot-area-of';
 
 const regionsOf = (table: TrackerTable): Map<string, string | null> => {
   const games = new Map(table.slots.map(({ slot, game }) => [slot, game]));
@@ -15,8 +12,11 @@ const regionsOf = (table: TrackerTable): Map<string, string | null> => {
   bySlot.forEach((locations, slot) => {
     const generic = new Set(locations.map(({ region }) => region)).size <= 1;
     const areas = generic ? locationAreasOf(locations.map(({ name }) => name)) : null;
-    const readable = games.get(slot) === OOT_GAME;
-    locations.forEach(({ id, name, region }) => regions.set(`${slot}:${id}`, readableOf(areas?.get(name), readable) ?? region));
+    const readable = OOT_GAMES.has(games.get(slot) ?? '');
+    locations.forEach(({ id, name, region }) => {
+      const area = areas?.get(name) ?? null;
+      regions.set(`${slot}:${id}`, (areas && readable ? ootAreaOf(name, area) : area) ?? region);
+    });
   });
   return regions;
 };
