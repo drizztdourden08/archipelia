@@ -1,8 +1,8 @@
 /* @layer core @kind logic */
 import type { ChildProcess } from 'node:child_process';
-import type { Endpoint } from '@archipelia/model';
 import { spawnPython } from '@archipelia/engine';
 import { once } from 'node:events';
+import { clearSavedPassword } from './clear-saved-password';
 import { createLogHub } from './log-hub';
 import type { LogHub } from './log-hub.type';
 import { ALL_INTERFACES } from '../servers/host-binding.constants';
@@ -13,13 +13,13 @@ import { removeSessionSettings } from './remove-session-settings';
 import { writeSessionSettings } from './write-session-settings';
 import { serverArgs } from './server-args';
 
-const waitForHosting = (child: ChildProcess, hub: LogHub, advertiseHost: string) =>
-  new Promise<Endpoint>((resolve, reject) => {
+const waitForHosting = (child: ChildProcess, hub: LogHub) =>
+  new Promise<{ port: number; locked: boolean }>((resolve, reject) => {
     const off = hub.subscribe(({ text }) => {
       const match = text.match(HOSTING);
       if (!match) return;
       off();
-      resolve({ host: advertiseHost, port: Number(match[1]) });
+      resolve({ port: Number(match[1]), locked: Boolean(match[2]) });
     });
     child.once('exit', (code) => reject(new Error(`MultiServer exited with code ${code} before hosting`)));
     child.once('error', reject);
@@ -35,7 +35,9 @@ const createLocalHost = ({ runtime, port, bindHost = ALL_INTERFACES, advertiseHo
     const args = [runtime.multiServer, seedFile, ...serverArgs(server, port, bindHost)];
     child = spawnPython(runtime, { args, cwd: sessionDir, onLine: hub.push, keepStdin: true, signal });
     try {
-      return await waitForHosting(child, hub, advertiseHost);
+      const { port: openPort, locked } = await waitForHosting(child, hub);
+      if (locked && !password) await clearSavedPassword(child, hub);
+      return { host: advertiseHost, port: openPort };
     } finally {
       await removeSessionSettings(sessionDir);
     }
