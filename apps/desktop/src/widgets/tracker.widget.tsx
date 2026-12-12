@@ -8,7 +8,7 @@ const meta: WidgetMeta = {
   order: 9,
   icon: 'list-checks',
   context: 'session',
-  defaultOpen: false,
+  defaultOpen: true,
   defaultVisibility: 'context-only',
   fill: true,
   padding: 'none',
