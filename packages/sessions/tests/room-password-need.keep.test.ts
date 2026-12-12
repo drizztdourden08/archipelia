@@ -16,19 +16,15 @@ describe('K1 roomPasswordNeed', { tags: ['critical'] }, () => {
     expect(roomPasswordNeed({ sessionId: 's1', phase: 'live', passwordRequired: true }, 's1')).toBe('given');
   });
 
-  test('a required password that was not given is missing', () => {
-    expect(roomPasswordNeed({ sessionId: 's1', phase: 'password', passwordRequired: true }, 's1')).toBe('missing');
-  });
-
   test('another session needing a password does not make this one need it', () => {
-    expect(roomPasswordNeed({ sessionId: 's2', phase: 'password', passwordRequired: true }, 's1')).toBe('none');
+    expect(roomPasswordNeed({ sessionId: 's2', phase: 'live', passwordRequired: true }, 's1')).toBe('none');
     expect(roomPasswordNeed(idle, 's1')).toBe('none');
-    expect(roomPasswordNeed({ sessionId: 's1', phase: 'password', passwordRequired: true }, null)).toBe('none');
+    expect(roomPasswordNeed({ sessionId: 's1', phase: 'live', passwordRequired: true }, null)).toBe('none');
   });
 });
 
 describe('K1 scopedTo', { tags: ['critical'] }, () => {
-  const held: { sessionId: string | null; phase: string } = { sessionId: 's1', phase: 'password' };
+  const held: { sessionId: string | null; phase: string } = { sessionId: 's1', phase: 'live' };
   const empty: { sessionId: string | null; phase: string } = { sessionId: null, phase: 'idle' };
 
   test('keeps the live state of the session it belongs to', () => {

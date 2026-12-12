@@ -10,6 +10,7 @@ import { consentWorld } from './consent-world';
 import { createLobby } from './create-lobby';
 import { lockLobby } from './lock-lobby';
 import { memberYaml } from './member-yaml';
+import { dropGeneratedPassword } from './drop-generated-password';
 import { resumeRoom } from './resume-room';
 import { rotateJoinToken } from './rotate-join-token';
 import { sendRoomCommand } from './send-room-command';
@@ -42,6 +43,10 @@ const createLobbyAdmin = (ctx: LobbyContext) => {
     start: (lobbyId: string) => startLobby(ctx, lobbyId),
     stopRoom,
     resumeRoom: (lobbyId: string) => resumeRoom(ctx, lobbyId),
+    dropGeneratedPassword: async (lobbyId: string) => {
+      const lobby = await ctx.book.get(lobbyId);
+      if (lobby) await dropGeneratedPassword(ctx, lobby);
+    },
     sendRoomCommand: (lobbyId: string, line: string) => sendRoomCommand(ctx, lobbyId, line),
     approve: (lobbyId: string, memberId: string) => approveMember(ctx, { lobbyId, memberId }),
     refuse: (lobbyId: string, memberId: string, reason?: string) => dismiss(lobbyId, memberId, 'refused', reason),

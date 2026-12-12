@@ -5,7 +5,7 @@ import { CONNECTION_STATUS, RETRY_PHASES } from './ConnectionStatus.constants';
 import type { ConnectionStatusProps } from './ConnectionStatus.type';
 
 const ConnectionStatus = (props: ConnectionStatusProps) => {
-  const { phase, detail, auth, onRetry, retryAt, attempt, attempts, retrying } = props;
+  const { phase, detail, onRetry, retryAt, attempt, attempts, retrying } = props;
   const retryable = onRetry !== undefined && RETRY_PHASES.has(phase);
   return (
     <Card>
@@ -17,7 +17,6 @@ const ConnectionStatus = (props: ConnectionStatusProps) => {
           </Stack>
           {retryable && <RetryButton onRetry={onRetry} retryAt={retryAt} attempt={attempt} attempts={attempts} retrying={retrying} />}
         </Flex>
-        {phase === 'password' && auth}
       </Stack>
     </Card>
   );
