@@ -8,6 +8,7 @@ import { meta as playersWidgetMeta } from '../src/widgets/players.widget';
 import { meta as roomWidgetMeta } from '../src/widgets/room.widget';
 import { meta as serverLogWidgetMeta } from '../src/widgets/server-log.widget';
 import { meta as spoilerWidgetMeta } from '../src/widgets/spoiler.widget';
+import { meta as trackerWidgetMeta } from '../src/widgets/tracker.widget';
 import appWidgetLayout from '../src/widgets/layout';
 
 const appWidgets = widgetsFromFiles([
@@ -19,6 +20,7 @@ const appWidgets = widgetsFromFiles([
   { id: 'room', component: lazyComponent(() => import('../src/widgets/room.widget')), meta: roomWidgetMeta },
   { id: 'server-log', component: lazyComponent(() => import('../src/widgets/server-log.widget')), meta: serverLogWidgetMeta },
   { id: 'spoiler', component: lazyComponent(() => import('../src/widgets/spoiler.widget')), meta: spoilerWidgetMeta },
+  { id: 'tracker', component: lazyComponent(() => import('../src/widgets/tracker.widget')), meta: trackerWidgetMeta },
 ]);
 
 export { appWidgetLayout, appWidgets };
