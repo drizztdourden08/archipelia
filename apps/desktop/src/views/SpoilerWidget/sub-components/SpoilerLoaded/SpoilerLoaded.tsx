@@ -1,5 +1,5 @@
 /* @layer renderer-app @kind component */
-import { Button, Icon } from '@drizztdourden08/tessera/primitives';
+import { Icon, IconButton } from '@drizztdourden08/tessera/primitives';
 import { FilterBar } from '@drizztdourden08/tessera/composites';
 import { SpoilerTracker } from '@archipelia/design';
 import { controlsOf } from '../../behavior/controls-of';
@@ -30,7 +30,7 @@ const SpoilerLoaded = ({ log, types, text, onHide }: SpoilerLoadedProps) => {
       tabs={tabs}
       activeTab={state.tab}
       onTabChange={(tab) => state.setTab(tab as SpoilerTab)}
-      actions={<Button size="sm" variant="secondary" icon={<Icon name="eye-off" />} onClick={onHide}>Hide spoiler</Button>}
+      actions={<IconButton size="sm" variant="secondary" label="Hide spoiler" onClick={onHide}><Icon name="eye-off" /></IconButton>}
       filters={filters}
       controls={controlsOf(state)}
       subtotal={searching && shown !== total ? `${shown} of ${total} placements match` : undefined}
