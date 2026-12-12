@@ -7,7 +7,7 @@ type GameNames = { items: readonly string[]; locations: readonly string[] };
 
 type RoomNames = Readonly<Record<string, GameNames>>;
 
-type WatchedChecks = { team: number; slot: number; checked: number; total: number };
+type WatchedChecks = { team: number; slot: number; checked: number; total: number; checkedIds: number[] };
 
 type ProtocolHint = {
   receiving_player: number;

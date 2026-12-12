@@ -9,6 +9,9 @@
 .spoiler-groups__count--total { color: var(--c-text); }
 .spoiler-groups__count--required { color: var(--c-warning); }
 .spoiler-groups__count--others { color: var(--c-info); }
+.spoiler-groups__count--available { color: var(--c-success); }
+.spoiler-groups__count--locked { color: var(--c-text-muted); }
+.spoiler-groups__count--checked { color: var(--c-info); }
 
 .spoiler-groups {
   block-size: 100%;

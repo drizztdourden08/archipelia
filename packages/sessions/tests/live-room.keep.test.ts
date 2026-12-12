@@ -108,7 +108,7 @@ describe('K1 player rows', { tags: ['critical'] }, () => {
     const rows = playerRows({
       players,
       statuses: { [statusKey(0, 1)]: 20, [statusKey(0, 2)]: 0 },
-      watched: [{ team: 0, slot: 1, checked: 142, total: 216 }, { team: 0, slot: 2, checked: 7, total: 449 }],
+      watched: [{ team: 0, slot: 1, checked: 142, total: 216, checkedIds: [] }, { team: 0, slot: 2, checked: 7, total: 449, checkedIds: [] }],
       logChecks: { Johnny: 99, Marie: 88 },
     });
     expect(rows.map((row) => [row.status, checksLabel(row)])).toEqual([['playing', '142 / 216'], ['offline', '7 / 449']]);

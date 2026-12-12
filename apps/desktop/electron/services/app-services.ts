@@ -29,7 +29,7 @@ const lanHost = () => lanAddresses().find((lan) => lan.family === 'IPv4')?.addre
 
 const forward = (ctx: MainContext, coreEvent: CoreEvent) => {
   if (coreEvent.kind === 'engine') ctx.emit(APP_CHANNELS.onEngineEvent, coreEvent.event);
-  else if (coreEvent.kind === 'session' && (coreEvent.event.type === 'session' || coreEvent.event.type === 'log')) ctx.emit(APP_CHANNELS.onSessionEvent, coreEvent.event);
+  else if (coreEvent.kind === 'session' && ['session', 'log', 'tracker'].includes(coreEvent.event.type)) ctx.emit(APP_CHANNELS.onSessionEvent, coreEvent.event);
 };
 
 const createAppServices = async (ctx: MainContext) => {

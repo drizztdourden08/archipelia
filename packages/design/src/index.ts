@@ -17,7 +17,7 @@ export type { BuildLogView, BuildStage, PackageSourceDialogProps, PackageSourceH
 export { LogLines, logCopyText } from './compounds/LogLines';
 export { SpoilerGroups } from './compounds/SpoilerGroups';
 export type {
-  SpoilerCount, SpoilerCountKey, SpoilerGroup, SpoilerGroupsProps, SpoilerMark, SpoilerRowData, SpoilerTone, SpoilerView,
+  SpoilerCount, SpoilerCountKey, SpoilerGroup, SpoilerGroupsProps, SpoilerMark, SpoilerRowData, SpoilerRowState, SpoilerTone, SpoilerView,
 } from './compounds/SpoilerGroups';
 export { SpoilerTracker } from './compounds/SpoilerTracker';
 export type {

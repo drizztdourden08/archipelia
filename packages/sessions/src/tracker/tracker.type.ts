@@ -1,6 +1,6 @@
 /* @layer core @kind types */
 import type { TrackerSlotIds } from '@archipelia/model';
-import type { SpoilerItemType } from '../spoiler/spoiler.type';
+import type { ItemClass } from '../spoiler/spoiler.type';
 
 type TrackerState = 'available' | 'locked' | 'checked' | 'unchecked';
 
@@ -20,7 +20,7 @@ type TrackerRow = {
   item: string;
   receiver: string;
   own: boolean;
-  itemType: SpoilerItemType;
+  itemType: ItemClass;
   state: TrackerState;
 };
 
