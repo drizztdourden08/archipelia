@@ -4,7 +4,7 @@ import type { CatalogView, EnrichRequest, GameEnrichment, InstallRequest, Packag
 import type {
   AdminLobby, CatalogEntry, EngineChoice, EngineEvent, EngineInstallResult, EngineOverview, EngineStatus, GamePreset,
   InstalledGame, LobbyServerEntry, MemberYaml, PackageSource, ServerEntry, Session, SessionTemplate, SourceBuildPrepared, SourceBuildRequest, SourceBuildStart, SourceBuilt,
-  SourcePlan, SourcePypiInstall, SourceRef, SourceSuggestions, SourceToolAsk, SourceToolEnd, SourceToolPlan, SourceToolStart, SourceWheelRequest, StartupDecision, SuggestRequest,
+  SourcePlan, SourcePypiInstall, SourceRef, SourceSuggestions, SourceToolAsk, SourceToolEnd, SourceToolPlan, SourceToolStart, SourceWheelRequest, StartupDecision, SuggestRequest, TrackerSlotIds, TrackerTable,
 } from '@archipelia/model';
 import type { HostLogLine, ServerTestResult } from '@archipelia/hosts';
 import type { PresetInput } from '@archipelia/presets';
@@ -67,6 +67,8 @@ const APP_CHANNELS = defineChannels({
   sessionsShowJob: invoke<(id: string) => Promise<void>>()('ap:sessions:showJob'),
   sessionsOpenOutput: invoke<(id: string) => Promise<void>>()('ap:sessions:openOutput'),
   sessionsItemTypes: invoke<(id: string) => Promise<boolean>>()('ap:sessions:itemTypes'),
+  sessionsTracker: invoke<(id: string) => Promise<TrackerTable>>()('ap:sessions:tracker'),
+  sessionsTrackerReach: invoke<(id: string, checked: TrackerSlotIds[]) => Promise<TrackerSlotIds[] | null>>()('ap:sessions:trackerReach'),
   serversList: invoke<() => Promise<ServerEntry[]>>()('ap:servers:list'),
   serversSave: invoke<(entry: ServerEntry) => Promise<ServerEntry>>()('ap:servers:save'),
   serversRemove: invoke<(id: string) => Promise<void>>()('ap:servers:remove'),

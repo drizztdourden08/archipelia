@@ -46,7 +46,7 @@ const useLiveRoom = (session: Session | null, lines: readonly HostLogLine[]) => 
     [phase, error, retryAt, attempt, attempts, retrying, submitPassword, retry],
   );
 
-  return { connection, hints: phase === 'live' ? hints : logHints, passwordNeed, phase, players: rows, room };
+  return { connection, hints: phase === 'live' ? hints : logHints, passwordNeed, phase, players: rows, room, watched: live ? watched : IDLE.watched };
 };
 
 export { useLiveRoom };

@@ -4,10 +4,11 @@ import { ItemMark } from '../ItemMark';
 import type { SpoilerRowItemProps } from './SpoilerRowItem.type';
 
 const SpoilerRowItem = ({ row, view }: SpoilerRowItemProps) => {
-  const { primary, secondary, mark, receiver, sphere, detail } = row;
+  const { primary, secondary, mark, state, receiver, sphere, detail } = row;
   return (
     <Box className={`spoiler-row spoiler-row--${mark?.tone ?? 'unknown'} spoiler-row--${view}`}>
       {mark && <ItemMark {...mark} />}
+      {state && <Tag variant="urgency" color={state.color}>{state.label}</Tag>}
       <Text className="spoiler-row__location" title={primary}>{primary}</Text>
       {secondary !== undefined && (
         <>

@@ -10,7 +10,8 @@ const usage = {
     { case: 'A tree with no rows or counts.', use: 'GroupTree' },
   ],
   rules: [
-    'Pass root as a group whose children are the first level; each group has counts (total, required, others) and rows.',
+    'Pass root as a group whose children are the first level; each group has counts (total, required, others, or available, locked, checked for a live tracker) and rows.',
+    'Give a row a state to show where it stands in a live room, such as available or checked, as a coloured tag before the location.',
     'Pass expanded keys and onExpandedChange: groups start collapsed and only expanded groups render rows.',
     'Each row is its own tree row, so the tree stays virtual and a group of hundreds of rows scrolls. The detailed view adds the detail after the item on the same line.',
     'Give the component a parent with a height: the tree scrolls inside it.',

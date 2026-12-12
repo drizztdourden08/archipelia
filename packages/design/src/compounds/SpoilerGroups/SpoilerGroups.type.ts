@@ -1,19 +1,24 @@
 /* @layer renderer-app @kind types */
+import type { TagUrgencyColor } from '@drizztdourden08/tessera/primitives';
+
 type SpoilerTone = 'key' | 'useful' | 'trap' | 'filler' | 'unknown';
 
 type SpoilerMark = { tone: SpoilerTone; label: string };
+
+type SpoilerRowState = { label: string; color: TagUrgencyColor };
 
 type SpoilerRowData = {
   id: string;
   primary: string;
   secondary?: string;
   mark?: SpoilerMark;
+  state?: SpoilerRowState;
   receiver?: string;
   sphere?: number | null;
   detail?: string;
 };
 
-type SpoilerCountKey = 'total' | 'required' | 'others';
+type SpoilerCountKey = 'total' | 'required' | 'others' | 'available' | 'locked' | 'checked';
 
 type SpoilerCount = { key: SpoilerCountKey; value: number; label: string };
 
@@ -37,5 +42,5 @@ type SpoilerGroupsProps = {
 };
 
 export type {
-  SpoilerCount, SpoilerCountKey, SpoilerGroup, SpoilerGroupsProps, SpoilerMark, SpoilerRowData, SpoilerTone, SpoilerView,
+  SpoilerCount, SpoilerCountKey, SpoilerGroup, SpoilerGroupsProps, SpoilerMark, SpoilerRowData, SpoilerRowState, SpoilerTone, SpoilerView,
 };

@@ -9,6 +9,7 @@ import { startedRun } from './started-run';
 import { produceSession } from './produce-session';
 import { hostSession } from './host-session';
 import { sessionItemTypes } from './session-item-types';
+import { createTrackerRuns } from '../tracker-run/create-tracker-runs';
 import { sessionEngineOf } from '../engine/session-engine-of';
 import { liveEntry } from './live-entry';
 import { saveStopped } from './save-stopped';
@@ -23,12 +24,14 @@ const createSessionService = (deps: ServiceDeps) => {
   const pending = new Map<string, AbortController>();
   const stopping = new Set<string>();
 
+  const trackers = createTrackerRuns(deps);
   const update = updateRun(deps);
   const liveOf = (id: string) => liveEntry(live, id);
 
   const stop = async (id: string, reason: RunEndReason = 'stopped') => {
     const entry = liveOf(id);
     stopping.add(id);
+    trackers.close(id);
     await entry.host.stop().finally(() => stopping.delete(id));
     live.delete(id);
     return saveStopped(deps, id, entry, reason);
@@ -79,6 +82,7 @@ const createSessionService = (deps: ServiceDeps) => {
 
   const stopLocal = async () => {
     pending.forEach((controller) => controller.abort());
+    trackers.closeAll();
     await Promise.all([...live].filter(([, entry]) => entry.host.kind === 'local').map(([id]) => stop(id)));
   };
 
@@ -86,7 +90,7 @@ const createSessionService = (deps: ServiceDeps) => {
 
   const itemTypes = sessionItemTypes(deps);
 
-  return { cancel, command, itemTypes, logOf, recover, resume, run, running, stop, stopLocal };
+  return { cancel, command, itemTypes, logOf, recover, resume, run, running, stop, stopLocal, trackerOpen: trackers.open, trackerReach: trackers.reach };
 };
 
 export { createSessionService };

@@ -4,6 +4,7 @@ import type { HandlerGroup } from '@drizztdourden08/brock-electron/main';
 import { assertSafeName } from '@drizztdourden08/brock-core/storage';
 import { APP_CHANNELS } from '../../src/ipc/contract.constants';
 import { runJobId } from '@archipelia/model';
+import { slotIdsOf } from '@archipelia/sessions/tracker';
 import { loggedCall } from '../sessions/logged-call';
 import { FAILED_CALL } from '../sessions/sessions.constants';
 
@@ -40,6 +41,8 @@ const sessionHandlers: HandlerGroup = {
       if (!opened.success) throw new Error(opened.error);
     });
     ctx.handle(APP_CHANNELS.sessionsItemTypes, (_event, id) => sessions.itemTypes(assertSafeName(id, 'session id')));
+    ctx.handle(APP_CHANNELS.sessionsTracker, (_event, id) => sessions.trackerOpen(assertSafeName(id, 'session id')));
+    ctx.handle(APP_CHANNELS.sessionsTrackerReach, (_event, id, checked) => sessions.trackerReach(assertSafeName(id, 'session id'), slotIdsOf(checked)));
     ctx.handle(APP_CHANNELS.sessionsShowJob, async (_event, id) => {
       if (ctx.jobs.list().some((job) => job.id === runJobId(id) && job.state === 'running')) return;
       const session = await runs.get(id);
