@@ -26,7 +26,6 @@ const startServer = async (host: ServerHost<CoreDomains>): Promise<RunningServer
       ...(tls ? { tls: { key: tls.key, cert: tls.cert } } : {}),
     });
     log(`lobby server on ${endpoint.secure ? 'wss' : 'ws'}://${endpoint.host}:${endpoint.port}, network mode ${config.network}`);
-    await started.core.adminToken();
     void ensureEngine(started.core, config.engine, log).catch((error: unknown) => log(`the engine setup stopped: ${String(error)}`, 'error'));
     return started;
   } catch (error) {

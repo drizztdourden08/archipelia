@@ -322,6 +322,8 @@ archipelia-server room resume "Friday Night"
 `room start` generates the multiworld, hosts the room and prints the address players connect
 to. `room stop` stops the room and keeps its progress. `room resume` starts it again from that
 progress. `room send` sends one console line, such as `/release Ana` or `/send Ana Hookshot`.
+`room send` also reaches a room hosted by the desktop app: pass `--user-data` with the app's
+data folder, since its embedded server writes the same admin token.
 Open the room port (38281 by default) in the firewall for players outside the machine.
 
 ## Logs, files and watching
