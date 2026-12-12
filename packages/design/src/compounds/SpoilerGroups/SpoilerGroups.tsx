@@ -29,6 +29,7 @@ const SpoilerGroups = ({ root, view, expanded, onExpandedChange, label, emptyLab
         getItemKey={batchKey}
         renderItem={renderItem}
         showCounts={false}
+        rowSize={view === 'detailed' ? 'tall' : 'normal'}
         emptyLabel={emptyLabel}
         expandedKeys={expanded}
         onExpandedChange={onExpandedChange}
