@@ -1,8 +1,12 @@
 /* @layer renderer-app @kind style */
 .lobby-stage {
+  container: lobby-stage / inline-size;
+  flex: none;
+}
+
+.lobby-stage__frame {
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--size-384);
-  flex: none;
   box-sizing: border-box;
   min-block-size: var(--size-320);
   overflow: hidden;
@@ -118,4 +122,40 @@
 .lobby-stage__locked {
   flex: none;
   color: var(--c-text-dim);
+}
+
+@container lobby-stage (width < 800px) {
+  .lobby-stage__frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lobby-stage__side {
+    border-block-start: var(--border-width-thin) solid var(--c-border);
+    border-inline-start: 0;
+  }
+
+  .lobby-stage__meta {
+    flex-wrap: wrap;
+  }
+}
+
+@container lobby-stage (width < 480px) {
+  .lobby-stage__head,
+  .lobby-stage__body,
+  .lobby-stage__side {
+    padding-inline: var(--space-md);
+  }
+
+  .lobby-stage__line {
+    flex-wrap: wrap;
+  }
+
+  .lobby-stage .lobby-stage__title {
+    flex-basis: 100%;
+  }
+
+  .lobby-stage__actions {
+    flex-wrap: wrap;
+    margin-inline-start: 0;
+  }
 }
