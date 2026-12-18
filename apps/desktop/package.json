@@ -35,11 +35,11 @@
     "@archipelia/sessions": "workspace:*",
     "@drizztdourden08/archipelia-client-kit": "workspace:*",
     "@drizztdourden08/archipelia-lobby-protocol": "workspace:*",
-    "@drizztdourden08/brock-core": "^0.124.12",
-    "@drizztdourden08/brock-electron": "^0.124.12",
-    "@drizztdourden08/brock-react": "^0.124.12",
-    "@drizztdourden08/brock-secrets": "^0.124.12",
-    "@drizztdourden08/brock-updater": "^0.124.12",
+    "@drizztdourden08/brock-core": "^0.124.13",
+    "@drizztdourden08/brock-electron": "^0.124.13",
+    "@drizztdourden08/brock-react": "^0.124.13",
+    "@drizztdourden08/brock-secrets": "^0.124.13",
+    "@drizztdourden08/brock-updater": "^0.124.13",
     "@drizztdourden08/tessera": ">=0.145.0 <1",
     "@electron-toolkit/utils": "catalog:",
     "@peculiar/x509": "^2.1.0",
@@ -62,8 +62,8 @@
   },
   "devDependencies": {
     "@archipelia/trust": "workspace:*",
-    "@drizztdourden08/brock-build": "^0.124.12",
-    "@drizztdourden08/brock-lint-config": "^0.124.12",
+    "@drizztdourden08/brock-build": "^0.124.13",
+    "@drizztdourden08/brock-lint-config": "^0.124.13",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
@@ -80,6 +80,6 @@
   },
   "brock": {
     "tessera": "0.145.0",
-    "version": "0.124.12"
+    "version": "0.124.13"
   }
 }
