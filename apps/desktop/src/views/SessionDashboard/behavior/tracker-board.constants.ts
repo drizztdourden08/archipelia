@@ -46,8 +46,10 @@ const OFFLINE_NOTE = 'Not connected to the room yet. Checks show once it connect
 
 const EMPTY_LABEL = 'No check is in this list.';
 
+const NO_SEED_LABEL = 'The tracker shows here once this run has its seed.';
+
 const NO_FOLDED: Record<string, readonly string[]> = {};
 
 const NONE: readonly string[] = [];
 
-export { EMPTY_LABEL, LOGIC_NOTE, NO_FOLDED, NONE, OFFLINE_NOTE, STATE_TEXT, TAB_ICON, TAB_LABEL, TAB_TONE, TRACKER_GROUPS, TRACKER_TABS };
+export { EMPTY_LABEL, LOGIC_NOTE, NO_FOLDED, NO_SEED_LABEL, NONE, OFFLINE_NOTE, STATE_TEXT, TAB_ICON, TAB_LABEL, TAB_TONE, TRACKER_GROUPS, TRACKER_TABS };

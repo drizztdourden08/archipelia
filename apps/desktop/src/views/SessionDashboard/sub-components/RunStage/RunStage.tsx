@@ -5,6 +5,7 @@ import { canStop } from '../../behavior/can-stop';
 import { runCodes } from '../../behavior/run-codes';
 import { runConfig } from '../../behavior/run-config';
 import { runMeta } from '../../behavior/run-meta';
+import { trackedIdOf } from '../../behavior/tracked-id-of';
 import { useRunProgress } from '../../behavior/useRunProgress';
 import { useLiveRoom } from '../../behavior/useLiveRoom';
 import { useSessionDashboard } from '../../behavior/useSessionDashboard';
@@ -18,7 +19,7 @@ import type { RunStageProps } from './RunStage.type';
 const RunStage = ({ sessionId, children }: RunStageProps) => {
   const board = useSessionDashboard(sessionId);
   const live = useLiveRoom(board.session, board.lines);
-  const progress = useRunProgress(sessionId, live.checked);
+  const progress = useRunProgress(trackedIdOf(board.session), live.checked);
   const runFailure = useLoggedFailure(board.session?.error, FAILURE.run);
   const { session } = board;
   if (!session) return children(null);
