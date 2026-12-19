@@ -8,6 +8,7 @@ const useTrackerTable = (sessionId: string) => {
   const [failed, setFailed] = useState(false);
   const load = useCallback(() => {
     setFailed(false);
+    if (!sessionId) return;
     loadTracker(sessionId).catch(() => setFailed(true));
   }, [loadTracker, sessionId]);
   useEffect(load, [load]);
