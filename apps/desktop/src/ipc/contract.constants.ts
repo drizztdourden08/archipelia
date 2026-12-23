@@ -9,11 +9,13 @@ import type {
 import type { HostLogLine, ServerTestResult } from '@archipelia/hosts';
 import type { PresetInput } from '@archipelia/presets';
 import type { SessionEvent } from '@archipelia/sessions';
+import type { LiveRoomSnapshot } from '@archipelia/sessions/live-room';
 import type {
   LanEntry, LobbyEvent, LobbyProbe, LobbyRequest, LobbyReviewHost, LobbyReviewPlay, LobbyServerOptions, LobbyServerStatus, LobbyServerTest, LobbyServerView, PendingClose,
 } from '../lobbies/lobbies.type';
 import type { JoinRequest, JoinView } from '../joins/joins.type';
 import type { LiveCloseMode, LiveStart, LiveTab, SessionOverrides } from '../live/live.type';
+import type { ReviewJoinRequest, ReviewJoinResult } from '../review/review-join.type';
 
 const APP_CHANNELS = defineChannels({
   engineStatus: invoke<() => Promise<EngineStatus>>()('ap:engine:status'),
@@ -57,7 +59,13 @@ const APP_CHANNELS = defineChannels({
   sessionsRunLobby: invoke<(tabId: string) => Promise<AdminLobby>>()('ap:sessions:runLobby'),
   liveList: invoke<() => Promise<LiveTab[]>>()('ap:live:list'),
   liveClose: invoke<(tabId: string, mode: LiveCloseMode) => Promise<{ closed: boolean }>>()('ap:live:close'),
-  sessionsRoomPassword: invoke<(id: string) => Promise<string | null>>()('ap:sessions:roomPassword'),
+  liveRoomWatch: invoke<(sessionId: string) => Promise<LiveRoomSnapshot>>()('ap:liveRoom:watch'),
+  liveRoomUnwatch: invoke<(sessionId: string) => Promise<void>>()('ap:liveRoom:unwatch'),
+  liveRoomRetry: invoke<(sessionId: string) => Promise<void>>()('ap:liveRoom:retry'),
+  liveRoomGivePassword: invoke<(sessionId: string, password: string) => Promise<void>>()('ap:liveRoom:givePassword'),
+  sessionsReviewJoin: invoke<(request: ReviewJoinRequest) => Promise<ReviewJoinResult>>()('ap:sessions:reviewJoin'),
+  sessionsReviewLeave: invoke<() => Promise<void>>()('ap:sessions:reviewLeave'),
+  automationRoomPassword: invoke<(id: string) => Promise<string | null>>()('ap:automation:roomPassword'),
   sessionsStop: invoke<(id: string) => Promise<Session | undefined>>()('ap:sessions:stop'),
   sessionsResume: invoke<(id: string) => Promise<Session>>()('ap:sessions:resume'),
   sessionsCancel: invoke<(id: string) => Promise<void>>()('ap:sessions:cancel'),
@@ -105,6 +113,7 @@ const APP_CHANNELS = defineChannels({
   onJoinEvent: event<(view: JoinView) => void>()('ap:joins:event'),
   onPendingCloses: event<(pending: PendingClose[]) => void>()('ap:lobby:pendingCloses'),
   onLiveEvent: event<(tabs: LiveTab[]) => void>()('ap:live:event'),
+  onLiveRoomEvent: event<(snapshot: LiveRoomSnapshot) => void>()('ap:liveRoom:event'),
 });
 
 const APP_INVOKE_MAP = APP_CHANNELS.maps.invoke;

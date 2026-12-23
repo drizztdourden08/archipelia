@@ -1,8 +1,8 @@
-/* @layer renderer-app @kind logic */
+/* @layer electron-main @kind logic */
 import { nextRetry } from '@archipelia/sessions/live-room';
 import type { RetryPlan } from '@archipelia/sessions/live-room';
 
-const createRetryTimer = () => {
+const createRoomRetryTimer = () => {
   let timer: ReturnType<typeof setTimeout> | null = null;
   const stop = () => {
     if (timer !== null) clearTimeout(timer);
@@ -17,4 +17,4 @@ const createRetryTimer = () => {
   return { plan, stop };
 };
 
-export { createRetryTimer };
+export { createRoomRetryTimer };

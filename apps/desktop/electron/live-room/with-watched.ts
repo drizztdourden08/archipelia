@@ -1,4 +1,4 @@
-/* @layer renderer-app @kind logic */
+/* @layer electron-main @kind logic */
 import type { WatchedChecks } from '@archipelia/sessions/live-room';
 
 const withWatched = (list: readonly WatchedChecks[], entry: WatchedChecks): WatchedChecks[] => [

@@ -1,10 +1,10 @@
-/* @layer renderer-app @kind logic */
+/* @layer electron-main @kind logic */
 import { Client, itemsHandlingFlags } from 'archipelago.js';
 import type { RoomPlayer } from '@archipelia/sessions/live-room';
-import { TRACKER_TAGS } from './live-room-store.constants';
+import { TRACKER_TAGS } from './live-room.constants';
 import { watchedOf } from './watched-of';
 import { withWatched } from './with-watched';
-import type { CountsInput } from './watch-counts.type';
+import type { CountsInput } from './live-room.type';
 
 const watchCount = async (input: CountsInput, player: RoomPlayer): Promise<void> => {
   const room = new Client();

@@ -10,6 +10,7 @@ import type { CoreDomains, CoreEvent, StartedCore } from '@archipelia/server';
 import { APP_CHANNELS } from '../../src/ipc/contract.constants';
 import { product } from '../../src/product';
 import { createJoinServices } from '../joins/create-join-services';
+import { createMainLiveRoom } from '../live-room/create-main-live-room';
 import { createLobbyServices } from '../lobbies/create-lobby-services';
 import { createLiveService } from '../live/create-live-service';
 import { createLiveSessions } from '../live/create-live-sessions';
@@ -85,9 +86,10 @@ const createAppServices = async (ctx: MainContext) => {
     lobbies: (serverId) => lobbies.admins.opsFor(serverId), slotOf: hostSlotOf(core.installed, core.presets),
     beforeOpen: openToNetwork(lobbyServer), assertConsent: (template) => assertLanConsent(lobbyServer, template), beforeRun: prepareRun({ server: lobbyServer, setLanRoom: core.setLanRoom, sharePassword: core.lobbyPasswords.share }),
   });
-  onSession = ({ id, lobbyId }) => { if (lobbyId) void live.attachRun(lobbyId, id).catch((error: unknown) => ctx.log(`the live tab did not get its run: ${String(error)}`)); };
+  const liveRoom = createMainLiveRoom({ runOf: core.runs.get, passwordOf: core.roomSecret, log: ctx.log });
+  onSession = ({ id, status, lobbyId }) => { if (status !== 'hosting') liveRoom.dropSession(id); if (lobbyId) void live.attachRun(lobbyId, id).catch((error: unknown) => ctx.log(`the live tab did not get its run: ${String(error)}`)); };
   void live.settle().catch((error: unknown) => ctx.log(`the live tabs did not settle: ${String(error)}`));
-  return { ...core, secrets, ...lobbies, joins, closer, live };
+  return { ...core, secrets, ...lobbies, joins, closer, live, liveRoom };
 };
 
 export { createAppServices };

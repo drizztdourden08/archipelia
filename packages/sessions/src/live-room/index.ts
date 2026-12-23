@@ -15,7 +15,6 @@ export { playerRows } from './player-rows';
 export { presenceOf } from './presence-of';
 export { roomPasswordNeed } from './room-password-need';
 export { roomPlayersOf } from './room-players-of';
-export { scopedTo } from './scoped-to';
 export { roomUrls } from './room-urls';
 export { statusKey } from './status-key';
 export { statusOf } from './status-of';
@@ -23,7 +22,9 @@ export { targetKey } from './target-key';
 export { watchTarget } from './watch-target';
 export { withPresence } from './with-presence';
 export { HINTS_KEY_PREFIX, STATUS_KEY_PREFIX } from './client-status.constants';
+export { IDLE_ROOM, NO_RETRY } from './idle-room.constants';
 export { RECONNECT_DELAYS_MS } from './reconnect.constants';
+export type { LiveRoomSnapshot } from './live-room-snapshot.type';
 export type { PasswordNeed, PasswordView } from './room-password-need.type';
 export type {
   GameNames, HintLookup, HintState, HintView, LiveRoomPhase, LiveRoomTarget, PlayerStatus, PlayerView, ProtocolHint, RetryPlan, RoomNames,

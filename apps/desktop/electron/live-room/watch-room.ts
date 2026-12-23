@@ -1,13 +1,12 @@
-/* @layer renderer-app @kind logic */
+/* @layer electron-main @kind logic */
 import { slotTypes } from 'archipelago.js';
 import type { API, Client } from 'archipelago.js';
 import type { HintLookup, ProtocolHint, RoomPlayer } from '@archipelia/sessions/live-room';
-import { HINTS_KEY_PREFIX, STATUS_KEY_PREFIX, asHints, hintRows, hintsKey, statusKey } from '@archipelia/sessions/live-room';
-import { NO_RETRY } from './live-room-store.constants';
+import { HINTS_KEY_PREFIX, NO_RETRY, STATUS_KEY_PREFIX, asHints, hintRows, hintsKey, roomPasswordNeed, statusKey } from '@archipelia/sessions/live-room';
 import { roomNamesOf } from './room-names-of';
 import { watchedOf } from './watched-of';
 import { withWatched } from './with-watched';
-import type { WatchRoomOptions } from './watch-room.type';
+import type { WatchRoomOptions } from './live-room.type';
 
 const lookupOf = (room: Client): HintLookup => ({
   playerName: (slot) => room.players.slots[slot]?.name ?? `Slot ${slot}`,
@@ -24,7 +23,7 @@ const roomPlayers = (room: Client): RoomPlayer[] => {
     .sort((a, b) => a.slot - b.slot);
 };
 
-const watchRoom = async ({ room, set, current, onLost, counts }: WatchRoomOptions): Promise<void> => {
+const watchRoom = async ({ sessionId, room, set, current, onLost, counts }: WatchRoomOptions): Promise<void> => {
   let hintLists: Record<string, ProtocolHint[]> = {};
   const applyKey = (key: string, value: unknown) => {
     if (key.startsWith(STATUS_KEY_PREFIX)) set((s) => ({ statuses: { ...s.statuses, [key]: value } }));
@@ -34,7 +33,7 @@ const watchRoom = async ({ room, set, current, onLost, counts }: WatchRoomOption
     }
   };
   const players = roomPlayers(room);
-  set({ phase: 'live', error: null, players, watched: [watchedOf(room)], passwordRequired: room.room.password, ...NO_RETRY });
+  set({ phase: 'live', error: null, players, watched: [watchedOf(room)], passwordNeed: roomPasswordNeed({ sessionId, phase: 'live', passwordRequired: room.room.password }, sessionId), ...NO_RETRY });
   void roomNamesOf(room, players).then((names) => { if (current()) set({ names }); });
   room.room.on('locationsChecked', () => { if (current()) set((s) => ({ watched: withWatched(s.watched, watchedOf(room)) })); });
   counts(players, room.players.self.slot);

@@ -15,7 +15,7 @@ const roomPasswordOf = (launched: LaunchedApp, name: string): Promise<string> =>
     const found: unknown = list.find((entry) => field(entry, 'status') === 'hosting' && field(field(entry, 'snapshot'), 'name') === runName);
     const id = field(found, 'id');
     if (typeof id !== 'string') throw new Error(`no hosting run named ${runName}`);
-    const password = await call('sessionsRoomPassword', id);
+    const password = await call('automationRoomPassword', id);
     return typeof password === 'string' ? password : '';
   }, name);
 

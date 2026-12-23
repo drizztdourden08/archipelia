@@ -1,4 +1,4 @@
-/* @layer renderer-app @kind logic */
+/* @layer electron-main @kind logic */
 import type { API, Client } from 'archipelago.js';
 import type { RoomNames, RoomPlayer } from '@archipelia/sessions/live-room';
 import { groupKeyOf } from './group-key-of';

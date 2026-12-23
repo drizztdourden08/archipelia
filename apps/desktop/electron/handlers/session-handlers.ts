@@ -11,7 +11,7 @@ import { FAILED_CALL } from '../sessions/sessions.constants';
 const sessionHandlers: HandlerGroup = {
   id: 'archipelia-sessions',
   register: (ctx) => {
-    const { lobbies, live, roomSecret, runJobs, runs, sessionFiles, sessions } = ctx.services;
+    const { lobbies, live, liveRoom, runJobs, runs, sessionFiles, sessions } = ctx.services;
     ctx.handle(APP_CHANNELS.sessionsList, () => runs.newest());
     ctx.handle(APP_CHANNELS.sessionsRun, (_event, template) => sessions.run(template));
     ctx.handle(APP_CHANNELS.sessionsStart, (_event, sessionId, overrides) =>
@@ -26,16 +26,16 @@ const sessionHandlers: HandlerGroup = {
     ctx.handle(APP_CHANNELS.sessionsRunLobby, (_event, tabId) => live.run(tabId));
     ctx.handle(APP_CHANNELS.liveList, () => live.list());
     ctx.handle(APP_CHANNELS.liveClose, (_event, tabId, mode) => live.close(tabId, mode));
-    ctx.handle(APP_CHANNELS.sessionsRoomPassword, async (_event, id) => {
-      const ref = (await runs.get(assertSafeName(id, 'session id')))?.snapshot.server.passwordRef;
-      return ref ? (await roomSecret(ref)) ?? null : null;
+    ctx.handle(APP_CHANNELS.sessionsStop, (_event, id) => {
+      liveRoom.dropSession(id);
+      return sessions.stop(id);
     });
-    ctx.handle(APP_CHANNELS.sessionsStop, (_event, id) => sessions.stop(id));
     ctx.handle(APP_CHANNELS.sessionsCancel, (_event, id) => sessions.cancel(id));
     ctx.handle(APP_CHANNELS.sessionsCommand, (_event, id, cmd) => sessions.command(id, cmd));
     ctx.handle(APP_CHANNELS.sessionsLog, (_event, id) => sessions.logOf(id));
     ctx.handle(APP_CHANNELS.sessionsRemove, async (_event, id) => {
       const safe = assertSafeName(id, 'session id');
+      liveRoom.dropSession(safe);
       await sessions.trackerClose(safe);
       await sessionFiles.remove(safe);
       await runs.remove(id);

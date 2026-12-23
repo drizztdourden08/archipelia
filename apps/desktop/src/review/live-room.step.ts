@@ -1,12 +1,12 @@
 /* @layer renderer-app @kind logic */
 import { defineReviewStep, widgets } from '@drizztdourden08/brock-react';
 import type { AppReviewTour } from '@drizztdourden08/brock-react';
-import { REVIEW_SECOND, REVIEW_SESSION, RUN_TIMEOUT_MS, TAB_UI } from './review.constants';
+import { REVIEW_PORT, REVIEW_SECOND, REVIEW_SESSION, RUN_TIMEOUT_MS, TAB_UI } from './review.constants';
 import { SELECTOR } from './review-dom.constants';
 import { checkWidgets } from './check-widgets';
 import { clickNamed } from './click-named';
-import { joinAsAna } from './join-as-ana';
-import type { Joined } from './join-as-ana.type';
+import { appApi } from '../ipc/app-api';
+import type { ReviewJoinResult } from './review-join.type';
 import { checkLiveStatus } from './check-live-status';
 import { sendFromConsole } from './send-from-console';
 import { closeSessionTab } from './close-session-tab';
@@ -51,8 +51,8 @@ const closeTabs = async (tour: AppReviewTour) => {
   tour.check('idle-base', empty, 'with no tab open the base shows the idle state', 'the idle state did not come back after the last tab closed');
 };
 
-const checkLive = async (tour: AppReviewTour, { client, failure }: Joined) => {
-  tour.check('player-joins', client !== null, 'a player joins the room and checks locations', `the review player could not join: ${failure}`);
+const checkLive = async (tour: AppReviewTour, { ok, failure }: ReviewJoinResult) => {
+  tour.check('player-joins', ok, 'a player joins the room and checks locations', `the review player could not join: ${failure}`);
   widgets.reset();
   await checkWidgets(tour, LIVE_WIDGETS, 'live');
   await checkLiveStatus(tour);
@@ -67,11 +67,11 @@ export default defineReviewStep({
     const hosted = await hosting(tour);
     tour.check('run-hosts', hosted, 'the run hosts and its tab shows the room', `${REVIEW_SESSION} did not host`);
     if (!hosted) return;
-    const joined = await joinAsAna(tour);
+    const joined = await appApi().sessionsReviewJoin({ port: REVIEW_PORT, runName: REVIEW_SESSION });
     await checkLive(tour, joined);
     await sendFromConsole(tour);
     await tour.capture('hosting');
-    joined.client?.socket.disconnect();
+    await appApi().sessionsReviewLeave();
     await stopFromDashboard(tour);
     await checkStoppedWidgets(tour);
     await closeTabs(tour);

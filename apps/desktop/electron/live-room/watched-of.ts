@@ -1,4 +1,4 @@
-/* @layer renderer-app @kind logic */
+/* @layer electron-main @kind logic */
 import type { Client } from 'archipelago.js';
 import type { WatchedChecks } from '@archipelia/sessions/live-room';
 

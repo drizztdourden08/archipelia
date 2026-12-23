@@ -1,24 +1,25 @@
 /* @layer renderer-app @kind hook */
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { setPlayers } from '@archipelia/model';
 import type { Session } from '@archipelia/model';
 import type { HostLogLine } from '@archipelia/hosts';
-import { checksFromLog, clientCountsFromLog, hintsFromLog, playerRows, presenceOf, roomPasswordNeed, roomPlayersOf, scopedTo, targetKey, watchTarget } from '@archipelia/sessions/live-room';
+import { checksFromLog, clientCountsFromLog, hintsFromLog, IDLE_ROOM, playerRows, presenceOf, roomPlayersOf, targetKey, watchTarget } from '@archipelia/sessions/live-room';
 import type { ConsoleRoom } from './console-room.type';
 import { knownChecks } from './known-checks';
 import { trackerCheckedOf } from './tracker-checked-of';
 import { useSavedChecks } from './useSavedChecks';
 import { holdLiveRoom } from './hold-live-room';
-import { IDLE } from '../../../stores/live-room-store.constants';
+import { appApi } from '../../../ipc/app-api';
 import { useLiveRoomStore } from '../../../stores/useLiveRoomStore';
 import type { LiveConnection } from '../SessionDashboard.type';
 
 const useLiveRoom = (session: Session | null, lines: readonly HostLogLine[]) => {
-  const store = useLiveRoomStore();
   const sessionId = session?.id ?? null;
-  const { phase, error, players, names: gameNames, statuses, watched, hints, retry, retryAt, attempt, attempts, retrying } = scopedTo(store, sessionId, { ...store, ...IDLE });
+  const snapshot = useLiveRoomStore((state) => (sessionId === null ? undefined : state.rooms[sessionId])) ?? IDLE_ROOM;
+  const { phase, error, players, names: gameNames, statuses, watched, hints, retryAt, attempt, attempts, retrying, passwordNeed } = snapshot;
+  const retry = useCallback(() => { if (sessionId !== null) void appApi().liveRoomRetry(sessionId); }, [sessionId]);
+  const givePassword = useCallback((password: string) => { if (sessionId !== null) void appApi().liveRoomGivePassword(sessionId, password); }, [sessionId]);
   const saved = useSavedChecks(session);
-  const passwordNeed = roomPasswordNeed(store, sessionId);
   const target = useMemo(() => (session ? watchTarget(session) : null), [session]);
   const targetRef = useRef(target);
   targetRef.current = target;
@@ -51,7 +52,7 @@ const useLiveRoom = (session: Session | null, lines: readonly HostLogLine[]) => 
     [phase, error, retryAt, attempt, attempts, retrying, retry],
   );
 
-  return { checked, connection, hints: phase === 'live' ? hints : logHints, passwordNeed, phase, players: rows, room };
+  return { checked, connection, givePassword, hints: phase === 'live' ? hints : logHints, passwordNeed, phase, players: rows, room };
 };
 
 export { useLiveRoom };
