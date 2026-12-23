@@ -1,4 +1,5 @@
 /* @layer core @kind logic */
+import { withGithubToken } from '@archipelia/engine';
 import { githubFetch } from '../enrich/github-fetch';
 import type { GithubRepo } from '../enrich/enrich.type';
 import { MAX_README_BYTES, RAW_HOST } from '../enrich/enrich.constants';
@@ -17,7 +18,8 @@ const cached = <T,>(store: Map<string, CacheEntry<T>>, key: string, now: number,
   return value;
 };
 
-const createGithubClient = ({ fetch: request = fetch, now = Date.now }: GithubClientDeps = {}): GithubClient => {
+const createGithubClient = ({ fetch: request = fetch, now = Date.now, token }: GithubClientDeps = {}): GithubClient => {
+  const apiRequest = withGithubToken(request, token);
   const apiStore = new Map<string, CacheEntry<unknown>>();
   const rawStore = new Map<string, CacheEntry<string | undefined>>();
   const blocked = new Map<string, number>();
@@ -26,7 +28,7 @@ const createGithubClient = ({ fetch: request = fetch, now = Date.now }: GithubCl
     const bucket = path.startsWith('/search') ? 'search' : 'core';
     const until = blocked.get(bucket);
     if (until !== undefined && until > now()) throw new GithubLimitError(until);
-    const res = await githubFetch(request, `${GITHUB_API}${path}`, API_HEADERS);
+    const res = await githubFetch(apiRequest, `${GITHUB_API}${path}`, API_HEADERS);
     const limit = limitOf(res, now());
     if (limit !== undefined) {
       blocked.set(bucket, limit);

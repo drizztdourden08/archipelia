@@ -74,6 +74,7 @@ export { parseReleases } from './versions/parse-releases';
 export { pickPythonBuild } from './versions/pick-python-build';
 export { readPythonRange } from './versions/read-python-range';
 export { readVersionFeed } from './versions/read-version-feed';
+export { withGithubToken } from './versions/with-github-token';
 export { resolvePythonRange } from './versions/resolve-python-range';
 export { versionInRange } from './versions/version-in-range';
 export { versionLine } from './versions/version-line';

@@ -31,6 +31,7 @@ type CoreEnvironment = {
   platform?: string;
   target?: string;
   version?: string;
+  githubToken?: string | undefined;
 };
 
 type CoreLobbyRunContext = { output: DataFiles; report: (event: SessionEvent) => void; run: () => Promise<Session> };

@@ -7,9 +7,9 @@ import { readTreeCache } from './read-tree-cache';
 import { GithubLimitError } from './source/github-limit-error';
 import { writeTreeCache } from './write-tree-cache';
 
-const listIndexFiles = async (source: IndexSource, target: CacheTarget): Promise<Listing> => {
+const listIndexFiles = async (source: IndexSource, target: CacheTarget, request?: typeof fetch): Promise<Listing> => {
   try {
-    const files = await fetchIndexTree(source);
+    const files = await fetchIndexTree(source, request);
     await writeTreeCache(source, target, { at: Date.now(), files });
     return { files };
   } catch (err) {

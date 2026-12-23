@@ -16,6 +16,16 @@ const clientOf = (routes: Parameters<typeof routedFetch>[0]) => {
   return { client: createGithubClient({ fetch: net, now: () => NOW }), net, seen };
 };
 
+describe('the GitHub token', () => {
+  test('K1 the API call carries the bearer header only when a token is given', { tags: ['critical'] }, async () => {
+    const net = vi.fn<typeof fetch>(() => Promise.resolve(new Response('{}')));
+    await createGithubClient({ fetch: net, now: () => NOW, token: 'test-token' }).api('/repos/a/b');
+    await createGithubClient({ fetch: net, now: () => NOW }).api('/repos/a/b');
+    expect(net.mock.calls[0]?.[1]?.headers).toMatchObject({ authorization: 'Bearer test-token' });
+    expect(net.mock.calls[1]?.[1]?.headers).not.toHaveProperty('authorization');
+  });
+});
+
 describe('checking that a repo holds the module', () => {
   test('K1 a project name that matches, in any case, is enough', { tags: ['critical'] }, async () => {
     const { client } = clientOf({ [`${RAW}/Pseudoarc/ctrando/HEAD/pyproject.toml`]: text('[project]\nname = "CTRando"') });

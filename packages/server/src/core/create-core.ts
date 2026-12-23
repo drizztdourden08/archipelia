@@ -1,6 +1,6 @@
 /* @layer core @kind logic */
 import { listInstalled } from '@archipelia/catalog';
-import { currentTarget } from '@archipelia/engine';
+import { currentTarget, withGithubToken } from '@archipelia/engine';
 import { apVersionOfTest, createHostFactory, GG_OWNER_SECRET, hostBinding } from '@archipelia/hosts';
 import { DOMAIN } from '@archipelia/model';
 import type { GameSchema } from '@archipelia/model';
@@ -47,7 +47,7 @@ const createCore = (ports: CorePorts) => {
   const usage = createEngineUsage();
   const engine = createEngineService({
     root: engineFiles.dir(), games, cache, size: (id) => engineFiles.size(id), feedStore: createFeedStore(cache),
-    fetch: environment.fetch ?? onlineFetch(), target: environment.target ?? currentTarget(),
+    fetch: withGithubToken(environment.fetch ?? onlineFetch(), environment.githubToken), target: environment.target ?? currentTarget(),
     platform: environment.platform ?? process.platform, startJob: job,
     emit: (event) => emit({ kind: 'engine', event }), sessions: () => runs.list(), inUse: usage.inUse,
   });

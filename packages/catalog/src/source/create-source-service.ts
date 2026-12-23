@@ -23,8 +23,8 @@ import { readHost } from '../tool/read-host';
 import { runProbe } from '../tool/run-probe';
 import { TOOL_TEXT } from '../tool/tool-text.constants';
 
-const createSourceService = ({ fetch: request = fetch, engineDir, worldOf, run, sandbox, tools, log }: SourceServiceDeps) => {
-  const client = createGithubClient({ fetch: request });
+const createSourceService = ({ fetch: request = fetch, engineDir, worldOf, run, sandbox, tools, log, githubToken }: SourceServiceDeps) => {
+  const client = createGithubClient({ fetch: request, token: githubToken });
   const deps = { client, fetch: request, engineDir };
 
   const suggest = async (raw: SuggestRequest) => {

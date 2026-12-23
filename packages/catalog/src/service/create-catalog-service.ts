@@ -1,6 +1,6 @@
 /* @layer core @kind logic */
 import type { CatalogEntry, InstalledGame } from '@archipelia/model';
-import { readRuntime } from '@archipelia/engine';
+import { readRuntime, withGithubToken } from '@archipelia/engine';
 import { readCatalog } from '../read-catalog';
 import { trustRoot as trustRootOf } from '../first-party/trust-root';
 import { fitEntries } from '../first-party/fit-entries';
@@ -32,7 +32,8 @@ import { createReleasePort } from './create-release-port';
 import { raiseLatest } from './raise-latest';
 import { createReleaseReader } from '../versions/create-release-reader';
 
-const createCatalogService = ({ games: files, cache, engineDir, fetch: fetchFn, trustRoot, build, buildSandbox, tools, log }: CatalogServiceDeps) => {
+const createCatalogService = ({ games: files, cache, engineDir, fetch: givenFetch, githubToken, trustRoot, build, buildSandbox, tools, log }: CatalogServiceDeps) => {
+  const fetchFn = githubToken ? withGithubToken(givenFetch ?? fetch, githubToken) : givenFetch;
   let latest: Latest | undefined;
   let pending: Promise<Latest> | undefined;
   const readReleases = createReleaseReader({ files: cache, ...(fetchFn ? { fetch: fetchFn } : {}) });
@@ -40,7 +41,7 @@ const createCatalogService = ({ games: files, cache, engineDir, fetch: fetchFn, 
 
   const fetchOnce = (force: boolean) => {
     pending ??= Promise.all([
-      readCatalog({ files: cache, cacheDir: CACHE_DIR }),
+      readCatalog({ files: cache, cacheDir: CACHE_DIR, ...(githubToken ? { fetch: withGithubToken(fetch, githubToken) } : {}) }),
       readFirstParty({ files: cache, readReleases, ...(fetchFn ? { fetch: fetchFn } : {}) }, { force })
         .then(async (firstParty) => ({ firstParty, ready: await readReady(force, firstParty.registry) })),
     ])
@@ -101,7 +102,7 @@ const createCatalogService = ({ games: files, cache, engineDir, fetch: fetchFn, 
     cache, engineDir, entryOf: createEnrichEntry(engineDir, () => latest?.entries ?? []), ...(fetchFn ? { fetch: fetchFn } : {}),
   });
 
-  const sources = createSourceService({ engineDir, worldOf: createWorldInfo(indexEntry, enrich), run: build, sandbox: buildSandbox, tools, log, ...(fetchFn ? { fetch: fetchFn } : {}) });
+  const sources = createSourceService({ engineDir, worldOf: createWorldInfo(indexEntry, enrich), run: build, sandbox: buildSandbox, tools, log, githubToken, ...(givenFetch ? { fetch: givenFetch } : {}) });
 
   return { enrich, install, official, packages, read, remove, sources, versions };
 };

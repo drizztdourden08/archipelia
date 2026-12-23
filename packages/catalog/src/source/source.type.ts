@@ -23,7 +23,7 @@ type GithubClient = {
 
 type CacheEntry<T> = { at: number; value: Promise<T> };
 
-type GithubClientDeps = { fetch?: typeof fetch; now?: () => number };
+type GithubClientDeps = { fetch?: typeof fetch; now?: () => number; token?: string | undefined };
 
 type WorldContext = { links: GithubRepo[]; author?: string | undefined; named?: GithubRepo | undefined };
 
@@ -35,6 +35,7 @@ type ToolsPort = { dir: () => Promise<string>; run?: ToolRunner | undefined; rea
 
 type SourceServiceDeps = {
   fetch?: typeof fetch;
+  githubToken?: string | undefined;
   engineDir: () => Promise<string>;
   worldOf: (apworld: string) => Promise<WorldInfo>;
   run?: BuildRunner | undefined;

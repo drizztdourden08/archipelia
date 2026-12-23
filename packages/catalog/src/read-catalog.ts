@@ -18,8 +18,8 @@ const findFile = (files: TreeFile[], path: string) => {
   return file;
 };
 
-const readCatalog = async ({ files: store, cacheDir, source = DEFAULT_INDEX, concurrency = 16 }: CatalogOptions): Promise<Catalog> => {
-  const { files, limited } = await listIndexFiles(source, { files: store, cacheDir });
+const readCatalog = async ({ files: store, cacheDir, source = DEFAULT_INDEX, concurrency = 16, fetch: request }: CatalogOptions): Promise<Catalog> => {
+  const { files, limited } = await listIndexFiles(source, { files: store, cacheDir }, request);
   const read = (file: TreeFile) => readThroughCache(source, { files: store, cacheDir }, file);
   const [root, lock] = await Promise.all([read(findFile(files, 'index.toml')), read(findFile(files, 'index.lock'))]);
   const rootToml = parseToml(root.text, isRootToml, 'index.toml');

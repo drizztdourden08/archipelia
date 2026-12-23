@@ -51,7 +51,7 @@ const createAppServices = async (ctx: MainContext) => {
       secrets,
       canStoreSecrets,
       network: { automation, lanHost },
-      environment: { version },
+      environment: { version, githubToken: process.env.GITHUB_TOKEN },
       build: createBuildRunner(ctx.processes),
       tool: createToolRunner(ctx.processes),
       ...(review ? { lobbyRun: fakeLobbyRun } : {}),

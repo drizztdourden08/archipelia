@@ -29,6 +29,7 @@ type CatalogServiceDeps = {
   cache: DataFiles;
   engineDir: () => Promise<string>;
   fetch?: typeof fetch;
+  githubToken?: string | undefined;
   trustRoot?: () => Promise<TrustedRootLoad['root']>;
   build?: BuildRunner | undefined;
   buildSandbox?: (() => Promise<BuildSandbox>) | undefined;

@@ -1,5 +1,7 @@
 /* @layer core @kind config */
 
+const GITHUB_API_PREFIX = 'https://api.github.com/';
+
 const RELEASES_URL = 'https://api.github.com/repos/ArchipelagoMW/Archipelago/releases?per_page=100';
 
 const COMMIT_URL = 'https://api.github.com/repos/ArchipelagoMW/Archipelago/commits';
@@ -38,6 +40,6 @@ const TARGET_TRIPLES: Record<string, string> = {
 };
 
 export {
-  COMMIT_SHA, COMMIT_URL, FEED_TIMEOUT_MS, FORCE_GAP_MS, GITHUB_JSON, GITHUB_SHA, HOUR_MS, MAX_RELEASE_PAGES, NEXT_LINK, PYTHON_LATEST_URL, RAW_URL,
+  COMMIT_SHA, COMMIT_URL, FEED_TIMEOUT_MS, FORCE_GAP_MS, GITHUB_API_PREFIX, GITHUB_JSON, GITHUB_SHA, HOUR_MS, MAX_RELEASE_PAGES, NEXT_LINK, PYTHON_LATEST_URL, RAW_URL,
   RELEASES_URL, STABLE_TAG, SUMS_LINE, TARGET_TRIPLES,
 };
