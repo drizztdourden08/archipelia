@@ -28,6 +28,8 @@ const SELECTOR = {
   presetList: 'section[aria-label="Presets"]',
   newPreset: `[data-tour="${NEW_PRESET_TOUR}"]`,
   runJob: '.job-dialog .task-progress[aria-label^="Running "]',
+  filtersClear: '.filter-bar__clear',
+  filterRemove: '.filter-chip__remove',
 } as const;
 
 export { SELECTOR };

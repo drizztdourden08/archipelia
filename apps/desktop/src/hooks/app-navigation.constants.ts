@@ -5,6 +5,7 @@ const ROUTE = {
   joinSession: 'multiworld/sessions/join',
   history: 'multiworld/history',
   games: 'multiworld/games',
+  allGames: 'multiworld/games/all',
   builtInGames: 'multiworld/games/built-in',
   presets: 'multiworld/presets',
   engine: 'multiworld/engine',
