@@ -72,4 +72,4 @@ type LiveRoomDeps = {
   createClient: () => Client;
 };
 
-export type { CountsInput, HeldRoom, LiveRoomDeps, LiveRoomSet, RoomLink, RoomWatch, RoomWatchContext, RoomWatchDeps, WatchRoomOptions };
+export type { CountsInput, HeldRoom, LiveRoomDeps, RoomWatch, RoomWatchContext, RoomWatchDeps, WatchRoomOptions };
