@@ -47,7 +47,7 @@ const createCore = (ports: CorePorts) => {
   const usage = createEngineUsage();
   const engine = createEngineService({
     root: engineFiles.dir(), games, cache, size: (id) => engineFiles.size(id), feedStore: createFeedStore(cache),
-    fetch: withGithubToken(environment.fetch ?? onlineFetch(), environment.githubToken), target: environment.target ?? currentTarget(),
+    fetch: environment.fetch ?? withGithubToken(onlineFetch(), environment.githubToken), target: environment.target ?? currentTarget(),
     platform: environment.platform ?? process.platform, startJob: job,
     emit: (event) => emit({ kind: 'engine', event }), sessions: () => runs.list(), inUse: usage.inUse,
   });

@@ -42,8 +42,7 @@ const createCatalogService = ({ games: files, cache, engineDir, fetch: givenFetc
   const fetchOnce = (force: boolean) => {
     pending ??= Promise.all([
       readCatalog({ files: cache, cacheDir: CACHE_DIR, ...(githubToken ? { fetch: withGithubToken(fetch, githubToken) } : {}) }),
-      readFirstParty({ files: cache, readReleases, ...(fetchFn ? { fetch: fetchFn } : {}) }, { force })
-        .then(async (firstParty) => ({ firstParty, ready: await readReady(force, firstParty.registry) })),
+      readFirstParty({ files: cache, readReleases, ...(fetchFn ? { fetch: fetchFn } : {}) }, { force }).then(async (firstParty) => ({ firstParty, ready: await readReady(force, firstParty.registry) })),
     ])
       .then(([catalog, { firstParty, ready }]) => assembleLatest(catalog, firstParty, ready, Date.now()))
       .finally(() => { pending = undefined; });
