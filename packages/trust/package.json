@@ -22,7 +22,7 @@
   },
   "devDependencies": {
     "archipelia": "workspace:*",
-    "@drizztdourden08/brock-lint-config": "^0.124.13",
+    "@drizztdourden08/brock-lint-config": "^0.124.14",
     "@sigstore/mock": "catalog:",
     "@sigstore/sign": "catalog:",
     "@types/node": "catalog:",
