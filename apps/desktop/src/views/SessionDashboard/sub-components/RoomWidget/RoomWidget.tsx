@@ -6,7 +6,7 @@ import { EmptyState, Stack, StatRow, Text } from '@drizztdourden08/tessera/primi
 import type { RoomWidgetProps } from './RoomWidget.type';
 import { addressOf } from '../../behavior/address-of';
 import { useLiveRoom } from '../../behavior/useLiveRoom';
-import { RoomPasswordAsk } from './sub-components/RoomPasswordAsk';
+import { RoomPasswordAsk } from '../RoomPasswordAsk';
 
 const passwordText = (session: Session, need: PasswordNeed) =>
   (session.snapshot.server.passwordRef || need !== 'none' ? 'Set' : 'None');

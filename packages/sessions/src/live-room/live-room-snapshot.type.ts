@@ -21,4 +21,4 @@ type LiveRoomSnapshot = LiveRoomRetry & {
   passwordNeed: PasswordNeed;
 };
 
-export type { LiveRoomSnapshot };
+export type { LiveRoomRetry, LiveRoomSnapshot };

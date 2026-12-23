@@ -22,8 +22,8 @@ const setup = (login: (client: Client) => void) => {
     return client;
   };
   const service = createLiveRoomService({
-    runOf: async () => SESSION,
-    passwordOf: async () => null,
+    runOf: () => Promise.resolve(SESSION),
+    passwordOf: () => Promise.resolve(null),
     emit: (holder, snapshot) => sent.push({ holder, snapshot }),
     log: () => undefined,
     createClient,
