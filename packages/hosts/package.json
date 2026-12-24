@@ -21,7 +21,7 @@
     "lint": "tsc --noEmit && eslint ."
   },
   "devDependencies": {
-    "@drizztdourden08/brock-lint-config": "^0.126.0",
+    "@drizztdourden08/brock-lint-config": "^0.127.0",
     "@types/node": "catalog:",
     "@types/ssh2": "catalog:",
     "eslint": "catalog:",
@@ -30,7 +30,7 @@
   "dependencies": {
     "@archipelia/engine": "workspace:*",
     "@archipelia/model": "workspace:*",
-    "@drizztdourden08/brock-core": "^0.126.0",
+    "@drizztdourden08/brock-core": "^0.127.0",
     "ssh2": "catalog:"
   }
 }
