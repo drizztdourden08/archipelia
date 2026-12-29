@@ -1,7 +1,8 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
-import type { LobbyOpen, PlayHello, PlayLobbyBrowseReply } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { LobbyOpen, PlayLobbyBrowseReply } from '@drizztdourden08/archipelia-lobby-protocol';
 import { browseRequest, gameOpens, openRequest } from './open-kit';
+import { helloOf } from './race-kit';
 import { linkOf, startService } from './security-kit';
 
 const ADDRESS = '10.0.0.9';
@@ -58,11 +59,7 @@ describe('I-263 a lobby a game opens', { tags: ['critical'] }, () => {
     const [lobby] = await kit.service.list();
     expect(lobby?.engine).toBeUndefined();
     const { link, sent } = linkOf();
-    const hello: PlayHello = {
-      type: 'hello', protocol: { name: 'archipelia-lobby', versions: [1, 2] }, lobby: { code: outcome.value.lobby.code }, host: outcome.value.lobby.hostToken,
-      client: { id: 'relic-of-the-past', name: 'Relic of the Past', version: '0.22.0', platform: { os: 'windows', arch: 'x64' } },
-      player: { displayName: 'Link' }, game: { id: 'relic-of-the-past', version: '0.22.0' }, buildCode: 'build-1', capabilities: ['race.v1'],
-    };
+    const hello = helloOf('', 'Link', { lobby: { code: outcome.value.lobby.code }, host: outcome.value.lobby.hostToken });
     expect((await kit.service.protocol.join(hello, link)).ok).toBe(true);
     expect(sent.find((message) => message.type === 'welcome')).toMatchObject({ member: { host: true, admission: 'approved' } });
     await kit.stop();

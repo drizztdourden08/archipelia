@@ -6,6 +6,10 @@ export type { FakeClient, FakeClientOptions, FakeServer, FakeServerOptions, RunO
 export { createScenarioKit } from './kit/create-scenario-kit';
 export { createRaceClient } from './race/create-race-client';
 export { createRaceServer } from './race/create-race-server';
+export { createKeyPair } from './race/create-key-pair';
+export { helloOf } from './race/hello-of';
+export { RACE_GAME } from './race/race.constants';
+export { waitForPhase } from './race/wait-for-phase';
 export type { RaceClient, RaceLobby, RaceMember, RaceServer, RaceServerOptions } from './race/race.type';
 export { makeApworld } from './kit/make-apworld';
 export { makeYaml } from './kit/make-yaml';

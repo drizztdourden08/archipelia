@@ -1,18 +1,12 @@
 /* @layer tests @kind test */
-import { generateKeyPairSync, sign } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
 import type { LobbyOpen, RaceBegin, RaceReport } from '@drizztdourden08/archipelia-lobby-protocol';
 import { identityTextOf, signedTextOf } from '@drizztdourden08/archipelia-lobby-protocol';
 import { sha256Hex } from '@drizztdourden08/archipelia-lobby-protocol/node';
+import { RACE_GAME, createKeyPair, waitForPhase } from '@drizztdourden08/archipelia-lobby-protocol/testing';
 import { gameOpens } from './open-kit';
-import { GAME, connect, helloOf, phase } from './race-kit';
+import { connect, helloOf } from './race-kit';
 import { startService } from './security-kit';
-
-const keyPair = () => {
-  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
-  const signText = (text: string) => sign(null, Buffer.from(text, 'utf8'), privateKey).toString('base64url');
-  return { x: publicKey.export({ format: 'jwk' }).x ?? '', signText };
-};
 
 const SELF_RACE = gameOpens({ play: 'race', room: 'self' });
 
@@ -29,12 +23,12 @@ const startRace = async (opens: LobbyOpen = SELF_RACE) => {
   expect(hosted.member.host).toBe(true);
 
   const guest = connect(kit);
-  const key = keyPair();
+  const key = createKeyPair();
   guest.send(helloOf(lobby.joinToken, 'Guest', { identity: { alg: 'ed25519', publicKey: key.x } }));
   const welcome = await guest.next('welcome');
   const nonce = welcome.identity?.nonce ?? '';
   const shared = (await guest.next('lobby.setup')).setup;
-  expect(shared.game).toEqual(GAME);
+  expect(shared.game).toEqual(RACE_GAME);
   guest.send({ type: 'identity.proof', seq: 2, signature: key.signText(identityTextOf(nonce, welcome.member.id)) });
   let counter = 0;
   const signed = <Message extends RaceReport | RaceBegin>(message: Message) => {
@@ -59,8 +53,8 @@ describe('I-264 a race on a self room', { tags: ['critical'] }, () => {
     host.send({ type: 'race.begin', seq: 2, countdownMs: 0, visibility: 'all' });
     const [hostStart, guestStart] = [await host.next('race.start'), await guest.next('race.start')];
     expect(guestStart.at).toBe(hostStart.at);
-    await phase(host, 'running');
-    await phase(guest, 'running');
+    await waitForPhase(host, 'running');
+    await waitForPhase(guest, 'running');
 
     guest.send(signed({ type: 'race.report', at: 1500, kind: 'progress', progress: { values: [3], text: 'Forest' } }));
     const standings = await host.next('race.standings');
@@ -110,7 +104,7 @@ describe('I-264 the report rate limit', { tags: ['critical'] }, () => {
   test('refuses a report that comes too fast and accepts a later one', async () => {
     const { host, guest, signed, advance, stop } = await startRace();
     host.send({ type: 'race.begin', seq: 2, countdownMs: 0, visibility: 'all' });
-    await phase(guest, 'running');
+    await waitForPhase(guest, 'running');
     const progress = (at: number, value: number) => signed({ type: 'race.report', at, kind: 'progress', progress: { values: [value] } });
 
     guest.send(progress(100, 1));
