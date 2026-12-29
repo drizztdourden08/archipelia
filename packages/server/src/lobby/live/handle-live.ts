@@ -18,7 +18,7 @@ const handleLive = async (ctx: LobbyContext, ref: MemberRef, { data, place }: Li
   const round = liveRoundOf(lobby, now);
   const named = place !== undefined;
   const frame: LiveFrame = { type: 'live.frame', from: ref.memberId, data, ...(named ? { place } : {}) };
-  for (const memberId of liveReceivers(ctx, lobby, ref.memberId, LIVE_CAPABILITY)) {
+  for (const memberId of liveReceivers(ctx, lobby, { capability: LIVE_CAPABILITY, except: ref.memberId })) {
     const to = { lobbyId: lobby.id, memberId };
     if (named && ctx.live.placeOf(to) !== place) continue;
     if (!round || roleSees(round, ref.memberId, memberId, named)) ctx.hub.send(to, frame);
