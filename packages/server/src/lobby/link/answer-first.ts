@@ -29,13 +29,14 @@ const answerBrowse = async ({ options, wire }: Conversation, request: LobbyBrows
 const answerHello = async ({ options, state, wire }: Conversation, hello: Hello | PlayHello) => {
   const retry = options.limiter.blocked(options.address);
   if (retry !== null) return wire.fail(rateLimitedFailure(retry), hello.seq);
+  wire.helloArrived();
   const result = await options.protocol.join(hello, wire.link);
   if (result.ok) {
     state.welcomed = true;
     state.ref = result.value;
-    wire.helloArrived();
     return undefined;
   }
+  wire.infoAnswered();
   if (result.failure.code === 'lobby-not-found') options.limiter.miss(options.address);
   return wire.fail(result.failure, hello.seq);
 };

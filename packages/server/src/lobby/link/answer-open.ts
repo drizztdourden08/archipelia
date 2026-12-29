@@ -7,6 +7,7 @@ import type { Conversation } from './link.type';
 const answerOpen = async ({ options, wire }: Conversation, request: LobbyOpen) => {
   const retry = options.limiter.blocked(options.address) ?? options.limiter.askInfo(options.address);
   if (retry !== null) return wire.fail(rateLimitedFailure(retry), request.seq);
+  wire.helloArrived();
   const result = await options.protocol.open(request, options.address);
   if (result.ok) {
     wire.send(result.value);
@@ -14,7 +15,7 @@ const answerOpen = async ({ options, wire }: Conversation, request: LobbyOpen) =
     return undefined;
   }
   if (GUESSED_ACCESS.includes(result.failure.code)) options.limiter.miss(options.address);
-  if (result.failure.code === 'password-needed') wire.infoAnswered();
+  wire.infoAnswered();
   return wire.fail(result.failure, request.seq);
 };
 
