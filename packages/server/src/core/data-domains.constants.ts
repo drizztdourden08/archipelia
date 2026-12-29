@@ -10,6 +10,7 @@ const DATA_DOMAINS: DataDomainDef[] = [
   { domain: DOMAIN.engine, label: 'Engine', dir: 'engine', description: 'The private Python and Archipelago. Rebuild it from the Engine page.', clearable: false, portable: false },
   { domain: DOMAIN.cache, label: 'Catalog cache', dir: 'cache', description: 'The downloaded games index, fetched again when it is cleared.', portable: false },
   { domain: DOMAIN.lobbies, label: 'Lobbies', dir: 'lobbies', description: 'The open lobbies, their members and the files players sent.', clearable: false, portable: false },
+  { domain: DOMAIN.worlds, label: 'Worlds', dir: 'worlds', description: 'The world files that describe how each game plays in a lobby.', clearable: false, portable: false },
   { domain: DOMAIN.server, label: 'Server', dir: 'server', description: 'The lobby server settings and its admin token.', clearable: false, portable: false },
   { domain: DOMAIN.lobbyServers, label: 'Archipelia servers', dir: 'lobby-servers', description: 'The remote Archipelia servers whose lobbies this app manages. Their admin tokens stay in the vault.', portable: false },
   { domain: DOMAIN.joins, label: 'Joined sessions', dir: 'joins', description: 'The sessions this app joined as a player, with the token to come back and the files the host sent.', portable: false },
