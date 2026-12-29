@@ -424,6 +424,7 @@ The server sends the whole public view on join and on any change. `rev` grows by
 - The client marks itself ready when its uploads are done: `{ "type": "ready", "seq": 9, "ready": true }`. Ready is advisory. The host decides when to start.
 - A resumed member does not send `ready` again when its own entry in the first `lobby.state` after the `welcome` already has `ready: true`. It sends `ready` only when that entry says `ready: false` and its uploads are done.
 - `{ "type": "leave" }` ends the membership and deletes its files.
+- In protocol version 2, a member entry carries `away: true` while that member has no live connection, and the field is absent when the member is connected. The server sends the state again when a connection drops and when the member comes back.
 
 ## Start and results
 
@@ -722,6 +723,7 @@ A scenario fails with a text such as `line 12 (s2c): members[0].id: expected "m_
 
 ## Changes
 
+- 1.9.0: a member entry of a version 2 `lobby.state` carries an optional `away`, set while the member has no live connection.
 - 1.5.0: listing the lobbies of a server. The new request `lobby.browse` and its reply `lobby.browse.reply` list the lobbies a host shows on the network, each with a join token. `hello.lobby` and `lobby.info.lobby` take `joinToken` in place of `code`. A token no shown lobby has gets `lobby-not-found` with `field: "lobby.joinToken"`. All additions are optional, so protocol major 1 is unchanged. The scenarios `lobby-browse-old-server` and `join-token-old-server` describe a server older than 1.5.0 and are `clientSideOnly`.
 - 1.4.0: open seats and allowed games. `lobby.info.reply` (`lobby.open`, `lobby.allowedGames`) and `lobby.state` (`open`, `allowedGames`) carry the count of open seats (`total`, `free`) and the games the lobby takes. The new error code `game-not-allowed` answers a slot whose game is not listed. The named `seats` field is deprecated and still sent, so 1.3 clients work. All additions are optional, so protocol major 1 is unchanged.
 - 1.3.0: held seats. `lobby.info.reply` (`lobby.seats`) and `lobby.state` (`seats`) carry the seats the host holds, each with a `free` flag. `hello` carries an optional `seat`. The new error code `seat-unavailable` answers a choice that names no seat or a taken seat. All three fields are optional, and a client that sends no `seat` joins as before, so protocol major 1 is unchanged.

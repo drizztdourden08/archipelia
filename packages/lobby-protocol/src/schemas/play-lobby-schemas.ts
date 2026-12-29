@@ -29,6 +29,7 @@ const PLAY_LOBBY_STATE_SCHEMA = {
           game: { $ref: '#/$defs/gameRef' },
           identity: { $ref: '#/$defs/identityState' },
           build: { $ref: '#/$defs/buildOutcome' },
+          away: { const: true },
         },
       },
     },

@@ -25,10 +25,10 @@ const createLobbyProtocol = (ctx: LobbyContext) => {
     active: async (ref: MemberRef) => activeMember(await ctx.book.get(ref.lobbyId), ref.memberId) !== undefined,
     join: (hello: Hello | PlayHello, link: LobbyLink) => joinLobby(ctx, hello, link),
     detach: (ref: MemberRef, link: LobbyLink) => {
-      ctx.hub.detach(ref, link);
+      const dropped = ctx.hub.detach(ref, link);
       ctx.uploads.forgetLater(ref);
       ctx.live.forget(ref);
-      void settleAway(ctx, ref.lobbyId).catch((error: unknown) => ctx.deps.log(`seek round fault: ${String(error)}`));
+      void settleAway(ctx, ref.lobbyId, dropped).catch((error: unknown) => ctx.deps.log(`seek round fault: ${String(error)}`));
     },
     ready: (ref: MemberRef, ready: boolean) => setReady(ctx, ref, ready),
     leave: (ref: MemberRef) => leaveLobby(ctx, ref),

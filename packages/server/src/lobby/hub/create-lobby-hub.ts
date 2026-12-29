@@ -18,7 +18,7 @@ const createLobbyHub = (serverVersion: string) => {
 
   const detach = (ref: MemberRef, link: LobbyLink) => {
     const members = entries(ref.lobbyId);
-    if (members.get(ref.memberId)?.link === link) members.delete(ref.memberId);
+    return members.get(ref.memberId)?.link === link && members.delete(ref.memberId);
   };
 
   const send = (ref: MemberRef, message: LobbyMessage) => entries(ref.lobbyId).get(ref.memberId)?.link.send(message);
@@ -33,7 +33,7 @@ const createLobbyHub = (serverVersion: string) => {
     for (const [memberId, entry] of entries(lobby.id)) {
       const member = lobby.members.find((candidate) => candidate.id === memberId);
       if (!member) continue;
-      const view = lobbyView(lobby, member, serverVersion);
+      const view = lobbyView(lobby, member, serverVersion, connected(lobby.id));
       const seen = JSON.stringify({ ...view, rev: 0 });
       if (seen === entry.seen) continue;
       entry.seen = seen;

@@ -24,12 +24,15 @@ const memberView = (member: LobbyMember, serverVersion: string): StateMember => 
   slots: member.slots.map(slotView),
 });
 
-const playMemberView = (member: LobbyMember, serverVersion: string): PlayStateMember => ({
+const lostLink = (member: LobbyMember, connected: string[]) => member.kind !== 'host' && !connected.includes(member.id);
+
+const playMemberView = (member: LobbyMember, serverVersion: string, connected: string[]): PlayStateMember => ({
   ...memberView(member, serverVersion),
   host: member.host === true || member.kind === 'host',
   buildCode: member.buildCode ?? UNKNOWN_BUILD_CODE,
   ...(member.game ? { game: member.game } : {}),
   ...(member.identity ? { identity: member.identity.state } : {}),
+  ...(lostLink(member, connected) ? { away: true as const } : {}),
 });
 
 const rosterOf = <Row>(lobby: Lobby, viewer: LobbyMember, rowOf: (member: LobbyMember) => Row) => {
@@ -39,14 +42,14 @@ const rosterOf = <Row>(lobby: Lobby, viewer: LobbyMember, rowOf: (member: LobbyM
   return { members: [rowOf(viewer)], others: { approved, pending: others.length - approved } };
 };
 
-const lobbyView = (lobby: Lobby, viewer: LobbyMember, serverVersion: string): LobbyState | PlayLobbyState => {
+const lobbyView = (lobby: Lobby, viewer: LobbyMember, serverVersion: string, connected: string[]): LobbyState | PlayLobbyState => {
   const base = { type: 'lobby.state' as const, rev: lobby.rev, phase: lobby.phase, ...advertisedSeats(lobby) };
   if (viewer.protocol !== PLAY_PROTOCOL_VERSION) {
     return { ...base, phase: legacyPhaseOf(lobby.phase), engine: { ap: apOf(lobby) }, ...rosterOf(lobby, viewer, (member) => memberView(member, serverVersion)) };
   }
   const builds = lobby.builds ? { builds: lobby.builds } : {};
   const late = isRaceRoom(lobby) ? { lateJoin: raceOf(lobby).lateJoin } : {};
-  return { ...base, ...engineRef(lobby), ...kindOf(lobby), ...builds, ...late, ...rosterOf(lobby, viewer, (member) => playMemberView(member, serverVersion)) };
+  return { ...base, ...engineRef(lobby), ...kindOf(lobby), ...builds, ...late, ...rosterOf(lobby, viewer, (member) => playMemberView(member, serverVersion, connected)) };
 };
 
 export { lobbyView };

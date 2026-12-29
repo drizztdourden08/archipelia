@@ -32,6 +32,7 @@ type PlayStateMember = StateMember & {
   game?: GameRef;
   identity?: IdentityState;
   build?: BuildOutcome;
+  away?: true;
 };
 
 type PlayLobbyState = Omit<LobbyState, 'phase' | 'engine' | 'members'> &
