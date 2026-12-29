@@ -16,6 +16,7 @@ const usage = {
     'Keep the reach facts, the room addresses and Stop in the Network widget; the page shows one line with the lobby address and the mode, and a button that opens the widget.',
     'Show the explanation of a shared connection as a warning when the server reports one; Archipelia has no relay.',
     'Say that the lobby is LAN-only until the server has TLS.',
+    'Ask who may open a lobby on this computer and on each remote server, and ask a password only for the password choice.',
     'Keep the admin token of a remote server in the vault; the saved entry holds only a reference.',
     'Trust a certificate only after the test shows its fingerprint and the user presses Trust this certificate.',
     'List each server found on the network with its name, address, Archipelago version and whether it matches the engine.',

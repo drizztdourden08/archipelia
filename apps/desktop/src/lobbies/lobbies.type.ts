@@ -1,5 +1,6 @@
 /* @layer renderer-app @kind types */
 import type { AdminLobby, SessionEngine, SlotOrigin, SlotState } from '@archipelia/model';
+import type { AccessMode } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { ReachStatus } from '@archipelia/server';
 import type { LanServer, NetworkMode } from '@archipelia/server/network';
 import type { LOBBY_REQUESTS } from './lobbies.constants';
@@ -22,6 +23,10 @@ type LobbyServerStatus = {
   serverId?: string;
   reach?: ReachStatus;
 };
+
+type LobbyAccess = { mode: AccessMode; passwordSet: boolean };
+
+type LobbyAccessPatch = { mode: AccessMode; password?: string };
 
 type ServerInfo = { name: string; version: string; port: number; sandbox: string; tls: boolean };
 
@@ -69,6 +74,6 @@ type SeatLeftOut = { player: string; seat: string; state: SlotState; reason: str
 type HostPlayerSlot = { name: string; game: string; yaml: string; worldVersion: string; origin?: SlotOrigin };
 
 export type {
-  EntryStatus, HostPlayerSlot, LanEntry, LobbyEvent, LobbyProbe, LobbyRequest, LobbyReviewHost, LobbyReviewPlay, LobbyServerOptions, LobbyServerState,
+  EntryStatus, HostPlayerSlot, LanEntry, LobbyAccess, LobbyAccessPatch, LobbyEvent, LobbyProbe, LobbyRequest, LobbyReviewHost, LobbyReviewPlay, LobbyServerOptions, LobbyServerState,
   LobbyServerStatus, LobbyServerTest, LobbyServerView, PendingClose, SeatLeftOut, ServerInfo, ServerPlace, SessionReach, UntrustedCertificate,
 };

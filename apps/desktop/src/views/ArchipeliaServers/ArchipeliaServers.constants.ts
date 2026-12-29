@@ -9,6 +9,19 @@ const MODE_OPTIONS: SettingsOption[] = [
   { value: 'off', label: 'Off', hint: 'Private: only this computer can reach the lobby server. Nothing is announced and no router port is opened.' },
 ];
 
+const ACCESS_OPTIONS: SettingsOption[] = [
+  { value: 'closed', label: 'Nobody' },
+  { value: 'local', label: 'This computer' },
+  { value: 'anybody', label: 'Anybody' },
+  { value: 'password', label: 'Anybody with the password' },
+];
+
+const ACCESS_TEXT = {
+  section: 'Games',
+  mode: { title: 'Who may open a lobby', description: 'Lets a game open its own lobby on this server, for a race, hide and seek or playing together.' },
+  password: { title: 'Password', unset: 'The choice applies once you save a password.', set: 'A password is set. Type a new one to replace it.', save: 'Save password' },
+} as const;
+
 const EMPTY_DRAFT: ServerDraft = { label: '', url: '', token: '', pin: '' };
 
 const MODE_VALUES: readonly NetworkMode[] = ['lan', 'lan-and-internet', 'off'];
@@ -74,6 +87,8 @@ const FAILURE = {
   remove: 'Could not remove the server.',
   rename: 'Could not rename the server.',
   token: 'Could not store the admin token.',
+  accessRead: 'Could not read who may open a lobby.',
+  accessSave: 'Could not change who may open a lobby.',
   trust: 'Could not trust the certificate.',
 } as const;
 
@@ -89,4 +104,4 @@ const PROBLEM = {
   pin: 'The pin is 64 hexadecimal digits, with or without colons.',
 } as const;
 
-export { EMPTY_DRAFT, FAILURE, FORM_TEXT, LAN_TEXT, LIST_WIDTH, MATCH_LABEL, MODE_OPTIONS, MODE_VALUES, NETWORK_TEXT, NETWORK_WIDGET_ID, NETWORK_WIDGET_TEXT, NO_PIN, NO_SERVER, PROBLEM, REACH_TEXT, REMOTE_EMPTY };
+export { ACCESS_OPTIONS, ACCESS_TEXT, EMPTY_DRAFT, FAILURE, FORM_TEXT, LAN_TEXT, LIST_WIDTH, MATCH_LABEL, MODE_OPTIONS, MODE_VALUES, NETWORK_TEXT, NETWORK_WIDGET_ID, NETWORK_WIDGET_TEXT, NO_PIN, NO_SERVER, PROBLEM, REACH_TEXT, REMOTE_EMPTY };

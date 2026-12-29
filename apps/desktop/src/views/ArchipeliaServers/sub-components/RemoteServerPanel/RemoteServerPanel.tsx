@@ -7,6 +7,7 @@ import { entryStatus } from '../../../../lobbies/entry-status';
 import { formatPin } from '../../../../lobbies/format-pin';
 import { remoteFacts } from '../../behavior/remote-facts';
 import type { RemotePanelProps } from '../../ArchipeliaServers.type';
+import { OpenAccess } from '../OpenAccess';
 import { PanelHeading } from '../PanelHeading';
 
 const RemoteServerPanel = ({ entry, model, test }: RemotePanelProps) => {
@@ -39,6 +40,7 @@ const RemoteServerPanel = ({ entry, model, test }: RemotePanelProps) => {
         </Callout>
       )}
       <FactsPanel label={`${entry.label} details`} groups={[remoteFacts(entry, test)]} layout="boxed" />
+      <OpenAccess key={`${entry.id}:${String(test?.ok)}`} serverId={entry.id} />
       {token !== null && (
         <Field label="New admin token" hint="Stored in the vault. The old token is replaced.">
           <Inline gap="sm">

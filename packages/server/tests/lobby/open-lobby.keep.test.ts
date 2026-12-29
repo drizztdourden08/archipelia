@@ -15,7 +15,7 @@ const openWith = async (patch: Parameters<Awaited<ReturnType<typeof startService
 };
 
 describe('I-263 who may open a lobby', { tags: ['critical'] }, () => {
-  test('a server is closed by default and refuses lobby.open', async () => {
+  test('a server with no saved access refuses lobby.open from another computer', async () => {
     const kit = await startService();
     expect(await kit.service.protocol.open(openRequest(), ADDRESS)).toMatchObject({ ok: false, failure: { code: 'open-refused' } });
     expect(await kit.service.list()).toEqual([]);

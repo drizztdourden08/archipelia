@@ -2,10 +2,12 @@
 import { SettingsSection } from '@drizztdourden08/tessera/composites';
 import { Box, Button, Icon, Stack, Status } from '@drizztdourden08/tessera/primitives';
 import { TOUR_TARGET } from '../../../../hooks/tour-targets.constants';
+import { LOCAL_SERVER } from '../../../../lobbies/lobbies.constants';
 import { SERVER_STATES } from '../../../../lobbies/lobby-statuses.constants';
 import { networkRows } from '../../behavior/network-rows';
 import type { LocalPanelProps } from '../../ArchipeliaServers.type';
 import { LocalNotices } from '../LocalNotices';
+import { OpenAccess } from '../OpenAccess';
 import { PanelHeading } from '../PanelHeading';
 import { ReachSummary } from '../ReachSummary';
 
@@ -22,6 +24,7 @@ const LocalServerPanel = ({ status, busy, error, onApply, onRefresh }: LocalPane
         <SettingsSection id="network" title="Network" rows={networkRows(status.options, busy, onApply)} />
       </Box>
     )}
+    <OpenAccess serverId={LOCAL_SERVER} />
     {status && <ReachSummary status={status} />}
   </Stack>
 );

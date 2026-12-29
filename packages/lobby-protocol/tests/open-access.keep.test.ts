@@ -9,9 +9,11 @@ const codeOf = (settings: AccessSettings, address: string, password?: string) =>
 };
 
 describe('who may open a lobby', { tags: ['critical'] }, () => {
-  test('the default is closed to everybody', () => {
-    expect(DEFAULT_ACCESS_SETTINGS.mode).toBe('closed');
-    expect(codeOf(DEFAULT_ACCESS_SETTINGS, '127.0.0.1')).toBe('open-refused');
+  test('the default is this computer, which lets only loopback addresses open', () => {
+    expect(DEFAULT_ACCESS_SETTINGS.mode).toBe('local');
+    expect(codeOf(DEFAULT_ACCESS_SETTINGS, '127.0.0.1')).toBe('ok');
+    expect(codeOf(DEFAULT_ACCESS_SETTINGS, '::1')).toBe('ok');
+    expect(codeOf(DEFAULT_ACCESS_SETTINGS, '192.168.1.5')).toBe('open-refused');
   });
 
   test('a closed server opens for its allow list, by address or CIDR range', () => {

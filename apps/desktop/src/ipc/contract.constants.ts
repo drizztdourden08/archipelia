@@ -11,7 +11,7 @@ import type { PresetInput } from '@archipelia/presets';
 import type { SessionEvent } from '@archipelia/sessions';
 import type { LiveRoomSnapshot } from '@archipelia/sessions/live-room';
 import type {
-  LanEntry, LobbyEvent, LobbyProbe, LobbyRequest, LobbyReviewHost, LobbyReviewPlay, LobbyServerOptions, LobbyServerStatus, LobbyServerTest, LobbyServerView, PendingClose,
+  LanEntry, LobbyAccess, LobbyAccessPatch, LobbyEvent, LobbyProbe, LobbyRequest, LobbyReviewHost, LobbyReviewPlay, LobbyServerOptions, LobbyServerStatus, LobbyServerTest, LobbyServerView, PendingClose,
 } from '../lobbies/lobbies.type';
 import type { JoinRequest, JoinView } from '../joins/joins.type';
 import type { LiveCloseMode, LiveStart, LiveTab, SessionOverrides } from '../live/live.type';
@@ -86,6 +86,8 @@ const APP_CHANNELS = defineChannels({
   ggOpenRooms: invoke<(baseUrl: string) => Promise<void>>()('ap:gg:openRooms'),
   lobbyServerStatus: invoke<() => Promise<LobbyServerStatus>>()('ap:lobby:serverStatus'),
   lobbyServerApply: invoke<(options: LobbyServerOptions) => Promise<LobbyServerStatus>>()('ap:lobby:serverApply'),
+  lobbyAccessGet: invoke<(serverId: string) => Promise<LobbyAccess>>()('ap:lobby:accessGet'),
+  lobbyAccessSet: invoke<(serverId: string, patch: LobbyAccessPatch) => Promise<LobbyAccess>>()('ap:lobby:accessSet'),
   lobbyServerView: invoke<(serverId: string) => Promise<LobbyServerView>>()('ap:lobby:serverView'),
   lobbyList: invoke<(serverId: string) => Promise<AdminLobby[]>>()('ap:lobby:list'),
   lobbyAct: invoke<(serverId: string, request: LobbyRequest) => Promise<AdminLobby>>()('ap:lobby:act'),
