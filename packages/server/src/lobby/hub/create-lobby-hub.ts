@@ -1,7 +1,6 @@
 /* @layer core @kind logic */
-import type { ServerMessage } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { Lobby } from '@archipelia/model';
-import type { LobbyLink, MemberRef } from '../lobby-service.type';
+import type { LobbyLink, LobbyMessage, MemberRef } from '../lobby-service.type';
 import { lobbyView } from '../state/lobby-view';
 import type { HubEntry } from './lobby-hub.type';
 
@@ -22,7 +21,7 @@ const createLobbyHub = (serverVersion: string) => {
     if (members.get(ref.memberId)?.link === link) members.delete(ref.memberId);
   };
 
-  const send = (ref: MemberRef, message: ServerMessage) => entries(ref.lobbyId).get(ref.memberId)?.link.send(message);
+  const send = (ref: MemberRef, message: LobbyMessage) => entries(ref.lobbyId).get(ref.memberId)?.link.send(message);
 
   const close = (ref: MemberRef, code: number) => {
     const entry = entries(ref.lobbyId).get(ref.memberId);

@@ -1,9 +1,11 @@
 /* @layer core @kind types */
-import type { DiscoveryBeacon, DiscoveryRecord } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { DiscoveryBeacon, DiscoveryRecord, LobbyPlay } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { MdnsRecord, NetworkPorts } from '../ports/network-ports.type';
 
+type AdvertisedRecord = DiscoveryRecord & { play?: LobbyPlay[] };
+
 type AdvertiseOptions = {
-  record: DiscoveryRecord;
+  record: AdvertisedRecord;
   port: number;
   automation: boolean;
   ports: NetworkPorts;
@@ -13,7 +15,7 @@ type AdvertiseOptions = {
 
 type AdvertiseHandle = {
   active: boolean;
-  update: (record: DiscoveryRecord) => void;
+  update: (record: AdvertisedRecord) => void;
   stop: () => Promise<void>;
 };
 
@@ -31,4 +33,4 @@ type MdnsAdvertiserOptions = {
   onError?: (error: Error) => void;
 };
 
-export type { AdvertiseHandle, AdvertiseOptions, BeaconSenderOptions, MdnsAdvertiserOptions };
+export type { AdvertisedRecord, AdvertiseHandle, AdvertiseOptions, BeaconSenderOptions, MdnsAdvertiserOptions };

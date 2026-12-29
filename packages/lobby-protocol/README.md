@@ -564,14 +564,14 @@ Discovery is a record, not a protocol. This package builds and parses the record
 
 ### DNS-SD over mDNS
 
-A server advertises the service `_archipelia._tcp` (`DISCOVERY_SERVICE`). The SRV record gives the host and the lobby port. The TXT record carries five keys, all strings:
+A server advertises the service `_archipelia._tcp` (`DISCOVERY_SERVICE`). The SRV record gives the host and the lobby port. The TXT record carries up to five keys, all strings:
 
 | Key | Value |
 | --- | --- |
 | `name` | the name of the server, 1 to 64 printable characters |
 | `id` | a stable id of the server, 4 to 64 characters of `A-Z a-z 0-9 _ -` |
 | `proto` | the highest protocol major the server speaks, a positive integer |
-| `ap` | the exact Archipelago version of the engine, `X.Y.Z` |
+| `ap` | the exact Archipelago version of the engine, `X.Y.Z`. Left out when the server has no engine |
 | `open` | `1` when at least one lobby is open to join, else `0` |
 
 Every TXT value MUST be at most 255 bytes. `buildDiscoveryTxt(record)` returns the key and value map. `parseDiscoveryTxt(map)` returns `{ ok: true, record, compatible }` or `{ ok: false, reason, detail }`. `compatible` is false when `proto` is a major this package does not speak. The record is still returned, so a client can tell the player that the server needs a newer client. A record with a missing or malformed key gives `reason: "malformed"`, and a value over 255 bytes gives `reason: "too-large"`.
@@ -586,7 +586,7 @@ A network that blocks multicast can still pass a broadcast. The fallback is a sm
 { "app": "archipelia", "name": "Friday seed server", "id": "srv_4f2a9c", "protocol": 1, "ap": "0.6.8", "open": true, "port": 38290 }
 ```
 
-- The fields are the five of the TXT record, with `protocol` and `open` typed, plus `app` (always `archipelia`) and `port` (the lobby port, 1 to 65535). The sender address of the datagram is the host.
+- The fields are those of the TXT record, with `protocol` and `open` typed, plus `app` (always `archipelia`) and `port` (the lobby port, 1 to 65535). The sender address of the datagram is the host.
 - A datagram MUST be at most 512 bytes (`BEACON_MAX_BYTES`). `buildBeacon` throws on a larger one. `parseBeacon` refuses a larger one before it parses anything.
 - `parseBeacon(datagram)` takes a string or bytes and returns the same outcome as `parseDiscoveryTxt`, with `reason` one of `too-large`, `not-json`, `wrong-app` or `malformed`. Other traffic on the port is told apart by `app`.
 - A beacon is unauthenticated, like the lobby.info exchange. A listener treats it as a hint and still verifies everything through the protocol.

@@ -1,7 +1,7 @@
 /* @layer core @kind barrel */
 export { startAdvertiser } from './discovery/start-advertiser';
 export { startBrowser } from './discovery/start-browser';
-export type { AdvertiseHandle, AdvertiseOptions } from './discovery/advertise.type';
+export type { AdvertisedRecord, AdvertiseHandle, AdvertiseOptions } from './discovery/advertise.type';
 export type { BrowseHandle, BrowseOptions, DiscoverySource, LanServer } from './discovery/browse.type';
 export { mapPort } from './mapping/map-port';
 export { createNodeMappingPorts } from './mapping/create-node-mapping-ports';

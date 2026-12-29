@@ -12,7 +12,7 @@ const pendingJoin = async (tour: AppReviewTour, lobby: AdminLobby): Promise<() =
     if (host.action === 'approve') asked.push(host.id);
     else void api.lobbyReviewHostDone(host.id);
   });
-  void api.lobbyReviewPlay({ code: formatLobbyCode(lobby.code) ?? lobby.code, name: LOBBY_STAGE.session, ap: lobby.engine.ap }).catch(() => undefined).finally(stop);
+  void api.lobbyReviewPlay({ code: formatLobbyCode(lobby.code) ?? lobby.code, name: LOBBY_STAGE.session, ap: lobby.engine?.ap ?? '' }).catch(() => undefined).finally(stop);
   const waiting = await tour.waitFor(() => (asked.length > 0 ? true : null), 20000);
   tour.check('lobby-stage-join', waiting === true, 'a player joined the lobby and waits for approval', 'no player joined the lobby');
   return () => {

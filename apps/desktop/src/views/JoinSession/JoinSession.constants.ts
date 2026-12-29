@@ -14,6 +14,7 @@ const TEXT = {
   notJoinable: 'Not open for players now',
   open: 'Open sessions',
   closed: 'No open session',
+  noEngine: 'No Archipelago on this server',
   listedOnly: 'This session takes listed clients only. Archipelia joins as an unlisted client, so ask the host to turn on Allow unlisted clients.',
   defaults: 'Game defaults',
   importFile: 'Import a player file',

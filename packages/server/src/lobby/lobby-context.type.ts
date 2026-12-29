@@ -1,4 +1,5 @@
 /* @layer core @kind types */
+import type { ServerAccess } from './access/access.type';
 import type { LobbyHub } from './hub/lobby-hub.type';
 import type { LobbyServiceDeps } from './lobby-service.type';
 import type { Lobby } from '@archipelia/model';
@@ -10,6 +11,7 @@ type LobbyBook = ReturnType<typeof createLobbyBook>;
 
 type LobbyContext = {
   deps: LobbyServiceDeps;
+  access: ServerAccess;
   book: LobbyBook;
   hub: LobbyHub;
   now: () => number;

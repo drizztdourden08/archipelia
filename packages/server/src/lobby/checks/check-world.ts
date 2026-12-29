@@ -17,6 +17,7 @@ const checkWorld = (lobby: Lobby, world: WorldUpload, bytes: Uint8Array | null):
   if (manifest.worldVersion !== undefined && manifest.worldVersion !== world.worldVersion) {
     return invalid(`${label} is version ${manifest.worldVersion}, not ${world.worldVersion}.`);
   }
+  if (!lobby.engine) return invalid(`${label} cannot run: this lobby has no Archipelago engine.`);
   return checkWorldRange(lobby.engine.ap, { game: world.game, worldVersion: world.worldVersion, ...manifestRange(manifest) });
 };
 

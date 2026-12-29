@@ -1,14 +1,15 @@
 /* @layer core @kind logic */
-import type { ClientMessage, Failure } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { ClientMessage, Failure, LobbyOpen } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { TransportEvent } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import { closeCodeOf, createError, decodeMessage, DEFAULT_LIMITS, encodeMessage, PRE_WELCOME_MAX_MESSAGE_BYTES } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { LobbyLink } from '../lobby-service.type';
 import { answerFirst } from './answer-first';
 import { answerMember } from './answer-member';
+import { answerOpen } from './answer-open';
 import { faultOf } from './fault-of';
 import { helloClock } from './hello-clock';
 import { keepAlive } from './keep-alive';
-import { BINARY, HELLO_FIRST, NO_HELLO } from './link.constants';
+import { BINARY, HELLO_FIRST, JOINED, NO_HELLO } from './link.constants';
 import type { ConnectionOptions, ConnectionState, Conversation, Wire } from './link.type';
 import { seqOf } from './seq-of';
 
@@ -42,7 +43,8 @@ const createLobbyConnection = (options: ConnectionOptions) => {
   const answer = (text: string) => {
     const decoded = decodeMessage(text, { direction: 'c2s', maxBytes: state.welcomed ? DEFAULT_LIMITS.maxMessageBytes : PRE_WELCOME_MAX_MESSAGE_BYTES });
     if (!decoded.ok) return fail(decoded.failure, seqOf(text));
-    const message = decoded.message as ClientMessage;
+    const message = decoded.message as ClientMessage | LobbyOpen;
+    if (message.type === 'lobby.open') return state.welcomed ? fail(JOINED, message.seq) : answerOpen(conversation, message);
     if (state.welcomed) return state.ref ? answerMember(conversation, state.ref, message) : undefined;
     if (message.type === 'lobby.info' || message.type === 'lobby.browse' || message.type === 'hello') return answerFirst(conversation, message);
     return fail(HELLO_FIRST, seqOf(text));

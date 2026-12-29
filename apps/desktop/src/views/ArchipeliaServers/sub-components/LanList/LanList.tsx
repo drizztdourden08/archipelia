@@ -15,8 +15,8 @@ const LanList = ({ servers, ap }: LanListProps) => {
           key={row.id}
           icon={<Icon name="server" />}
           name={row.self ? `${row.name} (${LAN_TEXT.self})` : row.name}
-          meta={`${row.address} · Archipelago ${row.ap} · ${row.open ? LAN_TEXT.open : LAN_TEXT.closed}`}
-          columns={[{ primary: <Tag variant="urgency" color={row.match === 'same' ? 'success' : 'warning'}>{MATCH_LABEL[row.match]}</Tag>, align: 'end' }]}
+          meta={[row.address, ...(row.ap === null ? [] : [`Archipelago ${row.ap}`]), row.open ? LAN_TEXT.open : LAN_TEXT.closed].join(' · ')}
+          columns={[{ primary: <Tag variant="urgency" color={row.match === 'same' || row.match === 'none' ? 'success' : 'warning'}>{MATCH_LABEL[row.match]}</Tag>, align: 'end' }]}
         />
       ))}
     </ListItemList>

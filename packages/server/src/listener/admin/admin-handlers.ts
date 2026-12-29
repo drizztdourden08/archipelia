@@ -3,6 +3,7 @@ import { lobbyOptions } from '../../lobby/state/lobby-options';
 import type { AdminHandler } from './admin.type';
 import { adminParams } from './admin-params';
 import { adminView } from './admin-view';
+import { accessCalls } from './calls/access-calls';
 import { hostSlotCalls } from './calls/host-slot-calls';
 import { outputCalls } from './calls/output-calls';
 import { engineCalls } from './calls/engine-calls';
@@ -88,7 +89,7 @@ const serverCalls: Record<string, AdminHandler> = {
 };
 
 const adminHandlers: Record<string, AdminHandler> = {
-  ...serverCalls, ...lobbyCalls, ...memberCalls, ...engineCalls, ...gameCalls, ...gameInstallCalls, ...gameUploadCalls, ...yamlCalls, ...logCalls, ...hostSlotCalls, ...outputCalls,
+  ...serverCalls, ...accessCalls, ...lobbyCalls, ...memberCalls, ...engineCalls, ...gameCalls, ...gameInstallCalls, ...gameUploadCalls, ...yamlCalls, ...logCalls, ...hostSlotCalls, ...outputCalls,
 };
 
 export { adminHandlers };

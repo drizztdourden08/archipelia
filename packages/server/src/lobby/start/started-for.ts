@@ -34,7 +34,7 @@ const roomInfo = async (ctx: LobbyContext, lobby: Lobby, room: LobbyRoom, member
 const startedFor = async (ctx: LobbyContext, lobby: Lobby, memberId: string): Promise<LobbyStarted | null> => {
   const { room } = lobby;
   const slots = playingSlots(lobby, memberId);
-  if (!room || slots.length === 0) return null;
+  if (!room || !lobby.engine || slots.length === 0) return null;
   return {
     type: 'lobby.started',
     seed: room.seed,

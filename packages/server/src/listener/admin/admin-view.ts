@@ -11,8 +11,9 @@ const worldView = (sandbox: SandboxMode, { proof, ...world }: WorldUpload): Admi
 
 const adminView = (sandbox: SandboxMode, lobby: Lobby | undefined): AdminLobby | null => {
   if (!lobby) return null;
+  const { hostTokenHash: _hostTokenHash, ...shown } = lobby;
   return {
-    ...lobby,
+    ...shown,
     members: lobby.members.map(({ tokenHash: _tokenHash, ...member }) => member),
     worlds: lobby.worlds.map((world) => worldView(sandbox, world)),
   };

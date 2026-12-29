@@ -9,6 +9,7 @@ import { admitInDraft } from './admit-in-draft';
 import { checkTrust } from './check-trust';
 import { clientMeta } from './client-meta';
 import { pruneFiles } from '../member/prune-files';
+import { memberFacts } from './member-facts';
 import { welcomeMember } from './welcome-member';
 import { SLOTS_FROZEN } from './join.constants';
 import type { ResumeRequest } from './join-lobby.type';
@@ -24,7 +25,7 @@ const resumeChecks = (request: ResumeRequest): Outcome<{ member: LobbyMember; tr
   const member = lobby.members.find((candidate) => candidate.tokenHash === hashToken(token)) ?? null;
   const outcome = resumeOutcome(member);
   if (outcome.kind === 'error' || !member) return { ok: false, failure: outcome.kind === 'error' ? outcome.failure : { code: 'resume-invalid', message: 'This lobby does not know this player.' } };
-  const failure = checkClientVersion(lobby.engine.ap, hello);
+  const failure = lobby.engine ? checkClientVersion(lobby.engine.ap, hello) : null;
   if (failure) return { ok: false, failure };
   const trust = checkTrust(lobby, assessed);
   return trust.ok ? { ok: true, value: { member, trust: trust.value } } : trust;
@@ -39,7 +40,7 @@ const resumeMember = async (ctx: LobbyContext, request: ResumeRequest): Promise<
   const notices: Failure[] = replace && lobby.phase !== 'open' ? [SLOTS_FROZEN] : [];
   const saved = await ctx.book.commit(lobby.id, (draft) => {
     const member = draft.members.find((candidate) => candidate.id === found.id);
-    if (member) Object.assign(member, { lastSeenAt: ctx.now(), client: clientMeta(hello), displayName: hello.player.displayName });
+    if (member) Object.assign(member, { lastSeenAt: ctx.now(), client: clientMeta(hello), displayName: hello.player.displayName }, memberFacts(draft, hello));
     if (replace && draft.phase === 'open') notices.push(...admitInDraft(draft, found.id, { slots: hello.slots, worlds: hello.worlds, trust: checked.value.trust }).notices);
   });
   const member = saved.members.find((candidate) => candidate.id === found.id) ?? found;

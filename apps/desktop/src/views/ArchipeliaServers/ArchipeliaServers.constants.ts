@@ -59,12 +59,13 @@ const LAN_TEXT = {
   same: 'Same version as your engine',
   different: 'Another Archipelago version',
   unknown: 'You have no engine yet',
+  none: 'No Archipelago on this server',
   self: 'This computer',
   open: 'Open lobbies',
   closed: 'No open lobby',
 } as const;
 
-const MATCH_LABEL: Record<LanMatch, string> = { same: LAN_TEXT.same, different: LAN_TEXT.different, unknown: LAN_TEXT.unknown };
+const MATCH_LABEL: Record<LanMatch, string> = { same: LAN_TEXT.same, different: LAN_TEXT.different, unknown: LAN_TEXT.unknown, none: LAN_TEXT.none };
 
 const FAILURE = {
   apply: 'Could not change the network mode.',

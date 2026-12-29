@@ -1,6 +1,6 @@
 /* @layer core @kind logic */
 import { randomBytes } from 'node:crypto';
-import type { Lobby } from '@archipelia/model';
+import type { Lobby, SessionEngine } from '@archipelia/model';
 import type { LobbyContext } from '../lobby-context.type';
 import type { CreateLobbyInput } from '../lobby-service.type';
 import { LOBBY_ID_PREFIX, OPEN_TTL_MS } from '../lobby.constants';
@@ -18,13 +18,26 @@ const freeCode = async (ctx: LobbyContext): Promise<string> => {
   throw new Error('no free lobby code was found');
 };
 
-const createLobby = async (ctx: LobbyContext, input: CreateLobbyInput): Promise<Lobby> => {
+const engineFor = async (ctx: LobbyContext, input: CreateLobbyInput): Promise<SessionEngine | undefined> => {
+  if (input.kind && input.kind.room !== 'archipelago') return undefined;
   const engine = input.engine ?? (await ctx.deps.activeEngine());
   if (!engine) throw new Error('install an Archipelago engine before opening a lobby');
+  return engine;
+};
+
+const openedFacts = ({ kind, setup, builds, hostTokenHash }: CreateLobbyInput): Partial<Lobby> => ({
+  ...(kind ? { kind } : {}),
+  ...(setup ? { setup } : {}),
+  ...(builds ? { builds } : {}),
+  ...(hostTokenHash ? { hostTokenHash } : {}),
+});
+
+const createLobby = async (ctx: LobbyContext, input: CreateLobbyInput): Promise<Lobby> => {
+  const engine = await engineFor(ctx, input);
   const now = ctx.now();
   const lobby: Lobby = {
     id: `${LOBBY_ID_PREFIX}${randomBytes(LOBBY_ID_BYTES).toString('hex')}`, code: await freeCode(ctx), name: input.name, phase: input.locked ? 'locked' : 'open', rev: 1,
-    engine, options: lobbyOptions(input.options), ...(input.source ? { source: input.source } : {}), ...(input.seats ? { seats: input.seats } : {}), ...(input.openSeats ? { openSeats: input.openSeats } : {}), members: [], worlds: [], nextMember: 1, createdAt: now, closesAt: now + OPEN_TTL_MS,
+    ...(engine ? { engine } : {}), ...openedFacts(input), options: lobbyOptions(input.options), ...(input.source ? { source: input.source } : {}), ...(input.seats ? { seats: input.seats } : {}), ...(input.openSeats ? { openSeats: input.openSeats } : {}), members: [], worlds: [], nextMember: 1, createdAt: now, closesAt: now + OPEN_TTL_MS,
   };
   const added = await ctx.book.add(syncJoinToken(lobby));
   ctx.publish(added);
