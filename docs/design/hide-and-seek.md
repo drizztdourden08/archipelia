@@ -144,8 +144,8 @@ The new place replaces the old one. Claims already judged keep their verdict.
 A place may carry the numbers `x` and `y`. With the setup option `findRange` (a number, none by
 default), and both the sealed place and the claim carrying `x` and `y`, a find needs the same
 place text and a Chebyshev distance of at most `findRange`. That is the larger of the two
-differences, so the range is a square. When either side has no coordinates, the place text
-alone decides. Only the finder of a confirmed claim gets `place.found` with the place. `seek.answer`,
+differences, so the range is a square. A sealed place with `x` and `y` denies a claim without
+them. A sealed place without coordinates is judged by the place text alone. Only the finder of a confirmed claim gets `place.found` with the place. `seek.answer`,
 `place.commit` and `place.reveal` are refused in a sealed round, and `place.seal` in a commitment
 round, with `round-phase`. The round closes as soon as every claim is confirmed, since every
 place is already known, and `round.results` shows every place to everyone as in commitment mode.
@@ -182,9 +182,10 @@ connection drops.
 
 A frame may name a place, an opaque key of at most 64 characters. The server remembers the last
 place each member named. A frame that names a place reaches only members whose last place is
-the same. A frame without a place has no place filter. A sender may change its place once every 2 seconds
+the same. A frame without a place has no place filter. During a seek round a sender may change its place once every 2 seconds
 (`PLACE_CHANGE_MIN_INTERVAL_MS`). A frame with a new place sooner than that is dropped without an
-answer. A frame with the same place as the last one is not limited by this.
+answer. A frame with the same place as the last one is not limited by this. Together lobbies and
+the time between rounds have no such limit.
 
 Then the role decides, in a seek lobby during a round.
 
@@ -251,7 +252,7 @@ Every other option is the game's own, passed to every member in `lobby.setup`.
 | Hiding or seeking time | one day |
 | Place | 256 characters |
 | Claims | one every 2 seconds per seeker |
-| Live place change | one every 2 seconds per sender |
+| Live place change | one every 2 seconds per sender, during a round |
 | Salt | 16 to 128 characters |
 | Picture | 20480 bytes, ten a second |
 | Live frame | 512 bytes, 30 a second |

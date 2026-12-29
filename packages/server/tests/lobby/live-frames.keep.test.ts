@@ -60,11 +60,13 @@ describe('I-266 pictures and live frames', { tags: ['critical'] }, () => {
     await stop();
   });
 
-  test('a changed place sent too soon is dropped', async () => {
-    const { playerOf, advance, stop } = await startSeek(['Ann']);
+  test('a changed place sent too soon in a round is dropped', async () => {
+    const { playerOf, advance, stop } = await startSeek(['Ann'], [{ name: 'hidersSeeSeekers', value: true }]);
     const [host, ann] = [playerOf('Host'), playerOf('Ann')] as const;
-    host.client.send({ type: 'live.send', seq: 2, data: dataOf('host here'), place: 'attic' });
-    await settled(host, 3);
+    host.client.send({ type: 'round.begin', seq: 2, hiders: [host.id], hideMs: 60000 });
+    await stateUntil(ann.client, (state) => state.phase === 'hiding');
+    host.client.send({ type: 'live.send', seq: 3, data: dataOf('host here'), place: 'attic' });
+    await settled(host, 4);
     ann.client.send({ type: 'live.send', seq: 2, data: dataOf('first'), place: 'attic' });
     ann.client.send({ type: 'live.send', seq: 3, data: dataOf('too soon'), place: 'cellar' });
     ann.client.send({ type: 'live.send', seq: 4, data: dataOf('same'), place: 'attic' });

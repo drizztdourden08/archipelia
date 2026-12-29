@@ -13,8 +13,8 @@ const handleLive = async (ctx: LobbyContext, ref: MemberRef, { data, place }: Li
   if (!sender.ok) return sender.failure;
   const lobby = sender.value;
   const now = ctx.now();
-  if (!ctx.live.frame(ref, now) || !ctx.live.moveTo(ref, place, now)) return null;
   const round = liveRoundOf(lobby, now);
+  if (!ctx.live.frame(ref, now) || !ctx.live.moveTo(ref, place, { now, limited: round !== null })) return null;
   const named = place !== undefined;
   const frame: LiveFrame = { type: 'live.frame', from: ref.memberId, data, ...(named ? { place } : {}) };
   for (const memberId of liveReceivers(ctx, lobby, { capability: LIVE_CAPABILITY, except: ref.memberId })) {

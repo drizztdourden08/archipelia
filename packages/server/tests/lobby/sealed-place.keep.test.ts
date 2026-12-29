@@ -59,7 +59,10 @@ describe('I-266 sealed places', { tags: ['critical'] }, () => {
     host.client.send({ type: 'seek.found', seq: 3, round: 1, hider: ann.id, place: 'cellar', x: 13, y: 10 });
     await stateUntil(host.client, (state) => state.claims.some((claim) => claim.state === 'denied'));
     advance(CLAIM_MIN_INTERVAL_MS);
-    host.client.send({ type: 'seek.found', seq: 4, round: 1, hider: ann.id, place: 'cellar', x: 12, y: 8 });
+    host.client.send({ type: 'seek.found', seq: 4, round: 1, hider: ann.id, place: 'cellar' });
+    await stateUntil(host.client, (state) => state.claims.some((claim) => claim.state === 'denied'));
+    advance(CLAIM_MIN_INTERVAL_MS);
+    host.client.send({ type: 'seek.found', seq: 5, round: 1, hider: ann.id, place: 'cellar', x: 12, y: 8 });
     expect(await host.client.next('place.found')).toMatchObject({ hider: ann.id, place: 'cellar' });
     await stop();
   });

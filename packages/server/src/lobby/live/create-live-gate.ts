@@ -2,6 +2,7 @@
 import { LIVE_FRAMES_PER_SECOND, LIVE_WINDOW_MS, PICTURE_MIN_INTERVAL_MS, RELAY_BURST_BYTES, RELAY_BYTES_PER_SECOND } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { MemberRef } from '../lobby-service.type';
 import { createPlaceMoves } from './create-place-moves';
+import type { PlaceMove } from './live.type';
 
 const createLiveGate = () => {
   const frames = new Map<string, number[]>();
@@ -36,10 +37,10 @@ const createLiveGate = () => {
     return allowed;
   };
 
-  const moveTo = (ref: MemberRef, place: string | undefined, now: number): boolean => {
+  const moveTo = (ref: MemberRef, place: string | undefined, { now, limited }: PlaceMove): boolean => {
     const key = keyOf(ref);
     if (place === undefined || places.get(key) === place) return true;
-    if (!moveAllowed(key, place, now)) return false;
+    if (limited && !moveAllowed(key, place, now)) return false;
     places.set(key, place);
     return true;
   };
