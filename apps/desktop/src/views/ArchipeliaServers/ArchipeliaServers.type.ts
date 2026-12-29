@@ -15,6 +15,8 @@ type LocalPanelProps = { status: LobbyServerStatus | null; busy: boolean; error:
 
 type RemotePanelProps = { entry: LobbyServerEntry; model: ReturnType<typeof useRemoteServers>; test: LobbyServerTest | undefined };
 
+type OpenAccessProps = { serverId: string };
+
 type LanListProps = { servers: LanEntry[]; ap: string | undefined };
 
-export type { DraftProblem, LanListProps, LanMatch, LanRow, LocalPanelProps, RemotePanelProps, ServerDraft };
+export type { DraftProblem, LanListProps, LanMatch, LanRow, LocalPanelProps, OpenAccessProps, RemotePanelProps, ServerDraft };

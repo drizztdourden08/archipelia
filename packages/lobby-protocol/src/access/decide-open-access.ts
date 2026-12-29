@@ -1,4 +1,5 @@
 /* @layer protocol @kind logic */
+import { LOOPBACK_RANGES } from './access.constants';
 import type { AccessDecision, AccessRequest, AccessSettings } from './access.type';
 import { addressMatches } from './address-matches';
 import { parseAddress } from './parse-address';
@@ -29,6 +30,8 @@ const decideOpenAccess = (settings: AccessSettings, request: AccessRequest): Acc
       return { ok: true };
     case 'password':
       return decidePassword(settings, request);
+    case 'local':
+      return LOOPBACK_RANGES.some((range) => addressMatches(address, range)) ? { ok: true } : closed;
     case 'closed':
       return closed;
   }

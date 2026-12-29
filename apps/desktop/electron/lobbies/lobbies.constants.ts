@@ -9,10 +9,12 @@ const NOT_LISTED = 'This Archipelia server is not in the list.';
 
 const BAD_OPTIONS = 'The network options are not valid.';
 
+const BAD_ACCESS = 'The server did not answer who may open a lobby.';
+
 const PRODUCT_NAME = 'Archipelia';
 
 const RETRY_FIRST_MS = 5000;
 
 const RETRY_MAX_MS = 60000;
 
-export { BAD_ENTRY, BAD_OPTIONS, BAD_PIN, MISSING_TOKEN, NOT_LISTED, PRODUCT_NAME, RETRY_FIRST_MS, RETRY_MAX_MS };
+export { BAD_ACCESS, BAD_ENTRY, BAD_OPTIONS, BAD_PIN, MISSING_TOKEN, NOT_LISTED, PRODUCT_NAME, RETRY_FIRST_MS, RETRY_MAX_MS };
