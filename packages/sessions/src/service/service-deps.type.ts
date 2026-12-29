@@ -14,6 +14,7 @@ type ServiceDeps = PlayerDeps & {
   remoteApVersion?: (serverId: string) => Promise<string | undefined>;
   hostFor: (target: HostTarget, runtime?: EngineRuntime, binding?: HostBinding) => Promise<SessionHost>;
   lobbyBinding?: (lobbyId: string) => HostBinding;
+  withHostPort?: <T>(target: HostTarget, host: (target: HostTarget) => Promise<T>) => Promise<T>;
   lobbyEngine?: (lobbyId: string, engine: EngineRuntime) => Promise<LobbyEngine | undefined>;
   resolveSecret: (ref: string) => Promise<string | null>;
   emit: (event: SessionEvent) => void;

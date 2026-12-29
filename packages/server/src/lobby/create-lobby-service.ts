@@ -1,9 +1,11 @@
 /* @layer core @kind logic */
+import type { HostTarget } from '@archipelia/model';
 import { createServerAccess } from './access/create-server-access';
 import { memoryAccessStore } from './access/memory-access-store';
 import { createLobbyAdmin } from './host/create-lobby-admin';
 import { createLobbyHub } from './hub/create-lobby-hub';
 import { createLiveGate } from './live/create-live-gate';
+import { withRoomPort } from './race-rooms/with-room-port';
 import type { LobbyContext } from './lobby-context.type';
 import type { LobbyServiceDeps } from './lobby-service.type';
 import { createLobbyProtocol } from './protocol/create-lobby-protocol';
@@ -36,7 +38,8 @@ const createLobbyService = (deps: LobbyServiceDeps) => {
       deps.emit(lobby);
     },
   };
-  return { ...createLobbyAdmin(ctx), access: { get: ctx.access.get, set: ctx.access.set }, protocol: createLobbyProtocol(ctx), onSessionEvent: createSessionTracker(ctx) };
+  const withHostPort = <T>(target: HostTarget, host: (target: HostTarget) => Promise<T>) => withRoomPort(ctx, target, host);
+  return { ...createLobbyAdmin(ctx), withHostPort, access: { get: ctx.access.get, set: ctx.access.set }, protocol: createLobbyProtocol(ctx), onSessionEvent: createSessionTracker(ctx) };
 };
 
 export { createLobbyService };

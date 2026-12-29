@@ -33,15 +33,15 @@ const createRemoteHost = (options: RemoteHostOptions): SessionHost => {
     if (code !== 0) throw new Error(`the server did not stop (exit ${code})`);
   };
 
-  const host = async (input: HostStart, place: PlaceSeed): Promise<Endpoint> => {
+  const host = async (input: HostResume, place: PlaceSeed): Promise<Endpoint> => {
     if (run) throw new Error('this host is already running');
     const ssh = await ensureSession();
     const { current, probe } = await placeRoom(ssh, entry, input, place);
     run = current;
     try {
       await ssh.writeFile(current.layout.settings, settingsYaml(input.password), 0o600);
-      await launchRoom({ ssh, current, probe, server: input.server, entry, hub, timeoutMs: hostingTimeoutMs });
-      return { host: entry.host, port: entry.gamePort };
+      const port = await launchRoom({ ssh, current, probe, server: input.server, entry, hub, timeoutMs: hostingTimeoutMs, previousPort: input.previous?.port });
+      return { host: entry.host, port };
     } catch (error) {
       await halt(current).catch(() => undefined);
       run = undefined;

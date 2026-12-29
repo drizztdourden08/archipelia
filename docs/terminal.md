@@ -63,7 +63,8 @@ in your shell first.
 ### Docker
 
 `docker/compose.yaml` is the example. The image keeps its data in the `/data` volume and
-publishes the lobby port 38290 and the room port 38281.
+publishes the lobby port 38290 and the room ports 38281 to 38290. Each running room takes one
+of those ports, so publish a wider range to run more rooms at once.
 
 ```sh
 docker compose up -d

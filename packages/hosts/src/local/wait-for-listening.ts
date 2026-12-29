@@ -1,8 +1,8 @@
 /* @layer core @kind logic */
 import type { ChildProcess } from 'node:child_process';
-import { waitForLine } from '../gg-host/wait-for-line';
-import { HOSTING, LISTEN_TIMEOUT_MS, LISTENING } from './local-host.constants';
+import { LISTEN_TIMEOUT_MS } from './local-host.constants';
 import type { LogHub } from './log-hub.type';
+import { waitForRoomLines } from './wait-for-room-lines';
 
 const exitedEarly = (child: ChildProcess) =>
   new Promise<never>((_resolve, reject) => {
@@ -11,16 +11,8 @@ const exitedEarly = (child: ChildProcess) =>
   });
 
 const waitForListening = async (child: ChildProcess, hub: LogHub) => {
-  const stopper = new AbortController();
-  const wait = { timeoutMs: LISTEN_TIMEOUT_MS, signal: stopper.signal };
-  const announced = waitForLine(hub, { ...wait, pattern: HOSTING, what: 'MultiServer to start hosting' });
-  const listening = waitForLine(hub, { ...wait, pattern: LISTENING, what: 'MultiServer to listen on its port' });
-  try {
-    const [hosting, bound] = await Promise.race([Promise.all([announced, listening]), exitedEarly(child)]);
-    return { port: Number(bound[1]), locked: Boolean(hosting[2]) };
-  } finally {
-    stopper.abort();
-  }
+  const [hosting, bound] = await waitForRoomLines(hub, exitedEarly(child), { timeoutMs: LISTEN_TIMEOUT_MS });
+  return { port: Number(bound[1]), locked: Boolean(hosting[2]) };
 };
 
 export { waitForListening };

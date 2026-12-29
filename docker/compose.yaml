@@ -4,7 +4,7 @@ services:
     restart: unless-stopped
     ports:
       - "38290:38290"
-      - "38281:38281"
+      - "38281-38290:38281-38290"
     volumes:
       - archipelia-data:/data
     environment:

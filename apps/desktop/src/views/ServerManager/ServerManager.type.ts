@@ -8,7 +8,7 @@ type SecretInputs = { password: string; passphrase: string };
 
 type AuthKind = ServerAuth['kind'];
 
-type DraftField = 'label' | 'host' | 'port' | 'username' | 'keyPath' | 'password' | 'apPath' | 'gamePort';
+type DraftField = 'label' | 'host' | 'port' | 'username' | 'keyPath' | 'password' | 'apPath' | 'gamePort' | 'portCount';
 
 type DraftRule = { field: DraftField; message: string; broken: (entry: ServerEntry, inputs: SecretInputs) => boolean };
 

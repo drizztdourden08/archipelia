@@ -3,6 +3,7 @@ import { usePlatform } from '@drizztdourden08/brock-react';
 import { Field, NumberInput, RadioGroup, Stack, Text, TextInput } from '@drizztdourden08/tessera/primitives';
 import { PasswordInput, PathInput } from '@drizztdourden08/tessera/composites';
 import { PORT_RANGE } from '@archipelia/design';
+import { DEFAULT_PORT_COUNT, PORT_COUNT_BOUNDS } from '@archipelia/model';
 import type { ServerFormProps } from './ServerForm.type';
 import { AUTH_OPTIONS, KEY_PLACEHOLDER, SSH_PORT_RANGE } from './ServerForm.constants';
 import { VAULT_NOTE } from '../../ServerManager.constants';
@@ -51,6 +52,10 @@ const ServerForm = ({ entry, inputs, errors, onEntry, onInputs, onTouch }: Serve
       <Field label="Game port" hint="Players connect here. Open it on the host's firewall." error={errors.gamePort}>
         <NumberInput min={PORT_RANGE.min} max={PORT_RANGE.max} value={entry.gamePort} onBlur={() => onTouch('gamePort')}
           onChange={(gamePort) => onEntry({ ...entry, gamePort })} />
+      </Field>
+      <Field label="Room ports" hint="Each room takes a free port, counting up from the game port. Open them all on the firewall." error={errors.portCount}>
+        <NumberInput {...PORT_COUNT_BOUNDS} value={entry.portCount ?? DEFAULT_PORT_COUNT} onBlur={() => onTouch('portCount')}
+          onChange={(portCount) => onEntry({ ...entry, portCount })} />
       </Field>
     </Stack>
   );

@@ -1,5 +1,5 @@
 /* @layer renderer-app @kind config */
-import { inPortRange, PORT_PROBLEM } from '@archipelia/model';
+import { DEFAULT_PORT_COUNT, inPortRange, PORT_COUNT_BOUNDS, PORT_PROBLEM } from '@archipelia/model';
 import type { DraftRule, SecretInputs } from './ServerManager.type';
 import { validPort } from './behavior/valid-port';
 
@@ -12,6 +12,11 @@ const DRAFT_RULES: DraftRule[] = [
   { field: 'password', message: 'Enter the password.', broken: ({ auth }, inputs) => auth.kind === 'ssh-password' && !auth.passwordRef && !inputs.password },
   { field: 'apPath', message: 'The Archipelago path must be absolute.', broken: (entry) => !entry.apPath.startsWith('/') },
   { field: 'gamePort', message: PORT_PROBLEM, broken: (entry) => !inPortRange(entry.gamePort) },
+  {
+    field: 'portCount',
+    message: `The number of ports must be between ${PORT_COUNT_BOUNDS.min} and ${PORT_COUNT_BOUNDS.max}.`,
+    broken: ({ portCount = DEFAULT_PORT_COUNT }) => !(portCount >= PORT_COUNT_BOUNDS.min && portCount <= PORT_COUNT_BOUNDS.max),
+  },
 ];
 
 const DEFAULT_GAME_PORT = 38281;
