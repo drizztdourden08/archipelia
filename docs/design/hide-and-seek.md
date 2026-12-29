@@ -44,18 +44,24 @@ Server to client.
 ## Roles and phases
 
 `round.begin` names the hiders. Without a list the server rotates: the next player in join order
-after the first hider of the last round hides, alone. Every other approved player is a seeker.
+after the first hider of the last round hides, alone. The first round starts with the first
+player in join order, so the host hides first. Every other approved player is a seeker.
 A round needs at least one hider and one seeker. A player who joins later watches until the
 next round.
 
 A round has four phases. The server keeps the moments and works out the phase from its clock
-on every message, so no timer is needed and every client can show the same clock with
-`time.ping`.
+on every message, and every client can show the same clock with `time.ping`. Two timers, at
+`hideEndsAt` and `seekEndsAt`, only make the server send the new `round.state` when nobody
+speaks. When the phase moves, every player gets the new `round.state`; a refused message moves
+nothing else. A player who joins or comes back gets the current `round.state`, or the last
+`round.results` between rounds.
 
 1. `hiding`, until `hideEndsAt`. Hiders commit their place. A hider may commit again while
    hiding, since the hider still moves. A hider with no commitment at the end is out of the round.
 2. `seeking`, until `seekEndsAt`, until every seeker has an open claim on every hider who
-   committed, or until the host sends `round.end`. Seekers claim and hiders answer.
+   committed, or until the host sends `round.end`. Seekers claim and hiders answer. Once every
+   claim is in, the round stays in revealing even if a hider then denies one. The host's
+   `round.end` is refused while hiding.
 3. `revealing`. Every hider who committed sends `place.reveal`. The last good reveal closes the
    round. The host's `round.end` closes it too, and a hider who did not reveal is marked so.
 4. `over`. The server sends `round.results`, adds the points to the score and opens the lobby.
@@ -110,7 +116,9 @@ too soon is dropped. Pictures work in seek and together lobbies.
 30 a second per member (`LIVE_FRAMES_PER_SECOND`). The server keeps no frame: it reads the
 lobby, picks the receivers and passes the frame on. A frame over the rate is dropped without an
 answer, so a fast sender is not flooded with errors. Live frames work in seek and together
-lobbies, which is live co-op.
+lobbies, which is live co-op. Any member still in the lobby may send; only approved members who
+declared `live.v1` receive. The server forgets the rate and the last place of a member when the
+connection drops.
 
 A frame may name a place, an opaque key of at most 64 characters. The server remembers the last
 place each member named. A frame that names a place reaches only members whose last place is

@@ -10,9 +10,9 @@ const endRound = (draft: Lobby, now: number): Failure | null => {
   const round = openRound(draft);
   if (!round) return NO_ROUND;
   const phase = roundPhaseOf(round, now);
+  if (phase !== 'seeking' && phase !== 'revealing') return { code: 'round-phase', message: `round.end does not fit the ${phase} phase.` };
   if (phase === 'seeking') round.revealFrom = now;
-  else if (phase === 'revealing') closeRound(draft, round, now);
-  else return { code: 'round-phase', message: `round.end does not fit the ${phase} phase.` };
+  else closeRound(draft, round, now);
   return null;
 };
 
