@@ -16,7 +16,7 @@ import { historyTally } from './history-tally';
 const localEngine = ({ deps, runtime }: HostRun, session: Session): Promise<HostEngine> =>
   runtime ? Promise.resolve({ runtime }) : pickHostEngine({ source: deps, session });
 
-const hostSession = async (run: HostRun, session: Session) => {
+const hostOnTarget = async (run: HostRun, session: Session) => {
   const { deps, live, signal, history = [] } = run;
   const { server, host: hostTarget } = session.snapshot;
   const picked = hostTarget.kind === 'local' ? await localEngine(run, session) : undefined;
@@ -37,6 +37,12 @@ const hostSession = async (run: HostRun, session: Session) => {
   const password = bakesPassword(hostTarget) ? undefined : await roomPasswordOf(deps, session);
   const input = { sessionId: session.id, sessionDir, seedFile, server, password, signal };
   return run.resuming ? target.resume({ ...input, previous: run.resuming.previous }) : target.start(input);
+};
+
+const hostSession = (run: HostRun, session: Session) => {
+  const { withHostPort } = run.deps;
+  if (session.lobbyId || !withHostPort) return hostOnTarget(run, session);
+  return withHostPort(session.snapshot.host, (host) => hostOnTarget(run, { ...session, snapshot: { ...session.snapshot, host } }));
 };
 
 export { hostSession };

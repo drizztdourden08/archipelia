@@ -63,7 +63,7 @@ const createCore = (ports: CorePorts) => {
     hostFor: usage.watch(createHostFactory({ runtime, secrets, servers, ...binding, ggOwnerSecret: GG_OWNER_SECRET })),
     lobbyBinding: (lobbyId) => roomBinding(lanRooms.has(lobbyId) ? 'lan' : lobbyMode, network),
     lobbyEngine: (lobbyId, base) => lobbyEngine(lobbyId, base),
-    resolveSecret: (ref) => secrets.get(ref),
+    resolveSecret: (ref) => secrets.get(ref), withHostPort: (target, host) => lobbies.withHostPort(target, host),
     emit: (event) => {
       usage.track(event);
       runJobs.onEvent(event);

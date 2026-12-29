@@ -16,6 +16,7 @@ type ServerEntry = {
   port: number;
   auth: ServerAuth;
   gamePort: number;
+  portCount?: number;
   apPath: string;
   hostKeySha256?: string;
   lastTest?: ServerTest;

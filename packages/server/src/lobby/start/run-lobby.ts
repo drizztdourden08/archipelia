@@ -2,6 +2,7 @@
 import type { EngineRuntime, Lobby, WorldUpload } from '@archipelia/model';
 import type { LobbyRun } from '@archipelia/sessions';
 import { pythonHome } from '../../sandbox/python-home';
+import { withRoomPort } from '../race-rooms/with-room-port';
 import type { LobbyContext } from '../lobby-context.type';
 import type { OverlayWorld } from '../lobby-service.type';
 import { OVERLAY_DIR } from '../lobby.constants';
@@ -46,7 +47,7 @@ const generateAndHost = async (ctx: LobbyContext, lobby: Lobby) => {
   const tools = await lobbyHostTools(ctx.deps, players);
   const run = await lobbyRun(ctx, lobby, runtime, { owned, players, tools });
   const template = await lobbyTemplate(ctx, lobby, players);
-  const session = await ctx.deps.runner.run(template, run);
+  const session = await withRoomPort(ctx, template.host, (host) => ctx.deps.runner.run({ ...template, host }, run));
   if (session.status === 'hosting') return hostLobby(ctx, lobby.id, session, players);
   if (run.confine) await ctx.deps.store.removeDir(lobby.id, OVERLAY_DIR).catch(() => undefined);
   return failLobby(ctx, lobby.id, { stage: session.output ? 'host' : 'generate', message: session.error ?? 'The run stopped.' });

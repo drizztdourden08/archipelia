@@ -17,6 +17,9 @@ type RoomLaunch = {
   entry: ServerEntry;
   hub: ReturnType<typeof createRedactingHub>;
   timeoutMs: number;
+  previousPort: number | undefined;
 };
 
-export type { PlaceSeed, RoomLaunch, Run };
+type PortRequest = { ssh: SshSession; entry: ServerEntry; python: string; preferred: number | undefined };
+
+export type { PlaceSeed, PortRequest, RoomLaunch, Run };

@@ -11,6 +11,7 @@ const createFakeSsh = ({ probe = PROBE, hostingLine = 'Hosting game at 0.0.0.0:3
 
   const stdoutOf = (command: string) => {
     if (command.startsWith('AP=')) return probe;
+    if (command.startsWith('for p in')) return 'free=38281';
     if (command.includes('requirements.version 2>/dev/null')) return marker;
     return command.includes('echo room=kept') ? `room=${roomState}` : '';
   };
@@ -31,7 +32,7 @@ const createFakeSsh = ({ probe = PROBE, hostingLine = 'Hosting game at 0.0.0.0:3
     setTimeout(() => {
       onLine('Loading multiworld');
       if (tailEndsEarly) finish(0);
-      else onLine(hostingLine);
+      else [hostingLine, 'server listening on 0.0.0.0:38281'].forEach(onLine);
     }, 5);
     return Promise.resolve({ done, close: () => { calls.tailClosed += 1; finish(null); } });
   };
