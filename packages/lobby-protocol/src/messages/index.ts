@@ -70,12 +70,14 @@ export type {
   SharedSetup,
 } from './setup.type';
 export type {
+  ArchipelagoPart,
   ArchipeliaWorld,
   ChoiceOption,
   FactDeclaration,
   OptionChoice,
   OptionDefinition,
   PlayOffer,
+  RaceFinish,
   RangeOption,
   ReportField,
   SetOption,

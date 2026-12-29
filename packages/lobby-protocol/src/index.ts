@@ -67,6 +67,7 @@ export {
   PROGRESS_NUMBERS_MAX,
   PROGRESS_TEXT_MAX,
   RACE_CAPABILITY,
+  RACE_FORMS,
   RACE_REPORT_KINDS,
   RACER_STATES,
   REPORT_FIELD_KINDS,
@@ -89,6 +90,7 @@ export type {
   PlayLobbyPhase,
   PlayServerMessageType,
   PlayUploadKind,
+  RaceForm,
   RaceReportKind,
   RacerState,
   ReportFieldKind,
@@ -155,6 +157,11 @@ export { TOKEN_LENGTH } from './schemas/patterns.constants';
 export { PROOF_DEFS } from './schemas/proof-defs';
 export { SCHEMA_DEFS } from './schemas/schema-defs';
 export { validateSchema } from './validate/validate-schema';
+export { DEFAULT_RACE_FORM, WORLD_FILE, WORLD_FORMAT } from './protocol/world.constants';
+export { ARCHIPELIA_WORLD_SCHEMA } from './schemas/world-schema';
+export { checkWorld } from './world/check-world';
+export { fitSetup } from './world/fit-setup';
+export type { SetupFit, WorldCheck } from './world/world.type';
 export type { Schema, SchemaProblem } from './validate/validate.type';
 export { checkClientVersion } from './version/check-client-version';
 export { checkWorldRange } from './version/check-world-range';

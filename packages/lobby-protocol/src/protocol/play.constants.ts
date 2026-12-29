@@ -27,6 +27,7 @@ const SETUP_DATA_MAX_BYTES = 262144;
 const RACE_REPORT_KINDS = ['ready', 'started', 'progress', 'paused', 'finished', 'forfeit'] as const;
 const RACER_STATES = ['waiting', 'ready', 'running', 'paused', 'finished', 'forfeit', 'removed'] as const;
 const STANDINGS_VISIBILITY = ['all', 'finished', 'end'] as const;
+const RACE_FORMS = ['own-copy', 'shared'] as const;
 const OPTION_KINDS = ['toggle', 'choice', 'range', 'text', 'set'] as const;
 const REPORT_FIELD_KINDS = ['count', 'percent', 'time', 'text'] as const;
 
@@ -68,6 +69,7 @@ export {
   PROGRESS_NUMBERS_MAX,
   PROGRESS_TEXT_MAX,
   RACE_CAPABILITY,
+  RACE_FORMS,
   RACE_REPORT_KINDS,
   RACER_STATES,
   REPORT_FIELD_KINDS,
