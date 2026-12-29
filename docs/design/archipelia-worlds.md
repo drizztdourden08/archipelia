@@ -15,7 +15,7 @@ them when a game opens a lobby. A file that fails the check is logged and skippe
 
 The file has these parts.
 
-- `format`: the format version, `1` for now.
+- `format`: the format version, today `1`.
 - `game`: the game id (the same id the game sends in `hello` and in the setup), a name and the
   game version the declaration was written for.
 - `protocol`: the lobby protocol versions and capabilities the game speaks.

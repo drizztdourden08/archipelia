@@ -18,9 +18,9 @@ const leaveLobby = async (ctx: LobbyContext, ref: MemberRef) => {
     return;
   }
   const lobby = await ctx.book.commit(ref.lobbyId, (draft) => {
-    departRound(draft, ref.memberId, ctx.now(), ctx.hub.connected(ref.lobbyId));
     draft.members = draft.members.filter((member) => member.id !== ref.memberId);
     draft.worlds = draft.worlds.filter((world) => world.memberId !== ref.memberId);
+    departRound(draft, ref.memberId, ctx.now(), ctx.hub.connected(ref.lobbyId));
   });
   ctx.hub.close(ref, NORMAL_CLOSE);
   ctx.uploads.forgetMember(ref);
