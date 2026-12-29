@@ -1,4 +1,5 @@
 /* @layer core @kind logic */
+import { hostBinding } from '@archipelia/hosts';
 import type { Lobby, SessionTemplate } from '@archipelia/model';
 import { DOMAIN } from '@archipelia/model';
 import type { LobbyRun } from '@archipelia/sessions';
@@ -38,6 +39,7 @@ const createCoreLobbies = ({ ports, sessions, runtime, runtimeFor, sessionFiles,
     installedGames,
     worlds: readWorldFiles(ports.domain(DOMAIN.worlds)),
     apworldFile: readApworldFile(runtime),
+    roomProbeHost: hostBinding(ports.network.automation, ports.network.lanHost).bindHost,
     activeEngine: () => runtime().then(sessionEngineOf, () => undefined),
     serverVersion: ports.environment?.version ?? SERVER_VERSION,
     ...(ports.network.publicHost ? { publicHost: ports.network.publicHost } : {}),

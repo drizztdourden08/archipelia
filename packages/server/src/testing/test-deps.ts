@@ -3,6 +3,7 @@ import type { EngineRuntime } from '@archipelia/model';
 import type { LobbyServiceDeps } from '../lobby/lobby-service.type';
 import { resumedSession } from './resumed-session';
 import { noSandbox } from '../sandbox/no-sandbox';
+import { RIG_HOST } from './testing.constants';
 import type { TestDepsInput } from './testing.type';
 
 const runtimeOf = (root: string): EngineRuntime => ({
@@ -21,6 +22,7 @@ const testDeps = ({ store, output, root, trust, run, sandbox = noSandbox('test')
     secrets: { get: (key) => Promise.resolve(secrets.get(key) ?? null), set: (key, value) => Promise.resolve(void secrets.set(key, value)) },
     activeEngine: () => Promise.resolve(undefined),
     serverVersion: '0.9.0',
+    roomProbeHost: RIG_HOST,
     log: () => undefined,
     emit: () => undefined,
     newCode: () => 'K7QM4XT2',
