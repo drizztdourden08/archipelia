@@ -23,6 +23,8 @@ const archipelagoRace = (form: RaceForm, options: SetupOption[] = [], seed = '')
 
 const setPlayers = ({ players }: SessionTemplate) => players.flatMap((player: SessionPlayer) => (player.kind === 'set' ? [player] : []));
 
+const playerNames = (template: SessionTemplate) => setPlayers(template).map((player) => player.name);
+
 const startRig = async () => {
   const templates: SessionTemplate[] = [];
   const run = (template: SessionTemplate, lobby: LobbyRun): Promise<Session> => {
@@ -64,7 +66,7 @@ const raceWithTwo = async (open: LobbyOpen) => {
 describe('I-265 an Archipelago race hosts its rooms from the world', { tags: ['critical'] }, () => {
   test('own copy runs one room per racer, same seed, one Racer slot each', async () => {
     const { templates, started, stop } = await raceWithTwo(archipelagoRace('own-copy', [], '4242'));
-    expect(templates.map((template) => setPlayers(template).map((player) => player.name))).toEqual([['Racer'], ['Racer']]);
+    expect(templates.map(playerNames)).toEqual([['Racer'], ['Racer']]);
     expect(templates.map((template) => template.generator.seed)).toEqual([4242, 4242]);
     expect(new Set(templates.map((template) => JSON.stringify(template.players))).size).toBe(1);
     expect(started.map((message) => message.room.port)).toEqual([38281, 38282]);

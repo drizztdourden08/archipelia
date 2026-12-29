@@ -8,6 +8,8 @@ import { startService } from './security-kit';
 
 type Player = { client: RaceClient; id: string };
 
+type Claim = RoundState['claims'][number];
+
 const CAPABILITIES = [...PLAY_CAPABILITIES.seek, LIVE_CAPABILITY, PICTURE_CAPABILITY, EVENTS_CAPABILITY, RELAY_CAPABILITY];
 
 const dataOf = (text: string): string => Buffer.from(text, 'utf8').toString('base64');
@@ -56,9 +58,12 @@ const stateUntil = async (client: RaceClient, wanted: (state: RoundState) => boo
   }
 };
 
+const hasClaim = (wanted: Claim['state'], by: Partial<Pick<Claim, 'seeker' | 'hider'>> = {}) => ({ claims }: RoundState): boolean =>
+  claims.some(({ state, seeker, hider }) => state === wanted && seeker === (by.seeker ?? seeker) && hider === (by.hider ?? hider));
+
 const settled = async ({ client }: Player, seq: number): Promise<void> => {
   client.send({ type: 'time.ping', seq, sent: seq });
   await client.next('time.pong');
 };
 
-export { dataOf, settled, startSeek, stateUntil };
+export { dataOf, hasClaim, settled, startSeek, stateUntil };

@@ -1,7 +1,7 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
 import { CLAIM_MIN_INTERVAL_MS, placeCommitmentOf } from '@drizztdourden08/archipelia-lobby-protocol';
-import { startSeek, stateUntil } from './seek-kit';
+import { hasClaim, startSeek, stateUntil } from './seek-kit';
 
 const ANN_SALT = 'ann-salt-0123456789';
 const BOB_SALT = 'bob-salt-0123456789';
@@ -25,7 +25,7 @@ describe('I-266 a hide and seek round on a self room', { tags: ['critical'] }, (
     host.client.send({ type: 'seek.found', seq: 4, round: 1, hider: bob.id, place: 'garden' });
     await stateUntil(bob.client, (state) => state.phase === 'revealing');
     bob.client.send({ type: 'seek.answer', seq: 3, round: 1, seeker: host.id, found: false });
-    await stateUntil(host.client, (state) => state.claims.some((claim) => claim.hider === bob.id && claim.state === 'denied'));
+    await stateUntil(host.client, hasClaim('denied', { hider: bob.id }));
 
     ann.client.send({ type: 'place.reveal', seq: 3, round: 1, place: 'attic', salt: 'wrong-salt-0123456789' });
     expect(await ann.client.next('error')).toMatchObject({ code: 'reveal-mismatch', re: 3 });
@@ -39,7 +39,9 @@ describe('I-266 a hide and seek round on a self room', { tags: ['critical'] }, (
     expect(await bob.client.next('round.results')).toEqual(results);
     await stop();
   });
+});
 
+describe('I-266 turns and hider answers on a self room', { tags: ['critical'] }, () => {
   test('refuses moves out of turn, takes a hider answer and rotates the hider', async () => {
     const { playerOf, advance, stop } = await startSeek(['Ann']);
     const [host, ann] = [playerOf('Host'), playerOf('Ann')] as const;
@@ -67,7 +69,9 @@ describe('I-266 a hide and seek round on a self room', { tags: ['critical'] }, (
     expect(await stateUntil(host.client, (state) => state.round === 2)).toMatchObject({ hiders: [ann.id], seekers: [host.id] });
     await stop();
   });
+});
 
+describe('I-266 ending a round early or with a seeker gone', { tags: ['critical'] }, () => {
   test('round.end while hiding closes the round and a hider without a place is absent', async () => {
     const { playerOf, stop } = await startSeek(['Ann']);
     const [host, ann] = [playerOf('Host'), playerOf('Ann')] as const;

@@ -30,7 +30,9 @@ describe('I-266 pictures and live frames', { tags: ['critical'] }, () => {
     expect(await ann.client.next('picture.show')).toMatchObject({ from: host.id, data: dataOf('small') });
     await stop();
   });
+});
 
+describe('I-266 live frames in a round', { tags: ['critical'] }, () => {
   test('frames reach only the roles allowed to see them during a round', async () => {
     const { playerOf, advance, stop } = await startSeek(['Ann', 'Bob', 'Cid']);
     const [host, ann, bob, cid] = [playerOf('Host'), playerOf('Ann'), playerOf('Bob'), playerOf('Cid')] as const;
@@ -77,7 +79,9 @@ describe('I-266 pictures and live frames', { tags: ['critical'] }, () => {
     expect(got.map((frame) => frame.data)).toEqual([dataOf('first'), dataOf('same'), dataOf('moved')]);
     await stop();
   });
+});
 
+describe('I-266 live frames outside a round', { tags: ['critical'] }, () => {
   test('outside a round every member gets the frames, at most the rate a second', async () => {
     const { playerOf, advance, stop } = await startSeek(['Ann']);
     const [host, ann] = [playerOf('Host'), playerOf('Ann')] as const;

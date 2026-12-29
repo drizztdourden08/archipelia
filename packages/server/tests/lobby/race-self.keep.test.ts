@@ -1,9 +1,9 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
-import type { LobbyOpen, RaceBegin, RaceReport } from '@drizztdourden08/archipelia-lobby-protocol';
-import { identityTextOf, signedTextOf } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { LobbyOpen } from '@drizztdourden08/archipelia-lobby-protocol';
+import { identityTextOf } from '@drizztdourden08/archipelia-lobby-protocol';
 import { sha256Hex } from '@drizztdourden08/archipelia-lobby-protocol/node';
-import { RACE_GAME, createKeyPair, waitForPhase } from '@drizztdourden08/archipelia-lobby-protocol/testing';
+import { RACE_GAME, createKeyPair, createSigner, waitForPhase } from '@drizztdourden08/archipelia-lobby-protocol/testing';
 import { gameOpens } from './open-kit';
 import { connect, helloOf } from './race-kit';
 import { startService } from './security-kit';
@@ -30,12 +30,7 @@ const startRace = async (opens: LobbyOpen = SELF_RACE) => {
   const shared = (await guest.next('lobby.setup')).setup;
   expect(shared.game).toEqual(RACE_GAME);
   guest.send({ type: 'identity.proof', seq: 2, signature: key.signText(identityTextOf(nonce, welcome.member.id)) });
-  let counter = 0;
-  const signed = <Message extends RaceReport | RaceBegin>(message: Message) => {
-    counter += 1;
-    const body = { ...message, counter };
-    return { ...body, sig: key.signText(signedTextOf(body, nonce)) };
-  };
+  const signed = createSigner(key.signText, nonce);
   const stop = async () => {
     host.close();
     guest.close();

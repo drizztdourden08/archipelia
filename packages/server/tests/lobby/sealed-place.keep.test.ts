@@ -1,7 +1,7 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
 import { CLAIM_MIN_INTERVAL_MS } from '@drizztdourden08/archipelia-lobby-protocol';
-import { settled, startSeek, stateUntil } from './seek-kit';
+import { hasClaim, settled, startSeek, stateUntil } from './seek-kit';
 
 const SEAL = [{ name: 'placeMode', value: 'seal' }];
 
@@ -19,7 +19,7 @@ describe('I-266 sealed places', { tags: ['critical'] }, () => {
 
     advance(60000);
     cid.client.send({ type: 'seek.found', seq: 2, round: 1, hider: ann.id, place: 'garden' });
-    await stateUntil(cid.client, (state) => state.claims.some((claim) => claim.seeker === cid.id && claim.state === 'denied'));
+    await stateUntil(cid.client, hasClaim('denied', { seeker: cid.id }));
     host.client.send({ type: 'seek.found', seq: 3, round: 1, hider: ann.id, place: 'attic' });
     expect(await host.client.next('place.found')).toEqual({ type: 'place.found', round: 1, hider: ann.id, place: 'attic' });
     advance(CLAIM_MIN_INTERVAL_MS);
@@ -36,7 +36,7 @@ describe('I-266 sealed places', { tags: ['critical'] }, () => {
     ann.client.send({ type: 'place.seal', seq: 2, round: 1, place: 'attic', done: true });
     await stateUntil(host.client, (state) => state.phase === 'seeking');
     host.client.send({ type: 'seek.found', seq: 3, round: 1, hider: ann.id, place: 'attic' });
-    await stateUntil(host.client, (state) => state.claims.some((claim) => claim.state === 'confirmed'));
+    await stateUntil(host.client, hasClaim('confirmed'));
     host.client.send({ type: 'seek.found', seq: 4, round: 1, hider: ann.id, place: 'garden' });
     expect(await host.client.next('error')).toMatchObject({ code: 'too-soon', re: 4 });
     advance(CLAIM_MIN_INTERVAL_MS);
@@ -46,7 +46,9 @@ describe('I-266 sealed places', { tags: ['critical'] }, () => {
     expect((await ann.client.next('round.results')).finds.map((find) => find.seeker)).toEqual([host.id, bob.id]);
     await stop();
   });
+});
 
+describe('I-266 sealed places with a moving hider or commitments', { tags: ['critical'] }, () => {
   test('a moving hider is found only within the find range', async () => {
     const { playerOf, advance, stop } = await startSeek(['Ann'], [...SEAL, { name: 'hiderMoves', value: true }, { name: 'findRange', value: 2 }]);
     const [host, ann] = [playerOf('Host'), playerOf('Ann')] as const;
@@ -57,10 +59,10 @@ describe('I-266 sealed places', { tags: ['critical'] }, () => {
     ann.client.send({ type: 'place.seal', seq: 3, round: 1, place: 'cellar', x: 10, y: 10 });
     await settled(ann, 4);
     host.client.send({ type: 'seek.found', seq: 3, round: 1, hider: ann.id, place: 'cellar', x: 13, y: 10 });
-    await stateUntil(host.client, (state) => state.claims.some((claim) => claim.state === 'denied'));
+    await stateUntil(host.client, hasClaim('denied'));
     advance(CLAIM_MIN_INTERVAL_MS);
     host.client.send({ type: 'seek.found', seq: 4, round: 1, hider: ann.id, place: 'cellar' });
-    await stateUntil(host.client, (state) => state.claims.some((claim) => claim.state === 'denied'));
+    await stateUntil(host.client, hasClaim('denied'));
     advance(CLAIM_MIN_INTERVAL_MS);
     host.client.send({ type: 'seek.found', seq: 5, round: 1, hider: ann.id, place: 'cellar', x: 12, y: 8 });
     expect(await host.client.next('place.found')).toMatchObject({ hider: ann.id, place: 'cellar' });

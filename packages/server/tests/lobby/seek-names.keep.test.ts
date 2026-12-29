@@ -7,7 +7,8 @@ describe('I-266 unique names in a seek lobby', { tags: ['critical'] }, () => {
     const { join, enter, stop } = await startSeek(['Ann']);
     expect(await join('ANN').next('error')).toMatchObject({ code: 'name-taken', fatal: true });
     expect(await join('host').next('error')).toMatchObject({ code: 'name-taken' });
-    expect(await enter('Bob')).toMatchObject({ id: expect.any(String) });
+    const bob = await enter('Bob');
+    expect(typeof bob.id).toBe('string');
     await stop();
   });
 });

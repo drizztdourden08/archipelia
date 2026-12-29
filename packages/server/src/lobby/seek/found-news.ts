@@ -7,7 +7,7 @@ import type { SeekRequest } from './seek.type';
 
 const foundNews = (lobby: Lobby, seeker: string, message: SeekRequest): PlaceFound[] => {
   const { round } = seekOf(lobby);
-  if (message.type !== 'seek.found' || !round || round.number !== message.round || roundMode(round) !== 'seal') return [];
+  if (message.type !== 'seek.found' || round?.number !== message.round || roundMode(round) !== 'seal') return [];
   const { hider } = message;
   const found = round.claims.find((claim) => claim.seeker === seeker && claim.hider === hider && claim.answer === true && claim.place === message.place);
   return found?.place === undefined ? [] : [{ type: 'place.found', round: round.number, hider, place: found.place }];

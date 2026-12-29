@@ -7,6 +7,7 @@ export { createScenarioKit } from './kit/create-scenario-kit';
 export { createRaceClient } from './race/create-race-client';
 export { createRaceServer } from './race/create-race-server';
 export { createKeyPair } from './race/create-key-pair';
+export { createSigner } from './race/create-signer';
 export { helloOf } from './race/hello-of';
 export { RACE_GAME } from './race/race.constants';
 export { waitForPhase } from './race/wait-for-phase';

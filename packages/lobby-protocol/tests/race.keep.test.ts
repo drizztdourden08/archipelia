@@ -1,9 +1,8 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
-import type { RaceReport } from '../src';
 import type { RaceClient } from '../src/testing';
-import { identityTextOf, signedTextOf } from '../src';
-import { RACE_GAME, createKeyPair, createRaceServer, helloOf, waitForPhase } from '../src/testing';
+import { identityTextOf } from '../src';
+import { RACE_GAME, createKeyPair, createRaceServer, createSigner, helloOf, waitForPhase } from '../src/testing';
 
 const openRace = async (host: RaceClient) => {
   host.send({
@@ -34,12 +33,7 @@ describe('a two-client race in a self room', { tags: ['critical'] }, () => {
     const nonce = welcome.identity?.nonce ?? '';
     expect(welcome.member.host).toBe(false);
     guest.send({ type: 'identity.proof', seq: 2, signature: key.signText(identityTextOf(nonce, welcome.member.id)) });
-    let counter = 0;
-    const signed = (report: RaceReport): RaceReport => {
-      counter += 1;
-      const body = { ...report, counter };
-      return { ...body, sig: key.signText(signedTextOf(body, nonce)) };
-    };
+    const signed = createSigner(key.signText, nonce);
 
     guest.send({ type: 'time.ping', seq: 3, sent: 990 });
     expect(await guest.next('time.pong')).toEqual({ type: 'time.pong', re: 3, sent: 990, server: 1000 });
