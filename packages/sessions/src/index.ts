@@ -16,6 +16,8 @@ export type { SessionEvent } from './service/session-event.type';
 export { createRunStore } from './store/create-run-store';
 export { createTemplateStore } from './store/create-template-store';
 export type { RunStore, TemplateStore } from './store/session-stores.type';
+export { createRunTally } from './run-end';
+export type { RunTally } from './run-end';
 export { createServerStore } from './servers/create-server-store';
 export type { ServerStore } from './servers/server-store.type';
 export { engineOfSession, LEGACY_ENGINE, pickHostEngine, remoteVersionWarning, sessionEngineOf } from './engine';

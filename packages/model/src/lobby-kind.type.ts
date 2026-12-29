@@ -6,6 +6,8 @@ type LobbyRoomKind = 'self' | 'archipelago' | 'game';
 
 type LobbyKindChoice = { play: LobbyPlayKind; room: LobbyRoomKind };
 
+type LobbyRaceForm = 'own-copy' | 'shared';
+
 type LobbyGameRef = { id: string; version: string };
 
 type LobbySetupRecord = {
@@ -13,9 +15,10 @@ type LobbySetupRecord = {
   play: LobbyPlayKind;
   options: { name: string; value: boolean | number | string | string[] }[];
   facts: { name: string; value: string }[];
+  form?: LobbyRaceForm;
   data?: { sha256: string; size: number };
 };
 
 type LobbyBuildRule = 'any' | 'not-failed' | 'official';
 
-export type { LobbyBuildRule, LobbyGameRef, LobbyKindChoice, LobbyPlayKind, LobbyRoomKind, LobbySetupRecord };
+export type { LobbyBuildRule, LobbyGameRef, LobbyKindChoice, LobbyPlayKind, LobbyRaceForm, LobbyRoomKind, LobbySetupRecord };

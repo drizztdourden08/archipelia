@@ -105,6 +105,8 @@ type LobbyRoom = {
   state: 'hosting' | 'stopped';
 };
 
+type LobbyRaceRoom = { sessionId: string; room?: LobbyRoom; racers: { memberId: string; slot: string }[] };
+
 type LobbyFailure = { stage: 'generate' | 'host'; message: string };
 
 type Lobby = {
@@ -129,6 +131,7 @@ type Lobby = {
   nextMember: number;
   sessionId?: string;
   room?: LobbyRoom;
+  raceRooms?: LobbyRaceRoom[];
   failure?: LobbyFailure;
   createdAt: number;
   closesAt: number;
@@ -145,6 +148,6 @@ type MemberYamlSlot = { name: string; game: string; yaml: string | null };
 type MemberYaml = { memberId: string; slots: MemberYamlSlot[] };
 
 export type {
-  AdminLobby, AdminLobbyMember, AdminWorld, ClientMeta, Lobby, LobbyAdmission, LobbyFailure, LobbyLimits, LobbyMember, LobbySource, LobbyOptions, LobbyPhase, LobbyRoom, LobbyRoomFile,
+  AdminLobby, AdminLobbyMember, AdminWorld, ClientMeta, Lobby, LobbyAdmission, LobbyFailure, LobbyLimits, LobbyMember, LobbySource, LobbyOptions, LobbyPhase, LobbyRaceRoom, LobbyRoom, LobbyRoomFile,
   MemberAdmission, MemberYaml, MemberYamlSlot, SlotOrigin, SlotState, SlotUpload, TrustLevel, UploadTrust, WorldUpload,
 };

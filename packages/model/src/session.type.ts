@@ -42,7 +42,7 @@ type LegacyPlayer = {
 
 type StoredPlayer = SessionPlayer | LegacyPlayer;
 
-type GeneratorSettings = { spoiler: SpoilerLevel; race: boolean; progressionBalancing: boolean };
+type GeneratorSettings = { spoiler: SpoilerLevel; race: boolean; progressionBalancing: boolean; seed?: number };
 
 type ServerSettings = {
   passwordRef?: string;
