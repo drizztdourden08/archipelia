@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import type { RaceClient } from '../src/testing';
 import { identityTextOf } from '../src';
-import { RACE_GAME, createKeyPair, createRaceServer, createSigner, helloOf, waitForPhase } from '../src/testing';
+import { RACE_GAME, createKeyPair, createRaceServer, createSigner, helloOf, joinWithKey, waitForPhase } from '../src/testing';
 
 const openRace = async (host: RaceClient) => {
   host.send({
@@ -27,10 +27,7 @@ describe('a two-client race in a self room', { tags: ['critical'] }, () => {
     expect((await host.next('lobby.setup')).setup.options).toEqual([{ name: 'goal', value: 'any' }]);
 
     const guest = server.connect();
-    const key = createKeyPair();
-    guest.send(helloOf(lobby.joinToken, 'Guest', { identity: { alg: 'ed25519', publicKey: key.x } }));
-    const welcome = await guest.next('welcome');
-    const nonce = welcome.identity?.nonce ?? '';
+    const { key, welcome, nonce } = await joinWithKey(guest, (identity) => helloOf(lobby.joinToken, 'Guest', { identity }));
     expect(welcome.member.host).toBe(false);
     guest.send({ type: 'identity.proof', seq: 2, signature: key.signText(identityTextOf(nonce, welcome.member.id)) });
     const signed = createSigner(key.signText, nonce);

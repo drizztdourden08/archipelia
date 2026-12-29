@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import type { LobbyOpen } from '@drizztdourden08/archipelia-lobby-protocol';
 import { identityTextOf } from '@drizztdourden08/archipelia-lobby-protocol';
 import { sha256Hex } from '@drizztdourden08/archipelia-lobby-protocol/node';
-import { RACE_GAME, createKeyPair, createSigner, waitForPhase } from '@drizztdourden08/archipelia-lobby-protocol/testing';
+import { RACE_GAME, createSigner, joinWithKey, waitForPhase } from '@drizztdourden08/archipelia-lobby-protocol/testing';
 import { gameOpens } from './open-kit';
 import { connect, helloOf } from './race-kit';
 import { startService } from './security-kit';
@@ -23,10 +23,7 @@ const startRace = async (opens: LobbyOpen = SELF_RACE) => {
   expect(hosted.member.host).toBe(true);
 
   const guest = connect(kit);
-  const key = createKeyPair();
-  guest.send(helloOf(lobby.joinToken, 'Guest', { identity: { alg: 'ed25519', publicKey: key.x } }));
-  const welcome = await guest.next('welcome');
-  const nonce = welcome.identity?.nonce ?? '';
+  const { key, welcome, nonce } = await joinWithKey(guest, (identity) => helloOf(lobby.joinToken, 'Guest', { identity }));
   const shared = (await guest.next('lobby.setup')).setup;
   expect(shared.game).toEqual(RACE_GAME);
   guest.send({ type: 'identity.proof', seq: 2, signature: key.signText(identityTextOf(nonce, welcome.member.id)) });
