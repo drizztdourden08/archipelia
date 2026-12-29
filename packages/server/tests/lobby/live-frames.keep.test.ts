@@ -22,6 +22,15 @@ describe('I-266 pictures and live frames', { tags: ['critical'] }, () => {
     await stop();
   });
 
+  test('a picture that decodes past the byte limit is dropped without using up the interval', async () => {
+    const { playerOf, stop } = await startSeek(['Ann']);
+    const [host, ann] = [playerOf('Host'), playerOf('Ann')] as const;
+    host.client.send({ type: 'picture.send', seq: 2, mime: 'image/png', data: 'A'.repeat(PICTURE_BASE64_MAX) });
+    host.client.send({ type: 'picture.send', seq: 3, mime: 'image/png', data: dataOf('small') });
+    expect(await ann.client.next('picture.show')).toMatchObject({ from: host.id, data: dataOf('small') });
+    await stop();
+  });
+
   test('frames reach only the roles allowed to see them during a round', async () => {
     const { playerOf, advance, stop } = await startSeek(['Ann', 'Bob', 'Cid']);
     const [host, ann, bob, cid] = [playerOf('Host'), playerOf('Ann'), playerOf('Bob'), playerOf('Cid')] as const;
