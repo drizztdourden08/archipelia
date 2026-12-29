@@ -1,4 +1,5 @@
 /* @layer core @kind types */
+import type { LobbyBuildRule, LobbyGameRef, LobbyKindChoice, LobbySetupRecord } from './lobby-kind.type';
 import type { GeneratorSettings, HostTarget, PlayerOrigin, RunSource, ServerSettings, SessionEngine } from './session.type';
 
 type LobbyAdmission = 'open' | 'host-approval';
@@ -73,6 +74,10 @@ type LobbyMember = {
   seat?: string;
   openSeat?: true;
   client?: ClientMeta;
+  host?: true;
+  protocol?: number;
+  buildCode?: string;
+  game?: LobbyGameRef;
   tokenHash?: string;
   admission: MemberAdmission;
   reason?: string;
@@ -106,7 +111,11 @@ type Lobby = {
   name: string;
   phase: LobbyPhase;
   rev: number;
-  engine: SessionEngine;
+  engine?: SessionEngine;
+  kind?: LobbyKindChoice;
+  setup?: LobbySetupRecord;
+  builds?: LobbyBuildRule;
+  hostTokenHash?: string;
   options: LobbyOptions;
   source?: LobbySource;
   seats?: string[];
@@ -125,7 +134,7 @@ type AdminLobbyMember = Omit<LobbyMember, 'tokenHash'>;
 
 type AdminWorld = Omit<WorldUpload, 'proof'> & { proofSent: boolean; runsUnconfined?: boolean; consentNote?: string };
 
-type AdminLobby = Omit<Lobby, 'members' | 'worlds'> & { members: AdminLobbyMember[]; worlds: AdminWorld[] };
+type AdminLobby = Omit<Lobby, 'members' | 'worlds' | 'hostTokenHash'> & { members: AdminLobbyMember[]; worlds: AdminWorld[] };
 
 type MemberYamlSlot = { name: string; game: string; yaml: string | null };
 

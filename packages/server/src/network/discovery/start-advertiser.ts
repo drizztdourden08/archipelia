@@ -1,17 +1,20 @@
 /* @layer core @kind logic */
-import type { DiscoveryRecord } from '@drizztdourden08/archipelia-lobby-protocol';
-import type { AdvertiseHandle, AdvertiseOptions } from './advertise.type';
+import type { DiscoveryBeacon } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { AdvertisedRecord, AdvertiseHandle, AdvertiseOptions } from './advertise.type';
 import { buildServiceRecords } from './build-service-records';
 import { noOpAdvertiser } from './no-op-advertiser';
 import { startBeaconSender } from './start-beacon-sender';
 import { startMdnsAdvertiser } from './start-mdns-advertiser';
+import { NO_ENGINE_AP } from './network-discovery.constants';
 
 const asError = (error: unknown): Error => (error instanceof Error ? error : new Error(String(error)));
+
+const beaconOf = ({ ap, ...record }: AdvertisedRecord, port: number): DiscoveryBeacon => ({ ...record, port, ...(ap === NO_ENGINE_AP ? {} : { ap }) });
 
 const startAdvertiser = async (options: AdvertiseOptions): Promise<AdvertiseHandle> => {
   const { port, automation, ports, intervalMs, onError } = options;
   if (automation) return noOpAdvertiser();
-  let record: DiscoveryRecord = options.record;
+  let record: AdvertisedRecord = options.record;
   const addresses = () => ports.interfaces().map((entry) => entry.address);
 
   const stops: Array<() => Promise<void>> = [];
@@ -25,7 +28,7 @@ const startAdvertiser = async (options: AdvertiseOptions): Promise<AdvertiseHand
     onError?.(asError(error));
   }
   try {
-    const beacon = await startBeaconSender({ ports, current: () => ({ ...record, port }), intervalMs, onError });
+    const beacon = await startBeaconSender({ ports, current: () => beaconOf(record, port), intervalMs, onError });
     stops.push(beacon.stop);
     refresh.push(beacon.send);
   } catch (error) {

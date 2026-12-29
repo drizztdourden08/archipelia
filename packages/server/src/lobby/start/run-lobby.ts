@@ -39,8 +39,8 @@ const lobbyRun = async (ctx: LobbyContext, lobby: Lobby, engine: EngineRuntime, 
 };
 
 const generateAndHost = async (ctx: LobbyContext, lobby: Lobby) => {
-  const runtime = await ctx.deps.runner.runtimeFor(lobby.engine);
-  if (!runtime) return failLobby(ctx, lobby.id, { stage: 'generate', message: `Archipelago ${lobby.engine.ap} is not installed on this server.` });
+  const runtime = lobby.engine ? await ctx.deps.runner.runtimeFor(lobby.engine) : undefined;
+  if (!runtime) return failLobby(ctx, lobby.id, { stage: 'generate', message: `Archipelago ${lobby.engine?.ap ?? ''} is not installed on this server.` });
   const players = participants(lobby);
   const owned = await participantWorlds(ctx, lobby, players);
   const tools = await lobbyHostTools(ctx.deps, players);

@@ -2,6 +2,7 @@
 import type { GeneratorSettings, ServerSettings } from '@archipelia/model';
 
 const SERVER_NAME = 'Archipelia';
+const UNKNOWN_BUILD_CODE = 'unknown';
 
 const OPEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const ROOM_TTL_MS = 24 * 60 * 60 * 1000;
@@ -23,5 +24,5 @@ const OVERLAY_DIR = 'overlay';
 
 export {
   DEFAULT_MAX_SLOTS, DEFAULT_ROOM_PORT, FILE_ID_PREFIX, FILES_DIR, LOBBY_FILE, LOBBY_GENERATOR, LOBBY_ID_PREFIX, LOBBY_SERVER, MEMBER_ID_PREFIX, OPEN_TTL_MS, OVERLAY_DIR,
-  ROOM_SECRET_PREFIX, ROOM_TTL_MS, SERVER_NAME,
+  ROOM_SECRET_PREFIX, ROOM_TTL_MS, SERVER_NAME, UNKNOWN_BUILD_CODE,
 };

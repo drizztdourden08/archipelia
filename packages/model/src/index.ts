@@ -4,6 +4,7 @@ export type * from './engine.type';
 export type * from './engine-versions.type';
 export type * from './game.type';
 export type * from './lobby.type';
+export type * from './lobby-kind.type';
 export { hostLabel } from './host-label';
 export { isRecord } from './is-record';
 export { choicesOf } from './choices-of';

@@ -1,4 +1,6 @@
 /* @layer core @kind logic */
+import { createServerAccess } from './access/create-server-access';
+import { memoryAccessStore } from './access/memory-access-store';
 import { createLobbyAdmin } from './host/create-lobby-admin';
 import { createLobbyHub } from './hub/create-lobby-hub';
 import type { LobbyContext } from './lobby-context.type';
@@ -14,6 +16,7 @@ const createLobbyService = (deps: LobbyServiceDeps) => {
   const now = deps.now ?? Date.now;
   const ctx: LobbyContext = {
     deps,
+    access: createServerAccess(deps.access ?? memoryAccessStore()),
     hub,
     book: createLobbyBook(deps.store, now),
     now,
@@ -24,7 +27,7 @@ const createLobbyService = (deps: LobbyServiceDeps) => {
       deps.emit(lobby);
     },
   };
-  return { ...createLobbyAdmin(ctx), protocol: createLobbyProtocol(ctx), onSessionEvent: createSessionTracker(ctx) };
+  return { ...createLobbyAdmin(ctx), access: { get: ctx.access.get, set: ctx.access.set }, protocol: createLobbyProtocol(ctx), onSessionEvent: createSessionTracker(ctx) };
 };
 
 export { createLobbyService };

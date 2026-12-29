@@ -2,12 +2,12 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { Hello, ServerMessage } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { Hello } from '@drizztdourden08/archipelia-lobby-protocol';
 import { createScenarioKit } from '@drizztdourden08/archipelia-lobby-protocol/testing';
 import type { Session, SessionTemplate } from '@archipelia/model';
 import type { LobbyRun } from '@archipelia/sessions';
 import { createLobbyService } from '../../src/lobby/create-lobby-service';
-import type { LobbyLink, LobbyTrust } from '../../src/lobby/lobby-service.type';
+import type { LobbyLink, LobbyMessage, LobbyTrust } from '../../src/lobby/lobby-service.type';
 import { createLobbyStore } from '../../src/lobby/store/create-lobby-store';
 import { createNodeDomains } from '../../src/node';
 import { fakeTrust, testDeps } from '../../src/testing';
@@ -37,7 +37,7 @@ const helloOf = (patch: Partial<Hello> = {}): Hello => {
 };
 
 const linkOf = () => {
-  const sent: ServerMessage[] = [];
+  const sent: LobbyMessage[] = [];
   const closed: number[] = [];
   const link: LobbyLink = { send: (message) => sent.push(message), close: (code) => closed.push(code) };
   return { link, sent, closed };
@@ -74,7 +74,7 @@ const admin = { token: () => Promise.resolve('t'), watch: () => () => undefined,
 
 const infoRequest = { type: 'lobby.info' as const, protocol: { name: 'archipelia-lobby', versions: [1] }, lobby: { code: 'K7QM-4XT2' } };
 
-const tokenOf = (sent: ServerMessage[]) => {
+const tokenOf = (sent: LobbyMessage[]) => {
   const welcome = sent.find((message) => message.type === 'welcome');
   return welcome?.type === 'welcome' ? welcome.member.token : '';
 };

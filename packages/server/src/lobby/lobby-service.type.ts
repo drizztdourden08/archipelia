@@ -1,9 +1,10 @@
 /* @layer core @kind types */
 import type { SecretStore } from '@archipelia/hosts';
-import type { Failure, ServerMessage } from '@drizztdourden08/archipelia-lobby-protocol';
-import type { DataFiles, EngineRuntime, Lobby, LobbyOptions, LobbySource, Session, SessionEngine, SessionTemplate, SlotOrigin } from '@archipelia/model';
+import type { Failure, PlayServerMessage, ServerMessage } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { DataFiles, EngineRuntime, Lobby, LobbyBuildRule, LobbyKindChoice, LobbyOptions, LobbySetupRecord, LobbySource, Session, SessionEngine, SessionTemplate, SlotOrigin } from '@archipelia/model';
 import type { LobbyRun } from '@archipelia/sessions';
 import type { ProofVerdict, Registry, RegistryClient, WorldVerdict } from '@archipelia/trust';
+import type { AccessStore } from './access/access.type';
 import type { SandboxRunner } from '../sandbox/sandbox.type';
 import type { EnsureHostTools } from './host-tools/host-tools.type';
 
@@ -60,9 +61,12 @@ type LobbyServiceDeps = {
   emit: (lobby: Lobby) => void;
   now?: () => number;
   newCode?: () => string;
+  access?: AccessStore;
 };
 
-type LobbyLink = { send: (message: ServerMessage) => void; close: (code: number) => void; drain?: () => Promise<unknown>; reachedHost?: string };
+type LobbyMessage = ServerMessage | PlayServerMessage;
+
+type LobbyLink = { send: (message: LobbyMessage) => void; close: (code: number) => void; drain?: () => Promise<unknown>; reachedHost?: string };
 
 type MemberRef = { lobbyId: string; memberId: string };
 
@@ -72,11 +76,11 @@ type HostSlotInput = { name: string; game: string; yaml: string; worldVersion: s
 
 type HostMemberInput = { displayName: string; slots: HostSlotInput[] };
 
-type CreateLobbyInput = { name: string; engine?: SessionEngine; options?: Partial<LobbyOptions>; locked?: boolean; source?: LobbySource; seats?: string[]; openSeats?: number };
+type CreateLobbyInput = { name: string; engine?: SessionEngine; options?: Partial<LobbyOptions>; locked?: boolean; source?: LobbySource; seats?: string[]; openSeats?: number; kind?: LobbyKindChoice; setup?: LobbySetupRecord; builds?: LobbyBuildRule; hostTokenHash?: string };
 
 type LobbyPatch = { name?: string; options?: Partial<LobbyOptions>; source?: LobbySource; seats?: string[]; openSeats?: number };
 
 export type { HostToolSource,
-  CreateLobbyInput, HostMemberInput, HostSlotInput, LobbyLink, LobbyPatch, LobbyServiceDeps, LobbyStore, LobbyTrust,
+  CreateLobbyInput, HostMemberInput, HostSlotInput, LobbyLink, LobbyMessage, LobbyPatch, LobbyServiceDeps, LobbyStore, LobbyTrust,
   MemberRef, Outcome, OverlayInput, OverlayWorld,
 };

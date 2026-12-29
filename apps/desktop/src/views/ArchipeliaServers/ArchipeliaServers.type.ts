@@ -7,9 +7,9 @@ type ServerDraft = { label: string; url: string; token: string; pin: string };
 
 type DraftProblem = { field: 'label' | 'url' | 'token' | 'pin'; message: string };
 
-type LanMatch = 'same' | 'different' | 'unknown';
+type LanMatch = 'same' | 'different' | 'unknown' | 'none';
 
-type LanRow = { id: string; name: string; address: string; ap: string; open: boolean; self: boolean; match: LanMatch };
+type LanRow = { id: string; name: string; address: string; ap: string | null; open: boolean; self: boolean; match: LanMatch };
 
 type LocalPanelProps = { status: LobbyServerStatus | null; busy: boolean; error: string | null; onApply: (patch: Partial<LobbyServerStatus['options']>) => void; onRefresh: () => void };
 

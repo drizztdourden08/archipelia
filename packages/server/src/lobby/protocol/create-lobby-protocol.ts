@@ -1,5 +1,5 @@
 /* @layer core @kind logic */
-import type { FileGet, Hello, LobbyBrowseRequest, LobbyInfoRequest, SlotsSet, UploadBegin, UploadChunk } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { FileGet, Hello, LobbyBrowseRequest, LobbyInfoRequest, LobbyOpen, PlayHello, SlotsSet, UploadBegin, UploadChunk } from '@drizztdourden08/archipelia-lobby-protocol';
 import { markArrived } from '../checks/mark-arrived';
 import { settleLobby } from '../checks/settle-lobby';
 import { joinLobby } from '../join/join-lobby';
@@ -12,13 +12,15 @@ import { setSlots } from '../member/set-slots';
 import { activeMember } from '../state/active-member';
 import { lobbyBrowse } from './lobby-browse';
 import { lobbyInfo } from './lobby-info';
+import { lobbyOpen } from './lobby-open';
 
 const createLobbyProtocol = (ctx: LobbyContext) => {
   return {
     info: (request: LobbyInfoRequest) => lobbyInfo(ctx, request),
     browse: (request: LobbyBrowseRequest) => lobbyBrowse(ctx, request),
+    open: (request: LobbyOpen, address: string) => lobbyOpen(ctx, request, address),
     active: async (ref: MemberRef) => activeMember(await ctx.book.get(ref.lobbyId), ref.memberId) !== undefined,
-    join: (hello: Hello, link: LobbyLink) => joinLobby(ctx, hello, link),
+    join: (hello: Hello | PlayHello, link: LobbyLink) => joinLobby(ctx, hello, link),
     detach: (ref: MemberRef, link: LobbyLink) => {
       ctx.hub.detach(ref, link);
       ctx.uploads.forgetLater(ref);

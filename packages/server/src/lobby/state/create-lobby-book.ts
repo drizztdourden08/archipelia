@@ -42,7 +42,7 @@ const createLobbyBook = (store: LobbyStore, now: () => number) => {
   };
 
   const byJoinToken = async (token: string) =>
-    (await list()).find((lobby) => lobby.joinToken === token && lobby.options.listed === true && lobby.phase !== 'closed');
+    (await list()).find((lobby) => lobby.joinToken === token && (lobby.options.listed === true || lobby.hostTokenHash !== undefined) && lobby.phase !== 'closed');
 
   const add = async (lobby: Lobby) => {
     await ready();

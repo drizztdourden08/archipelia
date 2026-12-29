@@ -3,6 +3,7 @@ import type { Lobby, SessionTemplate } from '@archipelia/model';
 import { DOMAIN } from '@archipelia/model';
 import type { LobbyRun } from '@archipelia/sessions';
 import { sessionEngineOf } from '@archipelia/sessions';
+import { createAccessStore } from '../lobby/access/create-access-store';
 import { createLobbyService } from '../lobby/create-lobby-service';
 import { createHostTools } from '../lobby/host-tools/create-host-tools';
 import { buildOverlay } from '../lobby/overlay/build-overlay';
@@ -25,6 +26,7 @@ const createCoreLobbies = ({ ports, sessions, runtime, runtimeFor, sessionFiles,
   };
   const lobbies = createLobbyService({
     store: createLobbyStore(ports.domain(DOMAIN.lobbies)),
+    access: createAccessStore(ports.domain(DOMAIN.server)),
     ...hosting,
     runner: { run: runOf, stop: (id) => sessions().stop(id), resume: (id) => sessions().resume(id), dropPassword: (id, ref) => sessions().dropRoomPassword(id, ref), command: (id, line) => sessions().command(id, line), running: (id) => sessions().running(id), release: (id) => sessions().trackerClose(id), runtimeFor, output: sessionFiles },
     overlay: buildOverlay,

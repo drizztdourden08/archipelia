@@ -1,16 +1,15 @@
 /* @layer core @kind logic */
-import type { ServerMessage } from '@drizztdourden08/archipelia-lobby-protocol';
 import { CLOSE_CODES, createError } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { Lobby } from '@archipelia/model';
 import type { LobbyContext } from '../lobby-context.type';
-import type { LobbyLink, MemberRef } from '../lobby-service.type';
+import type { LobbyLink, LobbyMessage, MemberRef } from '../lobby-service.type';
 import { startedFor } from '../start/started-for';
 import { REPLACED, TAKEOVER_WAIT_MS } from './join.constants';
 
 const roomStoppedFor = (lobby: Lobby, memberId: string) =>
   lobby.room?.state === 'stopped' && lobby.members.find((candidate) => candidate.id === memberId)?.admission === 'approved';
 
-const greetMember = async (ctx: LobbyContext, ref: MemberRef, link: LobbyLink, opening: ServerMessage[]) => {
+const greetMember = async (ctx: LobbyContext, ref: MemberRef, link: LobbyLink, opening: LobbyMessage[]) => {
   const previous = ctx.hub.attach(ref, link);
   if (previous && previous !== link) {
     await Promise.race([previous.drain?.(), new Promise((resolve) => setTimeout(resolve, TAKEOVER_WAIT_MS).unref())]);
