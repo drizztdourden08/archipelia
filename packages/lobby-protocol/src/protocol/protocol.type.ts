@@ -16,12 +16,14 @@ import type {
   UPLOAD_KINDS,
 } from './protocol.constants';
 import type { ERROR_RULES } from './error-rules.constants';
+import type { PLAY_ERROR_RULES } from './play-error-rules.constants';
 
 type Capability = (typeof CAPABILITIES)[number];
 type ClientMessageType = (typeof CLIENT_MESSAGE_TYPES)[number];
 type ServerMessageType = (typeof SERVER_MESSAGE_TYPES)[number];
 type Direction = 'c2s' | 's2c';
 type ErrorCode = keyof typeof ERROR_RULES;
+type PlayErrorCode = keyof typeof PLAY_ERROR_RULES;
 type LobbyAdmission = (typeof LOBBY_ADMISSIONS)[number];
 type LobbyPhase = (typeof LOBBY_PHASES)[number];
 type MemberAdmission = (typeof MEMBER_ADMISSIONS)[number];
@@ -43,7 +45,7 @@ type Limits = {
 };
 
 type Failure = {
-  code: ErrorCode;
+  code: PlayErrorCode;
   message: string;
   field?: string;
   slot?: string;
@@ -63,6 +65,7 @@ export type {
   LobbyPhase,
   MemberAdmission,
   PlatformArch,
+  PlayErrorCode,
   PlatformOs,
   ProofMethod,
   RoomState,

@@ -9,6 +9,7 @@ const buildBeacon = (beacon: DiscoveryBeacon): string => {
     id: beacon.id,
     protocol: beacon.protocol,
     ap: beacon.ap,
+    play: beacon.play,
     open: beacon.open,
     port: beacon.port,
   });

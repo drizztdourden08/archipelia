@@ -56,14 +56,15 @@ describe('K1 world versions', { tags: ['critical'] }, () => {
 
 describe('K1 protocol versions', { tags: ['critical'] }, () => {
   test('the highest common major wins', () => {
-    expect(negotiateProtocol([3, 1, 2])).toEqual({ ok: true, version: 1 });
+    expect(negotiateProtocol([3, 1, 2])).toEqual({ ok: true, version: 2 });
+    expect(negotiateProtocol([1])).toEqual({ ok: true, version: 1 });
   });
 
   test('no common major names the supported ones', () => {
-    const outcome = negotiateProtocol([2]);
+    const outcome = negotiateProtocol([3]);
     expect(outcome.ok).toBe(false);
     if (!outcome.ok) {
-      expect(outcome.failure.supported).toEqual([1]);
+      expect(outcome.failure.supported).toEqual([1, 2]);
     }
   });
 });

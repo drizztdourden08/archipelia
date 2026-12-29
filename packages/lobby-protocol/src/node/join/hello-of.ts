@@ -1,5 +1,5 @@
 /* @layer protocol @kind logic */
-import { PROTOCOL_NAME, REQUIRED_CAPABILITY, SUPPORTED_PROTOCOL_VERSIONS, WORLD_CAPABILITY } from '../../protocol/protocol.constants';
+import { PROTOCOL_NAME, PROTOCOL_VERSION, REQUIRED_CAPABILITY, WORLD_CAPABILITY } from '../../protocol/protocol.constants';
 import type { ClientInfo, Hello } from '../../messages/hello.type';
 import { helloClient } from './hello-client';
 import type { JoinSpec } from './join.type';
@@ -7,7 +7,7 @@ import { proofOf } from './proof-of';
 
 const helloOf = (spec: JoinSpec, client: ClientInfo, ap: string): Omit<Hello, 'seq'> => ({
   type: 'hello',
-  protocol: { name: PROTOCOL_NAME, versions: SUPPORTED_PROTOCOL_VERSIONS },
+  protocol: { name: PROTOCOL_NAME, versions: [PROTOCOL_VERSION] },
   lobby: { code: spec.code },
   resume: spec.token ?? null,
   client: helloClient(spec, client),

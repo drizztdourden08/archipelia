@@ -77,7 +77,7 @@ describe('K1 UDP beacon', { tags: ['critical'] }, () => {
   });
 
   test('an unknown protocol version parses and is marked incompatible', () => {
-    const text = JSON.stringify({ ...JSON.parse(buildBeacon(beacon)), protocol: 2 });
+    const text = JSON.stringify({ ...JSON.parse(buildBeacon(beacon)), protocol: 7 });
     expect(parseBeacon(text)).toMatchObject({ ok: true, compatible: false });
   });
 

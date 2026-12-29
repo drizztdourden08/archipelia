@@ -1,10 +1,10 @@
 /* @layer protocol @kind types */
 import type {
-  ErrorCode,
   Limits,
   LobbyAdmission,
   LobbyPhase,
   MemberAdmission,
+  PlayErrorCode,
   RoomState,
   RoomTls,
   SlotState,
@@ -59,7 +59,7 @@ type Welcome = {
 type ErrorMessage = {
   type: 'error';
   re?: number;
-  code: ErrorCode;
+  code: PlayErrorCode;
   message: string;
   fatal: boolean;
   field?: string;

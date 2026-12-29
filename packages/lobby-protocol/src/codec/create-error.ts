@@ -2,10 +2,10 @@
 import type { ErrorMessage } from '../messages/server.type';
 import type { Failure } from '../protocol/protocol.type';
 import type { ErrorContext } from './codec.type';
-import { ERROR_RULES } from '../protocol/error-rules.constants';
+import { PLAY_ERROR_RULES } from '../protocol/play-error-rules.constants';
 
 const createError = (failure: Failure, context: ErrorContext): ErrorMessage => {
-  const rule = ERROR_RULES[failure.code];
+  const rule = PLAY_ERROR_RULES[failure.code];
   const fatal = rule.fatal === 'always' || (rule.fatal === 'before-welcome' && !context.welcomed);
   const message: ErrorMessage = { type: 'error', code: failure.code, message: failure.message, fatal };
   if (context.re !== undefined) message.re = context.re;
