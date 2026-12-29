@@ -11,6 +11,9 @@ const CLAIM_STATES = ['claimed', 'confirmed', 'denied'] as const;
 const HIDER_VERDICTS = ['revealed', 'unrevealed', 'absent'] as const;
 const FIND_SOURCES = ['reveal', 'hider', 'unrevealed'] as const;
 const PICTURE_MIMES = ['image/png', 'image/jpeg', 'image/webp'] as const;
+const PLACE_MODES = ['commit', 'seal'] as const;
+const PLACE_MODE_OPTION = 'placeMode';
+const PLACE_MODE_DEFAULT = 'commit';
 
 const ROUND_HIDERS_MAX = 8;
 const ROUND_MS_MAX = 24 * 60 * 60 * 1000;
@@ -56,6 +59,9 @@ export {
   PICTURE_MIN_INTERVAL_MS,
   PICTURE_SIDE_MAX,
   PLACE_MAX,
+  PLACE_MODE_DEFAULT,
+  PLACE_MODE_OPTION,
+  PLACE_MODES,
   ROUND_CLAIMS_MAX,
   ROUND_HIDERS_MAX,
   ROUND_MS_MAX,

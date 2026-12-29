@@ -17,6 +17,9 @@ const PLAY_ERROR_RULES = {
   'setup-refused': { fatal: 'never', close: null },
   'round-phase': { fatal: 'never', close: null },
   'reveal-mismatch': { fatal: 'never', close: null },
+  'name-taken': { fatal: 'before-welcome', close: CLOSE_CODES.forbidden },
+  'not-keeper': { fatal: 'never', close: null },
+  'table-full': { fatal: 'never', close: null },
 } satisfies Record<string, ErrorRule>;
 
 const PLAY_ERROR_CODE_LIST = Object.keys(PLAY_ERROR_RULES);

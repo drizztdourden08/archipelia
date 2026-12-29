@@ -6,6 +6,7 @@ import { RACE_DEFS } from './race-defs';
 import { SCHEMA_DEFS } from './schema-defs';
 import { SEEK_DEFS } from './seek-defs';
 import { SETUP_DEFS } from './setup-defs';
+import { TABLE_DEFS } from './table-defs';
 
 const PLAY_SCHEMA_DEFS = {
   ...SCHEMA_DEFS,
@@ -13,6 +14,7 @@ const PLAY_SCHEMA_DEFS = {
   ...RACE_DEFS,
   ...PROOF_DEFS,
   ...SEEK_DEFS,
+  ...TABLE_DEFS,
   lobbyPhase: { enum: PLAY_LOBBY_PHASES },
   uploadKind: { enum: PLAY_UPLOAD_KINDS },
   errorCode: { enum: PLAY_ERROR_CODE_LIST },

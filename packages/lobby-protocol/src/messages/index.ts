@@ -64,7 +64,9 @@ export type {
   FindRow,
   HiderRow,
   PlaceCommit,
+  PlaceFound,
   PlaceReveal,
+  PlaceSeal,
   PointsRow,
   RoundBegin,
   RoundEnd,
@@ -74,6 +76,7 @@ export type {
   SeekFound,
 } from './seek.type';
 export type { LiveFrame, LiveSend, PictureSend, PictureShow } from './live.type';
+export type { EventAppend, EventBody, EventEntry, EventRow, EventTable, RelayMessage, RelaySend, TableKeeper, TableState } from './table.type';
 export type {
   GameRef,
   LobbySetup,

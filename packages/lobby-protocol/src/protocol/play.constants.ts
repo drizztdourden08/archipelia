@@ -52,6 +52,10 @@ const PLAY_CLIENT_MESSAGE_TYPES = [
   'seek.answer',
   'picture.send',
   'live.send',
+  'place.seal',
+  'event.append',
+  'table.keeper',
+  'relay.send',
 ] as const;
 
 const PLAY_SERVER_MESSAGE_TYPES = [
@@ -66,6 +70,11 @@ const PLAY_SERVER_MESSAGE_TYPES = [
   'round.results',
   'picture.show',
   'live.frame',
+  'place.found',
+  'event.entry',
+  'event.table',
+  'table.state',
+  'relay.message',
 ] as const;
 
 export {

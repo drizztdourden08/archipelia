@@ -99,6 +99,7 @@ export type {
 } from './protocol/play.type';
 export * from './protocol/seek.constants';
 export type * from './protocol/seek.type';
+export * from './protocol/table.constants';
 export {
   CAPABILITIES,
   CLIENT_MESSAGE_TYPES,

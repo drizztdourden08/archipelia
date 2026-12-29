@@ -60,6 +60,15 @@ const PLACE_REVEAL_SCHEMA = {
   },
 };
 
+const PLACE_SEAL_SCHEMA = {
+  $schema: SCHEMA_DRAFT,
+  $id: 'archipelia-lobby/2/place.seal',
+  $defs: PLAY_SCHEMA_DEFS,
+  type: 'object',
+  required: ['type', 'round', 'place'],
+  properties: { type: { const: 'place.seal' }, ...SIGNED_PROPERTIES, round: { $ref: '#/$defs/roundNumber' }, place: { $ref: '#/$defs/secretPlace' } },
+};
+
 const SEEK_FOUND_SCHEMA = {
   $schema: SCHEMA_DRAFT,
   $id: 'archipelia-lobby/2/seek.found',
@@ -90,4 +99,4 @@ const SEEK_ANSWER_SCHEMA = {
   },
 };
 
-export { PLACE_COMMIT_SCHEMA, PLACE_REVEAL_SCHEMA, ROUND_BEGIN_SCHEMA, ROUND_END_SCHEMA, SEEK_ANSWER_SCHEMA, SEEK_FOUND_SCHEMA };
+export { PLACE_COMMIT_SCHEMA, PLACE_REVEAL_SCHEMA, PLACE_SEAL_SCHEMA, ROUND_BEGIN_SCHEMA, ROUND_END_SCHEMA, SEEK_ANSWER_SCHEMA, SEEK_FOUND_SCHEMA };

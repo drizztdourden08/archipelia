@@ -22,7 +22,6 @@ const ANDROID_SIGNERS_MAX = 8;
 
 const RESERVED_CAPABILITIES = {
   runLog: 'runlog.v1',
-  events: 'events.v1',
 } as const;
 
 export {

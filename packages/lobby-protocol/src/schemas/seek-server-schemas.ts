@@ -40,4 +40,13 @@ const ROUND_RESULTS_SCHEMA = {
   },
 };
 
-export { ROUND_RESULTS_SCHEMA, ROUND_STATE_SCHEMA };
+const PLACE_FOUND_SCHEMA = {
+  $schema: SCHEMA_DRAFT,
+  $id: 'archipelia-lobby/2/place.found',
+  $defs: PLAY_SCHEMA_DEFS,
+  type: 'object',
+  required: ['type', 'round', 'hider', 'place'],
+  properties: { type: { const: 'place.found' }, round: { $ref: '#/$defs/roundNumber' }, hider: { $ref: '#/$defs/text64' }, place: { $ref: '#/$defs/secretPlace' } },
+};
+
+export { PLACE_FOUND_SCHEMA, ROUND_RESULTS_SCHEMA, ROUND_STATE_SCHEMA };

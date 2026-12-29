@@ -10,6 +10,10 @@ type PlaceCommit = Signed & { type: 'place.commit'; seq?: number; round: number;
 
 type PlaceReveal = Signed & { type: 'place.reveal'; seq?: number; round: number; place: string; salt: string };
 
+type PlaceSeal = Signed & { type: 'place.seal'; seq?: number; round: number; place: string };
+
+type PlaceFound = { type: 'place.found'; round: number; hider: string; place: string };
+
 type SeekFound = Signed & { type: 'seek.found'; seq?: number; round: number; hider: string; place?: string };
 
 type SeekAnswer = Signed & { type: 'seek.answer'; seq?: number; round: number; seeker: string; found: boolean };
@@ -50,7 +54,9 @@ export type {
   FindRow,
   HiderRow,
   PlaceCommit,
+  PlaceFound,
   PlaceReveal,
+  PlaceSeal,
   PointsRow,
   RoundBegin,
   RoundEnd,

@@ -23,12 +23,22 @@ import { LIVE_FRAME_SCHEMA, LIVE_SEND_SCHEMA, PICTURE_SEND_SCHEMA, PICTURE_SHOW_
 import {
   PLACE_COMMIT_SCHEMA,
   PLACE_REVEAL_SCHEMA,
+  PLACE_SEAL_SCHEMA,
   ROUND_BEGIN_SCHEMA,
   ROUND_END_SCHEMA,
   SEEK_ANSWER_SCHEMA,
   SEEK_FOUND_SCHEMA,
 } from './seek-client-schemas';
-import { ROUND_RESULTS_SCHEMA, ROUND_STATE_SCHEMA } from './seek-server-schemas';
+import { PLACE_FOUND_SCHEMA, ROUND_RESULTS_SCHEMA, ROUND_STATE_SCHEMA } from './seek-server-schemas';
+import {
+  EVENT_APPEND_SCHEMA,
+  EVENT_ENTRY_SCHEMA,
+  EVENT_TABLE_SCHEMA,
+  RELAY_MESSAGE_SCHEMA,
+  RELAY_SEND_SCHEMA,
+  TABLE_KEEPER_SCHEMA,
+  TABLE_STATE_SCHEMA,
+} from './table-schemas';
 import { RACE_RESULTS_SCHEMA, RACE_STANDINGS_SCHEMA, RACE_START_SCHEMA, TIME_PONG_SCHEMA } from './race-server-schemas';
 
 const PLAY_CLIENT_SCHEMAS = {
@@ -53,6 +63,10 @@ const PLAY_CLIENT_SCHEMAS = {
   'seek.answer': SEEK_ANSWER_SCHEMA,
   'picture.send': PICTURE_SEND_SCHEMA,
   'live.send': LIVE_SEND_SCHEMA,
+  'place.seal': PLACE_SEAL_SCHEMA,
+  'event.append': EVENT_APPEND_SCHEMA,
+  'table.keeper': TABLE_KEEPER_SCHEMA,
+  'relay.send': RELAY_SEND_SCHEMA,
 };
 
 const PLAY_SERVER_SCHEMAS = {
@@ -74,6 +88,11 @@ const PLAY_SERVER_SCHEMAS = {
   'round.results': ROUND_RESULTS_SCHEMA,
   'picture.show': PICTURE_SHOW_SCHEMA,
   'live.frame': LIVE_FRAME_SCHEMA,
+  'place.found': PLACE_FOUND_SCHEMA,
+  'event.entry': EVENT_ENTRY_SCHEMA,
+  'event.table': EVENT_TABLE_SCHEMA,
+  'table.state': TABLE_STATE_SCHEMA,
+  'relay.message': RELAY_MESSAGE_SCHEMA,
 };
 
 export { PLAY_CLIENT_SCHEMAS, PLAY_SERVER_SCHEMAS };
