@@ -92,6 +92,7 @@ export type {
   ArchipelagoPart,
   ArchipeliaWorld,
   ChoiceOption,
+  DictOption,
   FactDeclaration,
   OptionChoice,
   OptionDefinition,

@@ -43,12 +43,13 @@ describe('an Archipelia world declaration', { tags: ['critical'] }, () => {
     expect(checkWorld(resolved())).toMatchObject({ ok: false, problems: [{ path: '/plays/0/options' }] });
   });
 
-  test('the options of the apworld carry their types and defaults, and the dict is left out', () => {
+  test('the options of the apworld carry their types and defaults, the dict included', () => {
     expect(apworldOptions(fixture('options'))?.map(({ name, kind, default: value }) => [name, kind, value])).toEqual([
       ['goal', 'choice', 'ganon'],
       ['mode', 'choice', 'open'],
       ['include_npc_checks', 'toggle', true],
       ['crystals_needed_for_gt', 'range', 7],
+      ['pre_rolled', 'dict', {}],
     ]);
   });
 
@@ -59,10 +60,10 @@ describe('an Archipelia world declaration', { tags: ['critical'] }, () => {
 });
 
 describe('a race setup checked against its world', { tags: ['critical'] }, () => {
-  test('only the sent options are kept, the seed stays a race setting and the form defaults to the first one', () => {
+  test('the sent options and the dict defaults are kept, the seed stays a race setting and the form defaults to the first one', () => {
     const sent = [{ name: 'goal', value: 'crystals' }];
     const fit = fitSetup(resolved(), archipelagoRace, setupOf(sent, { seed: '4242' }));
-    expect(fit).toEqual({ ok: true, setup: setupOf(sent, { seed: '4242', form: 'own-copy' }) });
+    expect(fit).toEqual({ ok: true, setup: setupOf([...sent, { name: 'pre_rolled', value: {} }], { seed: '4242', form: 'own-copy' }) });
   });
 
   test('an option the world does not declare, or a value it does not offer, is refused', () => {

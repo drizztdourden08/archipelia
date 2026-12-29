@@ -30,7 +30,7 @@ const RACE_REPORT_KINDS = ['ready', 'started', 'progress', 'paused', 'finished',
 const RACER_STATES = ['waiting', 'ready', 'running', 'paused', 'finished', 'forfeit', 'removed'] as const;
 const STANDINGS_VISIBILITY = ['all', 'finished', 'end'] as const;
 const RACE_FORMS = ['own-copy', 'shared'] as const;
-const OPTION_KINDS = ['toggle', 'choice', 'range', 'text', 'set'] as const;
+const OPTION_KINDS = ['toggle', 'choice', 'range', 'text', 'set', 'dict'] as const;
 const REPORT_FIELD_KINDS = ['count', 'percent', 'time', 'text'] as const;
 
 const PLAY_CLIENT_MESSAGE_TYPES = [

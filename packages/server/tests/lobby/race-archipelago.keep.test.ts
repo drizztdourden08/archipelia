@@ -80,8 +80,17 @@ describe('I-265 an Archipelago race hosts its rooms from the world', { tags: ['c
     expect(players.map((player) => [player.name, player.game])).toEqual([['Host', 'Relic of the Past'], ['Guest', 'Relic of the Past']]);
     const source = players[0]?.source;
     const yaml: unknown = source?.kind === 'yaml' ? JSON.parse(source.yaml) : null;
-    expect(yaml).toEqual({ name: 'Host', game: 'Relic of the Past', 'Relic of the Past': { goal: 'crystals' } });
+    expect(yaml).toEqual({ name: 'Host', game: 'Relic of the Past', 'Relic of the Past': { goal: 'crystals', pre_rolled: {} } });
     expect(started.map((message) => [message.room.port, message.slots[0]?.name])).toEqual([[38281, 'Host'], [38281, 'Guest']]);
+    await stop();
+  });
+
+  test('a pre_rolled dict is written into each player file', async () => {
+    const preRolled = { pondDemands: [1, 2, 3], shopPrices: { bow: 50 } };
+    const { templates, stop } = await raceWithTwo(archipelagoRace('own-copy', [{ name: 'pre_rolled', value: preRolled }]));
+    const written = templates.flatMap(setPlayers).map(({ source }): unknown => (source?.kind === 'yaml' ? JSON.parse(source.yaml) : null));
+    const file = { name: 'Racer', game: 'Relic of the Past', 'Relic of the Past': { pre_rolled: preRolled } };
+    expect(written).toEqual([file, file]);
     await stop();
   });
 

@@ -30,7 +30,7 @@ The file has these parts.
   builds lives. Both are optional.
 
 An option has a name, a label, a kind and a default. The kinds are `toggle`, `choice`, `range`,
-`text` and `set`. A choice or a set lists its allowed values. A range has a minimum, a maximum
+`text`, `set` and `dict`. A choice or a set lists its allowed values. A dict holds a JSON object. A range has a minimum, a maximum
 and a step. A text has a maximum length. The default must be one of the allowed values.
 
 A report field has an index, a label and a kind (`count`, `percent`, `time`, `text`). The index
@@ -49,8 +49,8 @@ unpacked `worlds/<folder>` folder of the active engine. It reads it only when th
 of `archipelago.json` equals the version the world names.
 
 Each row gives a key, a type, a default and, for a choice or a range, what it allows. The types are
-`toggle`, `choice`, `range` and `text`. Any other type, such as the `dict` the app writes itself,
-is left out. `apworldOptions` and `withApworldOptions` in the protocol package turn the file into
+`toggle`, `choice`, `range`, `text` and `dict`. Any other type is left out. A `dict`, such as the
+`pre_rolled` block the app writes, is a JSON object of at most 262144 bytes. `apworldOptions` and `withApworldOptions` in the protocol package turn the file into
 the options of the race plays.
 
 ## A setup checked against its world
@@ -62,7 +62,7 @@ When a game sends `lobby.open`, the server looks up the world of `setup.game.id`
   defaults to the first form the world lists. A refused setup answers `setup-refused` with the
   reason.
 - Options listed in the declaration are filled with their defaults when left out. Options from an
-  apworld are not: a setup carries at most 64, and Archipelago applies its own defaults.
+  apworld are not, except a `dict`: a setup carries at most 64, and Archipelago applies its own defaults.
 - When the named apworld is not installed, a race on `archipelago` is refused. A `self` race keeps
   the options as sent.
 - With no world installed, the setup is kept as it was sent, as before this item. A race on
@@ -82,7 +82,7 @@ A race lobby with room `archipelago` reads its form from `setup.form`.
   The racers race in the same multiworld.
 
 The player file is built from the setup's options: the slot name, the apworld game and the
-options under the game's name. The seed is a setting of the race, `setup.seed`, not an option of
+options under the game's name. A `dict` option is written there as a mapping. The seed is a setting of the race, `setup.seed`, not an option of
 the world. It is the seed of the run, and an empty or missing value means a random seed. An own copy
 always generates without Archipelago's race mode, because race mode draws from a secure random
 source and the copies would differ.

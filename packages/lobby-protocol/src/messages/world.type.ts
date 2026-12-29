@@ -16,7 +16,9 @@ type TextOption = OptionBase & { kind: 'text'; maxLength: number; default: strin
 
 type SetOption = OptionBase & { kind: 'set'; choices: OptionChoice[]; default: string[] };
 
-type OptionDefinition = ToggleOption | ChoiceOption | RangeOption | TextOption | SetOption;
+type DictOption = OptionBase & { kind: 'dict'; default: Record<string, unknown> };
+
+type OptionDefinition = ToggleOption | ChoiceOption | RangeOption | TextOption | SetOption | DictOption;
 
 type FactDeclaration = { name: string; label: string; description?: string };
 
@@ -54,6 +56,7 @@ export type {
   ArchipelagoPart,
   ArchipeliaWorld,
   ChoiceOption,
+  DictOption,
   FactDeclaration,
   OptionChoice,
   OptionDefinition,

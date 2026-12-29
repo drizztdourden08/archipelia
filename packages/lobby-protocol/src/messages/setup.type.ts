@@ -5,7 +5,7 @@ type GameRef = { id: string; version: string };
 
 type SetupFact = { name: string; value: string };
 
-type OptionValue = boolean | number | string | string[];
+type OptionValue = boolean | number | string | string[] | Record<string, unknown>;
 
 type SetupOption = { name: string; value: OptionValue };
 
