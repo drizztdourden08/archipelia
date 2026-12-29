@@ -15,6 +15,7 @@ const MEMBER_TEXT = {
   review: 'Review the world of',
   options: 'View options',
   sideLabel: 'Slot type',
+  build: (code: string) => `Build ${code}`,
   seat: (seat: string, pending: boolean) => (pending ? `Wants the seat ${seat}` : `Seat ${seat}`),
 } as const;
 

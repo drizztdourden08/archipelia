@@ -8,7 +8,8 @@ const memberMeta = (member: AdminLobbyMember): string[] => {
   const games = [...new Set(member.slots.map((slot) => slot.game))].join(', ');
   const client = member.kind === 'client' ? `${memberLine(member)}, ${trustTag(member).text.toLowerCase()}` : memberLine(member);
   const seat = member.seat ? [MEMBER_TEXT.seat(member.seat, member.admission === 'pending')] : [];
-  return [[games, MEMBER_TEXT.joined].filter(Boolean).join(' · '), client, ...seat];
+  const build = member.buildCode ? [MEMBER_TEXT.build(member.buildCode)] : [];
+  return [[games, MEMBER_TEXT.joined].filter(Boolean).join(' · '), client, ...seat, ...build];
 };
 
 export { memberMeta };

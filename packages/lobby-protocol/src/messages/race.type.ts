@@ -33,6 +33,7 @@ type RaceStart = { type: 'race.start'; at: number; countdownMs: number; visibili
 type StandingRow = {
   member: string;
   displayName: string;
+  buildCode?: string;
   state: RacerState;
   progress?: Progress;
   timeMs?: number;

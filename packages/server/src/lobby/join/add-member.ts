@@ -5,6 +5,9 @@ import type { Lobby, LobbyMember, UploadTrust } from '@archipelia/model';
 import type { LobbyContext } from '../lobby-context.type';
 import type { MemberRef, Outcome } from '../lobby-service.type';
 import { MEMBER_ID_PREFIX } from '../lobby.constants';
+import { isRaceRoom } from '../race/is-race-room';
+import { raceAdmits } from '../race/race-admits';
+import { seatRacer } from '../race/seat-racer';
 import { rejected } from '../state/rejected';
 import type { Admitted } from './admit-slots.type';
 import { admitInDraft } from './admit-in-draft';
@@ -17,7 +20,7 @@ import { LOBBY_LOCKED } from './join.constants';
 import type { JoinHello, JoinRequest } from './join-lobby.type';
 
 const enter = (ctx: LobbyContext, draft: Lobby, hello: JoinHello, joined: { tokenHash: string; trust: UploadTrust }): Admitted => {
-  if (draft.phase !== 'open') throw rejected(LOBBY_LOCKED);
+  if (draft.phase !== 'open' && !raceAdmits(draft, hello.host)) throw rejected(LOBBY_LOCKED);
   const { seat, openSeat } = claimSeat(draft, hello.seat);
   const facts = memberFacts(draft, hello);
   const member: LobbyMember = {
@@ -27,6 +30,7 @@ const enter = (ctx: LobbyContext, draft: Lobby, hello: JoinHello, joined: { toke
   };
   draft.nextMember += 1;
   draft.members.push(member);
+  if (isRaceRoom(draft)) return seatRacer(draft, member, hello);
   return admitInDraft(draft, member.id, { slots: hello.slots, worlds: hello.worlds, trust: joined.trust }, true);
 };
 

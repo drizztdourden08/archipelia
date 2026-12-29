@@ -10,6 +10,7 @@ import { PRINTABLE_PATTERN } from './patterns.constants';
 const rowProperties = {
   member: { $ref: '#/$defs/text64' },
   displayName: { $ref: '#/$defs/text32' },
+  buildCode: { $ref: '#/$defs/buildCode' },
   state: { $ref: '#/$defs/racerState' },
   progress: { $ref: '#/$defs/progress' },
   timeMs: { $ref: '#/$defs/count' },

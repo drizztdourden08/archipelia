@@ -1,10 +1,11 @@
 /* @layer core @kind types */
 import type { LobbyBuildRule, LobbyGameRef, LobbyKindChoice, LobbySetupRecord } from './lobby-kind.type';
+import type { LobbyIdentity, LobbyRace, LobbyRacer } from './lobby-race.type';
 import type { GeneratorSettings, HostTarget, PlayerOrigin, RunSource, ServerSettings, SessionEngine } from './session.type';
 
 type LobbyAdmission = 'open' | 'host-approval';
 
-type LobbyPhase = 'open' | 'locked' | 'generating' | 'hosting' | 'closed' | 'failed';
+type LobbyPhase = 'open' | 'locked' | 'generating' | 'hosting' | 'countdown' | 'running' | 'finished' | 'closed' | 'failed';
 
 type MemberAdmission = 'pending' | 'approved' | 'refused' | 'removed';
 
@@ -78,6 +79,8 @@ type LobbyMember = {
   protocol?: number;
   buildCode?: string;
   game?: LobbyGameRef;
+  identity?: LobbyIdentity;
+  racer?: LobbyRacer;
   tokenHash?: string;
   admission: MemberAdmission;
   reason?: string;
@@ -116,6 +119,7 @@ type Lobby = {
   setup?: LobbySetupRecord;
   builds?: LobbyBuildRule;
   hostTokenHash?: string;
+  race?: LobbyRace;
   options: LobbyOptions;
   source?: LobbySource;
   seats?: string[];

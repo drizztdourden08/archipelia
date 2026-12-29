@@ -12,6 +12,8 @@ const GENERIC_FAULT = 'see the server log';
 
 const GOING_AWAY = 1001;
 
+const RACE_MESSAGE_TYPES: readonly string[] = ['race.report', 'race.begin', 'race.cancel', 'race.end', 'race.late', 'member.remove', 'time.ping', 'identity.proof'];
+
 const GUESSED_ACCESS: readonly Failure['code'][] = ['open-refused', 'password-wrong'];
 
 const BINARY: Failure = { code: 'bad-message', message: 'Binary frames are not used.' };
@@ -22,4 +24,4 @@ const OTHER_UPLOAD: Failure = { code: 'bad-message', message: 'Begin the upload 
 
 const GONE: Failure = { code: 'refused', message: 'This player is no longer in the lobby.' };
 
-export { ADMIN_HELLO_LIMIT, ADMIN_HELLO_WINDOW_MS, BINARY, GENERIC_FAULT, GONE, GOING_AWAY, GUESSED_ACCESS, HELLO_DEADLINE_MS, HELLO_FIRST, JOINED, MS_PER_SECOND, NO_HELLO, OTHER_UPLOAD };
+export { ADMIN_HELLO_LIMIT, ADMIN_HELLO_WINDOW_MS, BINARY, GENERIC_FAULT, GONE, GOING_AWAY, GUESSED_ACCESS, HELLO_DEADLINE_MS, HELLO_FIRST, JOINED, MS_PER_SECOND, NO_HELLO, OTHER_UPLOAD, RACE_MESSAGE_TYPES };
