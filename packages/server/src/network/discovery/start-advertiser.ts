@@ -5,11 +5,10 @@ import { buildServiceRecords } from './build-service-records';
 import { noOpAdvertiser } from './no-op-advertiser';
 import { startBeaconSender } from './start-beacon-sender';
 import { startMdnsAdvertiser } from './start-mdns-advertiser';
-import { NO_ENGINE_AP } from './network-discovery.constants';
 
 const asError = (error: unknown): Error => (error instanceof Error ? error : new Error(String(error)));
 
-const beaconOf = ({ ap, ...record }: AdvertisedRecord, port: number): DiscoveryBeacon => ({ ...record, port, ...(ap === NO_ENGINE_AP ? {} : { ap }) });
+const beaconOf = (record: AdvertisedRecord, port: number): DiscoveryBeacon => ({ ...record, port });
 
 const startAdvertiser = async (options: AdvertiseOptions): Promise<AdvertiseHandle> => {
   const { port, automation, ports, intervalMs, onError } = options;

@@ -9,7 +9,7 @@ const DISCOVERY_RECORD_SCHEMA = {
   $id: 'archipelia-lobby/1/discovery-record',
   $defs: SCHEMA_DEFS,
   type: 'object',
-  required: ['name', 'id', 'protocol', 'ap', 'open'],
+  required: ['name', 'id', 'protocol', 'open'],
   properties: {
     name: { $ref: '#/$defs/text64' },
     id: { type: 'string', pattern: '^[A-Za-z0-9_-]{4,64}$' },

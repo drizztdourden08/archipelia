@@ -18,7 +18,6 @@ const REPEAT_MS = 1000;
 const MAX_PORT = 65535;
 const MAX_HOSTS = 128;
 const MAX_ADDRESSES = 8;
-const NO_ENGINE_AP = '0.0.0';
 const INSTANCE_SUFFIX = `.${SERVICE_DOMAIN}`;
 
 export {
@@ -34,7 +33,6 @@ export {
   MAX_PENDING_INSTANCES,
   MAX_PORT,
   MS,
-  NO_ENGINE_AP,
   PTR_TTL_SECONDS,
   REPEAT_MS,
   RECORD_TTL_SECONDS,

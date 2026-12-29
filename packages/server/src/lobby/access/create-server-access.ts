@@ -31,7 +31,7 @@ const createServerAccess = (store: AccessStore) => {
 
   const decide = async (address: string, password: string | undefined): Promise<AccessDecision> => {
     const { password: stored, ...rules } = await store.read();
-    const matches = rules.mode === 'password' && stored !== undefined && !!password && (await passwordMatches(password, stored));
+    const matches = rules.mode === 'password' && stored !== undefined && password !== undefined && (await passwordMatches(password, stored));
     return decideOpenAccess({ ...rules, ...(matches ? { password } : {}) }, { address, ...(password === undefined ? {} : { password }) });
   };
 

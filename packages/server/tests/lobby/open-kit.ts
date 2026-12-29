@@ -9,7 +9,7 @@ const gameOpens = (kind: LobbyKind, password?: string): LobbyOpen => ({
   access: password === undefined ? {} : { password },
 });
 
-const openRequest = (password?: string): LobbyOpen => gameOpens({ play: 'together', room: 'self' }, password);
+const openRequest = (password?: string): LobbyOpen => gameOpens({ play: 'together', room: 'game' }, password);
 
 const browseRequest: LobbyBrowseRequest = { type: 'lobby.browse', protocol: { name: 'archipelia-lobby', versions: [1, 2] } };
 

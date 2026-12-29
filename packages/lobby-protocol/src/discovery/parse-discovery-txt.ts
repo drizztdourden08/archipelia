@@ -8,11 +8,12 @@ import { DIGITS } from './parse-discovery-txt.constants';
 const typedRecord = (txt: Record<string, string | undefined>): Record<string, unknown> => {
   const protocol = txt[DISCOVERY_TXT_KEYS.protocol];
   const open = txt[DISCOVERY_TXT_KEYS.open];
+  const ap = txt[DISCOVERY_TXT_KEYS.ap];
   return {
     name: txt[DISCOVERY_TXT_KEYS.name],
     id: txt[DISCOVERY_TXT_KEYS.id],
     protocol: protocol !== undefined && DIGITS.test(protocol) ? Number(protocol) : protocol,
-    ap: txt[DISCOVERY_TXT_KEYS.ap],
+    ...(ap === undefined ? {} : { ap }),
     open: open === '1' || (open === '0' ? false : open),
   };
 };

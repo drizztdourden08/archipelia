@@ -1,7 +1,6 @@
 /* @layer core @kind barrel */
 export { startAdvertiser } from './discovery/start-advertiser';
 export { startBrowser } from './discovery/start-browser';
-export { NO_ENGINE_AP } from './discovery/network-discovery.constants';
 export type { AdvertisedRecord, AdvertiseHandle, AdvertiseOptions } from './discovery/advertise.type';
 export type { BrowseHandle, BrowseOptions, DiscoverySource, LanServer } from './discovery/browse.type';
 export { mapPort } from './mapping/map-port';

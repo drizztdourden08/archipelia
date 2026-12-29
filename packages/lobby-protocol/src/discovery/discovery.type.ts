@@ -5,11 +5,11 @@ type DiscoveryRecord = {
   name: string;
   id: string;
   protocol: number;
-  ap: string;
+  ap?: string;
   open: boolean;
 };
 
-type DiscoveryBeacon = Omit<DiscoveryRecord, 'ap'> & { ap?: string; play?: LobbyPlay[]; port: number };
+type DiscoveryBeacon = DiscoveryRecord & { play?: LobbyPlay[]; port: number };
 
 type DiscoveryFailure = 'too-large' | 'not-json' | 'wrong-app' | 'malformed';
 

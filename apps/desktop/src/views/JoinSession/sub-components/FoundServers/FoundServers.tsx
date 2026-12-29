@@ -1,7 +1,7 @@
 /* @layer renderer-app @kind component */
 import { ListItemList, ListItemRow } from '@drizztdourden08/tessera/composites';
 import { Icon, Text } from '@drizztdourden08/tessera/primitives';
-import { NO_ENGINE_AP, TEXT } from '../../JoinSession.constants';
+import { TEXT } from '../../JoinSession.constants';
 import type { FoundServersProps } from '../../JoinSession.type';
 
 const FoundServers = ({ servers, looking, selected, onPick }: FoundServersProps) => {
@@ -16,7 +16,7 @@ const FoundServers = ({ servers, looking, selected, onPick }: FoundServersProps)
             key={server.id}
             icon={<Icon name="server" />}
             name={server.name}
-            meta={[address, server.ap === undefined || server.ap === NO_ENGINE_AP ? TEXT.noEngine : `Archipelago ${server.ap}`, server.open ? TEXT.open : TEXT.closed].join(' · ')}
+            meta={[address, server.ap === undefined ? TEXT.noEngine : `Archipelago ${server.ap}`, server.open ? TEXT.open : TEXT.closed].join(' · ')}
             selected={selected.trim() === address}
             onClick={() => onPick(server)}
           />
