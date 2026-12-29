@@ -16,7 +16,7 @@ const FoundServers = ({ servers, looking, selected, onPick }: FoundServersProps)
             key={server.id}
             icon={<Icon name="server" />}
             name={server.name}
-            meta={`${address} · Archipelago ${server.ap} · ${server.open ? TEXT.open : TEXT.closed}`}
+            meta={`${address} · Archipelago ${server.ap ?? '?'} · ${server.open ? TEXT.open : TEXT.closed}`}
             selected={selected.trim() === address}
             onClick={() => onPick(server)}
           />

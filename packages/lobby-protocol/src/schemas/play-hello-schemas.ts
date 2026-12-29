@@ -1,6 +1,6 @@
 /* @layer protocol @kind data */
 import { HELLO_SCHEMA, UPLOAD_BEGIN_SCHEMA } from './client-schemas';
-import { playMessageSchema } from './play-message-schema';
+import { SCHEMA_DRAFT } from './draft.constants';
 import { PLAY_SCHEMA_DEFS } from './play-schema-defs';
 
 const PLAY_HELLO_SCHEMA = {
@@ -17,9 +17,14 @@ const PLAY_HELLO_SCHEMA = {
   },
 };
 
-const LOBBY_OPEN_SCHEMA = playMessageSchema(
-  'lobby.open',
-  {
+const LOBBY_OPEN_SCHEMA = {
+  $schema: SCHEMA_DRAFT,
+  $id: 'archipelia-lobby/2/lobby.open',
+  $defs: PLAY_SCHEMA_DEFS,
+  type: 'object',
+  required: ['type', 'protocol', 'lobby', 'setup', 'access'],
+  properties: {
+    type: { const: 'lobby.open' },
     seq: { $ref: '#/$defs/seq' },
     protocol: { $ref: '#/$defs/protocolOffer' },
     lobby: {
@@ -37,8 +42,7 @@ const LOBBY_OPEN_SCHEMA = playMessageSchema(
     setup: { $ref: '#/$defs/lobbySetup' },
     access: { type: 'object', properties: { password: { $ref: '#/$defs/text256' } } },
   },
-  ['protocol', 'lobby', 'setup', 'access'],
-);
+};
 
 const PLAY_UPLOAD_BEGIN_SCHEMA = {
   ...UPLOAD_BEGIN_SCHEMA,

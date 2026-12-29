@@ -3,15 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { validateMessage, validateSchema } from '../src';
 import { sha256Hex } from '../src/node';
 import { createScenarioKit, makeApworld, makeYaml } from '../src/testing';
-import { resolvePlaceholders } from '../src/testing/scenario/resolve-placeholders';
-import { sampleOf } from '../src/testing/scenario/sample-of';
-import { loadScenario } from '../src/testing';
-
-const sampleHello = (): Record<string, unknown> => {
-  const line = loadScenario('open-join').lines.find((candidate) => candidate.dir === 'c2s');
-  if (line?.dir !== 'c2s' || !('msg' in line)) throw new Error('no hello');
-  return resolvePlaceholders(line.msg, sampleOf) as Record<string, unknown>;
-};
+import { sampleHello } from '../src/testing/scenario/sample-hello';
 
 const setAt = (root: Record<string, unknown>, path: string[], value: unknown): void => {
   const last = path.at(-1);

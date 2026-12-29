@@ -1,6 +1,6 @@
 /* @layer protocol @kind data */
 import { LOBBY_STATE_SCHEMA } from './lobby-schemas';
-import { playMessageSchema } from './play-message-schema';
+import { SCHEMA_DRAFT } from './draft.constants';
 import { PLAY_SCHEMA_DEFS } from './play-schema-defs';
 
 const stateMembers = LOBBY_STATE_SCHEMA.properties.members;
@@ -35,9 +35,14 @@ const PLAY_LOBBY_STATE_SCHEMA = {
   },
 };
 
-const LOBBY_OPEN_REPLY_SCHEMA = playMessageSchema(
-  'lobby.open.reply',
-  {
+const LOBBY_OPEN_REPLY_SCHEMA = {
+  $schema: SCHEMA_DRAFT,
+  $id: 'archipelia-lobby/2/lobby.open.reply',
+  $defs: PLAY_SCHEMA_DEFS,
+  type: 'object',
+  required: ['type', 'protocol', 'lobby'],
+  properties: {
+    type: { const: 'lobby.open.reply' },
     re: { $ref: '#/$defs/seq' },
     protocol: { $ref: '#/$defs/protocolPicked' },
     lobby: {
@@ -50,9 +55,18 @@ const LOBBY_OPEN_REPLY_SCHEMA = playMessageSchema(
       },
     },
   },
-  ['protocol', 'lobby'],
-);
+};
 
-const LOBBY_SETUP_SCHEMA = playMessageSchema('lobby.setup', { setup: { $ref: '#/$defs/sharedSetup' } }, ['setup']);
+const LOBBY_SETUP_SCHEMA = {
+  $schema: SCHEMA_DRAFT,
+  $id: 'archipelia-lobby/2/lobby.setup',
+  $defs: PLAY_SCHEMA_DEFS,
+  type: 'object',
+  required: ['type', 'setup'],
+  properties: {
+    type: { const: 'lobby.setup' },
+    setup: { $ref: '#/$defs/sharedSetup' },
+  },
+};
 
 export { LOBBY_OPEN_REPLY_SCHEMA, LOBBY_SETUP_SCHEMA, PLAY_LOBBY_STATE_SCHEMA };

@@ -10,7 +10,7 @@ const matchOf = (ap: string | undefined, server: LanEntry): LanMatch => {
 const lanRows = (servers: readonly LanEntry[], ap: string | undefined): LanRow[] =>
   servers
     .map((server) => ({
-      id: server.id, name: server.name, address: `${server.host}:${server.port}`, ap: server.ap, open: server.open, self: server.self, match: matchOf(ap, server),
+      id: server.id, name: server.name, address: `${server.host}:${server.port}`, ap: server.ap ?? '?', open: server.open, self: server.self, match: matchOf(ap, server),
     }))
     .sort((a, b) => Number(b.self) - Number(a.self) || a.name.localeCompare(b.name));
 

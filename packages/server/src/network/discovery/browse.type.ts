@@ -1,10 +1,10 @@
 /* @layer core @kind types */
-import type { DiscoveryRecord } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { DiscoveryBeacon } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { NetworkPorts } from '../ports/network-ports.type';
 
 type DiscoverySource = 'mdns' | 'beacon';
 
-type LanServer = DiscoveryRecord & {
+type LanServer = Omit<DiscoveryBeacon, 'port'> & {
   host: string;
   port: number;
   compatible: boolean;

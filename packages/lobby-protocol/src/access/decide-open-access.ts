@@ -29,7 +29,7 @@ const decideOpenAccess = (settings: AccessSettings, request: AccessRequest): Acc
       return { ok: true };
     case 'password':
       return decidePassword(settings, request);
-    default:
+    case 'closed':
       return closed;
   }
 };

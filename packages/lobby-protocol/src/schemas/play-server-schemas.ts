@@ -5,8 +5,6 @@ import { LOBBY_PROGRESS_SCHEMA } from './lobby-schemas';
 import { PLAY_FACT_PROPERTIES } from './play-facts';
 import { PLAY_SCHEMA_DEFS } from './play-schema-defs';
 
-const withoutEngine = (required: string[]): string[] => [...required.filter((key) => key !== 'engine'), 'play', 'room'];
-
 const infoLobby = LOBBY_INFO_REPLY_SCHEMA.properties.lobby;
 const browseRow = LOBBY_BROWSE_REPLY_SCHEMA.properties.lobbies.items;
 const welcomeLobby = WELCOME_SCHEMA.properties.lobby;
@@ -20,7 +18,7 @@ const PLAY_LOBBY_INFO_REPLY_SCHEMA = {
     ...LOBBY_INFO_REPLY_SCHEMA.properties,
     lobby: {
       ...infoLobby,
-      required: withoutEngine(infoLobby.required),
+      required: ['name', 'phase', 'joinable', 'admission', 'allowUnlisted', 'worlds', 'requires', 'play', 'room'],
       properties: { ...infoLobby.properties, ...PLAY_FACT_PROPERTIES },
     },
   },
@@ -36,7 +34,7 @@ const PLAY_LOBBY_BROWSE_REPLY_SCHEMA = {
       ...LOBBY_BROWSE_REPLY_SCHEMA.properties.lobbies,
       items: {
         ...browseRow,
-        required: withoutEngine(browseRow.required),
+        required: ['name', 'joinToken', 'admission', 'allowUnlisted', 'joinable', 'seats', 'play', 'room'],
         properties: { ...browseRow.properties, ...PLAY_FACT_PROPERTIES },
       },
     },
@@ -51,7 +49,7 @@ const PLAY_WELCOME_SCHEMA = {
     ...WELCOME_SCHEMA.properties,
     lobby: {
       ...welcomeLobby,
-      required: withoutEngine(welcomeLobby.required),
+      required: ['id', 'name', 'admission', 'allowUnlisted', 'phase', 'play', 'room'],
       properties: { ...welcomeLobby.properties, play: PLAY_FACT_PROPERTIES.play, room: PLAY_FACT_PROPERTIES.room },
     },
     identity: { $ref: '#/$defs/identityChallenge' },

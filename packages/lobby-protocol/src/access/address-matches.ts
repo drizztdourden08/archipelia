@@ -22,7 +22,7 @@ const addressMatches = (address: number[], entry: string): boolean => {
   const [base = '', prefixText, extra] = entry.split('/');
   if (extra !== undefined) return false;
   const range = parseAddress(base);
-  if (range === null || range.length !== address.length) return false;
+  if (range?.length !== address.length) return false;
   const prefix = prefixOf(prefixText, range.length * 8);
   return prefix !== null && sameBits(address, range, prefix);
 };

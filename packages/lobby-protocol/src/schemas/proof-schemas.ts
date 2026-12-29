@@ -1,49 +1,66 @@
 /* @layer protocol @kind data */
 import { BUILD_DEADLINE_MS_MAX, BUILD_METHODS, BUILD_RANGES_MAX } from '../protocol/proof.constants';
-import { playMessageSchema } from './play-message-schema';
+import { SCHEMA_DRAFT } from './draft.constants';
+import { PLAY_SCHEMA_DEFS } from './play-schema-defs';
 
-const byMethod = (method: string, extra: Record<string, unknown>, required: string[]) => ({
+const IDENTITY_PROOF_SCHEMA = {
+  $schema: SCHEMA_DRAFT,
+  $id: 'archipelia-lobby/2/identity.proof',
+  $defs: PLAY_SCHEMA_DEFS,
   type: 'object',
-  required: ['method', ...required],
-  properties: { method: { const: method }, ...extra },
-});
-
-const IDENTITY_PROOF_SCHEMA = playMessageSchema(
-  'identity.proof',
-  { seq: { $ref: '#/$defs/seq' }, signature: { $ref: '#/$defs/signature' } },
-  ['signature'],
-);
+  required: ['type', 'signature'],
+  properties: {
+    type: { const: 'identity.proof' },
+    seq: { $ref: '#/$defs/seq' },
+    signature: { $ref: '#/$defs/signature' },
+  },
+};
 
 const BUILD_CHALLENGE_SCHEMA = {
-  ...playMessageSchema(
-    'build.challenge',
-    {
-      id: { $ref: '#/$defs/text64' },
-      method: { enum: BUILD_METHODS },
-      nonce: { $ref: '#/$defs/token' },
-      deadlineMs: { type: 'integer', minimum: 1, maximum: BUILD_DEADLINE_MS_MAX },
-    },
-    ['id', 'method', 'nonce', 'deadlineMs'],
-  ),
+  $schema: SCHEMA_DRAFT,
+  $id: 'archipelia-lobby/2/build.challenge',
+  $defs: PLAY_SCHEMA_DEFS,
+  type: 'object',
+  required: ['type', 'id', 'method', 'nonce', 'deadlineMs'],
+  properties: {
+    type: { const: 'build.challenge' },
+    id: { $ref: '#/$defs/text64' },
+    method: { enum: BUILD_METHODS },
+    nonce: { $ref: '#/$defs/token' },
+    deadlineMs: { type: 'integer', minimum: 1, maximum: BUILD_DEADLINE_MS_MAX },
+  },
   oneOf: [
-    byMethod(
-      'ranges',
-      { ranges: { type: 'array', minItems: 1, maxItems: BUILD_RANGES_MAX, items: { $ref: '#/$defs/buildRange' } } },
-      ['ranges'],
-    ),
-    byMethod('android-key', {}, []),
+    {
+      type: 'object',
+      required: ['method', 'ranges'],
+      properties: {
+        method: { const: 'ranges' },
+        ranges: { type: 'array', minItems: 1, maxItems: BUILD_RANGES_MAX, items: { $ref: '#/$defs/buildRange' } },
+      },
+    },
+    { type: 'object', required: ['method'], properties: { method: { const: 'android-key' } } },
   ],
 };
 
 const BUILD_ANSWER_SCHEMA = {
-  ...playMessageSchema(
-    'build.answer',
-    { seq: { $ref: '#/$defs/seq' }, re: { $ref: '#/$defs/text64' }, method: { enum: BUILD_METHODS } },
-    ['re', 'method'],
-  ),
+  $schema: SCHEMA_DRAFT,
+  $id: 'archipelia-lobby/2/build.answer',
+  $defs: PLAY_SCHEMA_DEFS,
+  type: 'object',
+  required: ['type', 're', 'method'],
+  properties: {
+    type: { const: 'build.answer' },
+    seq: { $ref: '#/$defs/seq' },
+    re: { $ref: '#/$defs/text64' },
+    method: { enum: BUILD_METHODS },
+  },
   oneOf: [
-    byMethod('ranges', { hash: { $ref: '#/$defs/sha256' } }, ['hash']),
-    byMethod('android-key', { chain: { $ref: '#/$defs/certChain' } }, ['chain']),
+    { type: 'object', required: ['method', 'hash'], properties: { method: { const: 'ranges' }, hash: { $ref: '#/$defs/sha256' } } },
+    {
+      type: 'object',
+      required: ['method', 'chain'],
+      properties: { method: { const: 'android-key' }, chain: { $ref: '#/$defs/certChain' } },
+    },
   ],
 };
 

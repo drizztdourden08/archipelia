@@ -12,7 +12,7 @@ import {
 } from '../protocol/play.constants';
 import { GAME_ID_PATTERN, PRINTABLE_PATTERN } from './patterns.constants';
 
-const printable = (maxLength: number) => ({ type: 'string', minLength: 1, maxLength, pattern: PRINTABLE_PATTERN });
+const factName = { type: 'string', minLength: 1, maxLength: SETUP_FACT_NAME_MAX, pattern: PRINTABLE_PATTERN };
 
 const sealedProperties = {
   sha256: { $ref: '#/$defs/sha256' },
@@ -33,7 +33,7 @@ const SETUP_DEFS = {
     required: ['id', 'version'],
     properties: { id: { $ref: '#/$defs/gameId' }, version: { $ref: '#/$defs/text64' } },
   },
-  buildCode: printable(BUILD_CODE_MAX),
+  buildCode: { type: 'string', minLength: 1, maxLength: BUILD_CODE_MAX, pattern: PRINTABLE_PATTERN },
   lobbyPlay: { enum: LOBBY_PLAYS },
   lobbyRoom: { enum: LOBBY_ROOMS },
   lobbyKind: {
@@ -45,13 +45,16 @@ const SETUP_DEFS = {
   setupFact: {
     type: 'object',
     required: ['name', 'value'],
-    properties: { name: printable(SETUP_FACT_NAME_MAX), value: printable(SETUP_FACT_VALUE_MAX) },
+    properties: {
+      name: factName,
+      value: { type: 'string', minLength: 1, maxLength: SETUP_FACT_VALUE_MAX, pattern: PRINTABLE_PATTERN },
+    },
   },
   setupOption: {
     type: 'object',
     required: ['name', 'value'],
     properties: {
-      name: printable(SETUP_FACT_NAME_MAX),
+      name: factName,
       value: {
         type: ['boolean', 'number', 'string', 'array'],
         maxLength: SETUP_OPTION_TEXT_MAX,

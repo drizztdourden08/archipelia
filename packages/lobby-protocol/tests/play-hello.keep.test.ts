@@ -2,15 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import type { Hello, PlayHello } from '../src';
 import { checkHello, checkPlayHello, decodeMessage, lobbyKindFailure, needsPlayProtocolFailure, validateMessage } from '../src';
-import { loadScenario } from '../src/testing';
-import { resolvePlaceholders } from '../src/testing/scenario/resolve-placeholders';
-import { sampleOf } from '../src/testing/scenario/sample-of';
-
-const versionOneHello = (): Record<string, unknown> => {
-  const line = loadScenario('open-join').lines.find((candidate) => candidate.dir === 'c2s');
-  if (line?.dir !== 'c2s' || !('msg' in line)) throw new Error('no hello');
-  return resolvePlaceholders(line.msg, sampleOf) as Record<string, unknown>;
-};
+import { sampleHello } from '../src/testing/scenario/sample-hello';
 
 const raceHello = (change: Partial<PlayHello> = {}): PlayHello => ({
   type: 'hello',
@@ -29,19 +21,19 @@ const raceLobby = { play: 'race', room: 'self', game: { id: 'relic-of-the-past',
 
 describe('protocol 2 beside protocol 1', { tags: ['critical'] }, () => {
   test('a version 1 hello still validates and decodes as version 1', () => {
-    const hello = versionOneHello();
+    const hello = sampleHello();
     expect(validateMessage('c2s', hello)).toEqual([]);
     expect(decodeMessage(JSON.stringify(hello), { direction: 'c2s', maxBytes: 65536 }).ok).toBe(true);
   });
 
   test('a version 1 hello without the archipelago field is still refused', () => {
-    const hello = versionOneHello();
+    const hello = sampleHello();
     Reflect.deleteProperty(hello, 'archipelago');
     expect(validateMessage('c2s', hello)[0]?.path).toBe('archipelago');
   });
 
   test('the version 1 check still asks for the slots.yaml capability', () => {
-    const hello = { ...(versionOneHello() as Hello), capabilities: [] };
+    const hello = { ...(sampleHello() as Hello), capabilities: [] };
     expect(checkHello(hello)?.field).toBe('capabilities');
   });
 
