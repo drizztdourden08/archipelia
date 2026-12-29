@@ -18,7 +18,8 @@ const fitSetup = (world: ArchipeliaWorld, kind: LobbyKind, setup: LobbySetup): S
   if (!offer) return refused(`${world.game.name} has no ${kind.play} on a ${kind.room} room.`);
   const extras = setupExtrasProblem(world, setup);
   if (extras) return refused(extras);
-  const options = filledOptions(offer, setup.options);
+  const fromDeclaration = world.apworld === undefined;
+  const options = filledOptions(fromDeclaration ? (offer.options ?? []) : offer.options, setup.options, fromDeclaration);
   if (!options.ok) return refused(options.problem);
   const picked = raceFormPick(offer, kind, setup.form);
   if (!picked.ok) return refused(picked.problem);

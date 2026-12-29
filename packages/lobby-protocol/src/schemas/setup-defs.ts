@@ -10,6 +10,7 @@ import {
   SETUP_FACTS_MAX,
   SETUP_OPTION_TEXT_MAX,
   SETUP_OPTIONS_MAX,
+  SETUP_SEED_MAX,
 } from '../protocol/play.constants';
 import { GAME_ID_PATTERN, PRINTABLE_PATTERN } from './patterns.constants';
 
@@ -26,6 +27,7 @@ const setupProperties = {
   options: { type: 'array', maxItems: SETUP_OPTIONS_MAX, items: { $ref: '#/$defs/setupOption' } },
   facts: { type: 'array', maxItems: SETUP_FACTS_MAX, items: { $ref: '#/$defs/setupFact' } },
   form: { $ref: '#/$defs/raceForm' },
+  seed: { type: 'string', maxLength: SETUP_SEED_MAX },
 };
 
 const SETUP_DEFS = {

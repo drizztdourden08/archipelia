@@ -8,54 +8,6 @@
       "rooms": ["self", "archipelago"],
       "forms": ["own-copy", "shared"],
       "finish": { "label": "Goal reached", "description": "First draft: the race ends when the racer completes the goal of the seed." },
-      "options": [
-        {
-          "name": "seed",
-          "label": "Seed",
-          "description": "First draft: the same seed for every racer. Empty draws one at random.",
-          "kind": "text",
-          "maxLength": 20,
-          "default": ""
-        },
-        {
-          "name": "goal",
-          "label": "Goal",
-          "kind": "choice",
-          "choices": [
-            { "value": "ganon", "label": "Defeat Ganon" },
-            { "value": "crystals", "label": "Crystals" },
-            { "value": "bosses", "label": "All bosses" },
-            { "value": "pedestal", "label": "Master Sword pedestal" },
-            { "value": "ganon_pedestal", "label": "Pedestal, then Ganon" },
-            { "value": "triforce_hunt", "label": "Triforce hunt" }
-          ],
-          "default": "ganon"
-        },
-        {
-          "name": "mode",
-          "label": "World state",
-          "kind": "choice",
-          "choices": [
-            { "value": "standard", "label": "Standard" },
-            { "value": "open", "label": "Open" },
-            { "value": "inverted", "label": "Inverted" }
-          ],
-          "default": "open"
-        },
-        {
-          "name": "glitches_required",
-          "label": "Logic",
-          "kind": "choice",
-          "choices": [
-            { "value": "no_glitches", "label": "No glitches" },
-            { "value": "minor_glitches", "label": "Minor glitches" },
-            { "value": "overworld_glitches", "label": "Overworld glitches" },
-            { "value": "hybrid_major_glitches", "label": "Hybrid major glitches" },
-            { "value": "no_logic", "label": "No logic" }
-          ],
-          "default": "no_glitches"
-        }
-      ],
       "reports": [
         { "index": 0, "label": "Checks", "kind": "count" },
         { "index": 1, "label": "Bosses", "kind": "count", "max": 13 }
@@ -63,5 +15,6 @@
     }
   ],
   "facts": [{ "name": "rom", "label": "Base ROM hash", "description": "First draft: the hash of the base ROM the racer plays on." }],
-  "archipelago": { "game": "Relic of the Past", "seedOption": "seed" }
+  "archipelago": { "game": "Relic of the Past" },
+  "apworld": { "folder": "relic_of_the_past", "version": "0.5.0" }
 }

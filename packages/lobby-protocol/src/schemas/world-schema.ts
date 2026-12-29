@@ -30,6 +30,7 @@ const ARCHIPELIA_WORLD_SCHEMA = {
     plays: { type: 'array', minItems: 1, maxItems: WORLD_PLAYS_MAX, items: { $ref: '#/$defs/playOffer' } },
     facts: { type: 'array', maxItems: SETUP_FACTS_MAX, items: { $ref: '#/$defs/factDeclaration' } },
     archipelago: { $ref: '#/$defs/archipelagoPart' },
+    apworld: { $ref: '#/$defs/apworldRef' },
     data: { $ref: '#/$defs/worldData' },
     builds: { $ref: '#/$defs/buildListRef' },
   },

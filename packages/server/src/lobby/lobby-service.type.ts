@@ -56,6 +56,7 @@ type LobbyServiceDeps = {
   activeEngine: () => Promise<SessionEngine | undefined>;
   installedGames?: () => Promise<string[] | undefined>;
   worlds?: () => Promise<unknown[]>;
+  apworldFile?: (folder: string, file: string) => Promise<Uint8Array | null>;
   serverVersion: string;
   publicHost?: string;
   log: (message: string) => void;

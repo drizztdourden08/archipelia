@@ -85,6 +85,7 @@ export type {
   SharedSetup,
 } from './setup.type';
 export type {
+  ApworldRef,
   ArchipelagoPart,
   ArchipeliaWorld,
   ChoiceOption,

@@ -5,7 +5,7 @@ import type { SchemaProblem } from '../validate/validate.type';
 import { duplicatesOf } from './duplicates-of';
 import { optionValueProblem } from './option-value-problem';
 
-const optionProblems = ({ options }: PlayOffer, path: string): SchemaProblem[] => [
+const optionProblems = ({ options = [] }: PlayOffer, path: string): SchemaProblem[] => [
   ...duplicatesOf(options.map((option) => option.name)).map((name) => ({ path: `${path}/options`, message: `the option ${name} is declared twice` })),
   ...options.flatMap((option, index) => {
     const problem = optionValueProblem(option, option.default);

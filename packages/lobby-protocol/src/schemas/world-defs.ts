@@ -10,7 +10,7 @@ import {
 } from '../protocol/play.constants';
 import { BUILD_PLATFORMS } from '../protocol/proof.constants';
 import { WORLD_NUMBER_LIMIT } from '../protocol/world.constants';
-import { PRINTABLE_PATTERN } from './patterns.constants';
+import { MODULE_PATTERN, PRINTABLE_PATTERN } from './patterns.constants';
 import { WORLD_OPTION_DEFS } from './world-option-defs';
 
 const label = { $ref: '#/$defs/worldLabel' };
@@ -32,7 +32,7 @@ const WORLD_DEFS = {
   raceFinish: { type: 'object', required: ['label'], properties: { label, description } },
   playOffer: {
     type: 'object',
-    required: ['play', 'rooms', 'options', 'reports'],
+    required: ['play', 'rooms', 'reports'],
     properties: {
       play: { $ref: '#/$defs/lobbyPlay' },
       rooms: { type: 'array', minItems: 1, maxItems: LOBBY_ROOMS.length, items: { $ref: '#/$defs/lobbyRoom' } },
@@ -50,7 +50,12 @@ const WORLD_DEFS = {
   archipelagoPart: {
     type: 'object',
     required: ['game'],
-    properties: { game: { $ref: '#/$defs/text256' }, seedOption: { $ref: '#/$defs/optionName' } },
+    properties: { game: { $ref: '#/$defs/text256' } },
+  },
+  apworldRef: {
+    type: 'object',
+    required: ['folder', 'version'],
+    properties: { folder: { type: 'string', pattern: MODULE_PATTERN }, version: { $ref: '#/$defs/text64' } },
   },
   worldData: {
     type: 'object',

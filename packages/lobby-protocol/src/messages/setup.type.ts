@@ -17,6 +17,7 @@ type LobbySetup = {
   options: SetupOption[];
   facts: SetupFact[];
   form?: RaceForm;
+  seed?: string;
   data?: SealedData;
 };
 

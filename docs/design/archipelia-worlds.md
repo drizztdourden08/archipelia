@@ -20,11 +20,12 @@ The file has these parts.
   game version the declaration was written for.
 - `protocol`: the lobby protocol versions and capabilities the game speaks.
 - `plays`: one entry per play the game supports. Each names the play (`together` or `race`),
-  the rooms it runs on (`self`, `archipelago`, `game`), its options and its report fields. A race
-  entry that runs on `archipelago` names the race forms it supports and what finishing means.
+  the rooms it runs on (`self`, `archipelago`, `game`) and its report fields. A race entry that
+  runs on `archipelago` names the race forms it supports and what finishing means. A world with no
+  apworld may also list its options here.
 - `facts`: the facts a setup must carry, such as a ROM hash. Name and label only.
-- `archipelago`: present when a play runs on an Archipelago room. It names the apworld's game and,
-  when one exists, the option that carries the seed.
+- `archipelago`: present when a play runs on an Archipelago room. It names the apworld's game.
+- `apworld`: the folder and version of the game's apworld. A world that names one lists no options.
 - `data` and `builds`: the sealed setup block the game may send, and where its list of official
   builds lives. Both are optional.
 
@@ -37,21 +38,37 @@ says which of the progress numbers of a `race.report` it labels, so it stays bel
 
 The schema is `ARCHIPELIA_WORLD_SCHEMA` in `@drizztdourden08/archipelia-lobby-protocol`.
 `checkWorld` runs the schema, then the rules a schema cannot say: option names are unique, every
-default is allowed, report indexes are unique, forms appear only on a race on `archipelago`, and
-the seed option exists and is a text.
+default is allowed, report indexes are unique, forms appear only on a race on `archipelago`, and a
+world that names its apworld lists no options.
+
+## Options from the apworld
+
+The options change with each world version, so nobody lists them by hand. The server reads
+`data/options.json` from the installed apworld, either `custom_worlds/<folder>.apworld` or the
+unpacked `worlds/<folder>` folder of the active engine. It reads it only when the `world_version`
+of `archipelago.json` equals the version the world names.
+
+Each row gives a key, a type, a default and, for a choice or a range, what it allows. The types are
+`toggle`, `choice`, `range` and `text`. Any other type, such as the `dict` the app writes itself,
+is left out. `apworldOptions` and `withApworldOptions` in the protocol package turn the file into
+the options of the race plays.
 
 ## A setup checked against its world
 
 When a game sends `lobby.open`, the server looks up the world of `setup.game.id`.
 
 - With a world installed, the play and room must be one of its plays. Every option the setup
-  sends must be declared and hold an allowed value. Every option it leaves out is filled with its
-  default. The race form is checked the same way and defaults to the first form the world lists.
-  A refused setup answers `setup-refused` with the reason.
+  sends must be declared and hold an allowed value. The race form is checked the same way and
+  defaults to the first form the world lists. A refused setup answers `setup-refused` with the
+  reason.
+- Options listed in the declaration are filled with their defaults when left out. Options from an
+  apworld are not: a setup carries at most 64, and Archipelago applies its own defaults.
+- When the named apworld is not installed, a race on `archipelago` is refused. A `self` race keeps
+  the options as sent.
 - With no world installed, the setup is kept as it was sent, as before this item. A race on
   `archipelago` is the exception: it needs the world to build the player file, so it is refused.
 
-The filled setup is what the lobby stores and what `lobby.setup` gives every member. `fitSetup`
+The checked setup is what the lobby stores and what `lobby.setup` gives every member. `fitSetup`
 is in the protocol package, so a client can draw and check the same options before it opens.
 
 ## Racing on Archipelago
@@ -64,9 +81,9 @@ A race lobby with room `archipelago` reads its form from `setup.form`.
 - `shared`: one Archipelago room with one slot per racer, all built from the same player file.
   The racers race in the same multiworld.
 
-The player file is built from the filled options: the slot name, the apworld game and the
-options under the game's name. The seed option, when the world names one, is not written to the
-file. Its value is the seed of the run, and an empty value means a random seed. An own copy
+The player file is built from the setup's options: the slot name, the apworld game and the
+options under the game's name. The seed is a setting of the race, `setup.seed`, not an option of
+the world. It is the seed of the run, and an empty or missing value means a random seed. An own copy
 always generates without Archipelago's race mode, because race mode draws from a secure random
 source and the copies would differ.
 
@@ -83,10 +100,10 @@ join is not offered on an Archipelago race, since a late racer would have no roo
 
 ## Relic of the Past, the first world
 
-`packages/lobby-protocol/fixtures/worlds/relic-of-the-past.world.json` is a first draft, written
-from the RotP notes and its apworld options, not by the RotP lead. It offers a race on `self` and
-on `archipelago` in both forms, with the options seed, goal, mode and glitches. The RotP lead owns
-the real one.
+`packages/lobby-protocol/fixtures/worlds/relic-of-the-past.world.json` is a first draft. It offers
+a race on `self` and on `archipelago` in both forms and names the apworld `relic_of_the_past`
+`0.5.0`. `relic-of-the-past.options.json` beside it is a small sample of that apworld's options for
+the tests. The RotP lead owns the real declaration.
 
 ## Out of scope here
 

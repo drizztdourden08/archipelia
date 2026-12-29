@@ -9,11 +9,16 @@ import { gameOpens } from './open-kit';
 import { connect, helloOf } from './race-kit';
 import { engine, startService } from './security-kit';
 
-const WORLD_FILE = createRequire(import.meta.url).resolve('@drizztdourden08/archipelia-lobby-protocol/fixtures/worlds/relic-of-the-past.world.json');
+const fixtureOf = (name: string) =>
+  readFileSync(createRequire(import.meta.url).resolve(`@drizztdourden08/archipelia-lobby-protocol/fixtures/worlds/relic-of-the-past.${name}.json`), 'utf8');
 
-const archipelagoRace = (form: RaceForm, options: SetupOption[] = []): LobbyOpen => {
+const apworld: Record<string, string> = { 'archipelago.json': JSON.stringify({ world_version: '0.5.0' }), 'data/options.json': fixtureOf('options') };
+
+const apworldFile = (_folder: string, file: string) => Promise.resolve(Buffer.from(apworld[file] ?? '', 'utf8'));
+
+const archipelagoRace = (form: RaceForm, options: SetupOption[] = [], seed = ''): LobbyOpen => {
   const open = gameOpens({ play: 'race', room: 'archipelago' });
-  return { ...open, setup: { ...open.setup, form, options, facts: [{ name: 'rom', value: 'a'.repeat(64) }] } };
+  return { ...open, setup: { ...open.setup, form, seed, options, facts: [{ name: 'rom', value: 'a'.repeat(64) }] } };
 };
 
 const setPlayers = ({ players }: SessionTemplate) => players.flatMap((player: SessionPlayer) => (player.kind === 'set' ? [player] : []));
@@ -28,8 +33,8 @@ const startRig = async () => {
       output: { zip: 'AP_race.zip', files: [], generateLog: '' }, endpoint: { host: '127.0.0.1', port: 38280 + templates.length },
     });
   };
-  const worlds = () => Promise.resolve([JSON.parse(readFileSync(WORLD_FILE, 'utf8')) as unknown]);
-  const kit = await startService({ run, deps: { activeEngine: () => Promise.resolve(engine), worlds } });
+  const worlds = () => Promise.resolve([JSON.parse(fixtureOf('world')) as unknown]);
+  const kit = await startService({ run, deps: { activeEngine: () => Promise.resolve(engine), worlds, apworldFile } });
   await kit.service.access.set({ mode: 'anybody' });
   return { kit, templates };
 };
@@ -58,7 +63,7 @@ const raceWithTwo = async (open: LobbyOpen) => {
 
 describe('I-265 an Archipelago race hosts its rooms from the world', { tags: ['critical'] }, () => {
   test('own copy runs one room per racer, same seed, one Racer slot each', async () => {
-    const { templates, started, stop } = await raceWithTwo(archipelagoRace('own-copy', [{ name: 'seed', value: '4242' }]));
+    const { templates, started, stop } = await raceWithTwo(archipelagoRace('own-copy', [], '4242'));
     expect(templates.map((template) => setPlayers(template).map((player) => player.name))).toEqual([['Racer'], ['Racer']]);
     expect(templates.map((template) => template.generator.seed)).toEqual([4242, 4242]);
     expect(new Set(templates.map((template) => JSON.stringify(template.players))).size).toBe(1);
@@ -66,14 +71,14 @@ describe('I-265 an Archipelago race hosts its rooms from the world', { tags: ['c
     await stop();
   });
 
-  test('shared runs one room with a slot for each racer, filled from the world options', async () => {
+  test('shared runs one room with a slot for each racer, with the options sent', async () => {
     const { templates, started, stop } = await raceWithTwo(archipelagoRace('shared', [{ name: 'goal', value: 'crystals' }]));
     expect(templates).toHaveLength(1);
     const players = templates[0] ? setPlayers(templates[0]) : [];
     expect(players.map((player) => [player.name, player.game])).toEqual([['Host', 'Relic of the Past'], ['Guest', 'Relic of the Past']]);
     const source = players[0]?.source;
     const yaml: unknown = source?.kind === 'yaml' ? JSON.parse(source.yaml) : null;
-    expect(yaml).toEqual({ name: 'Host', game: 'Relic of the Past', 'Relic of the Past': { goal: 'crystals', mode: 'open', glitches_required: 'no_glitches' } });
+    expect(yaml).toEqual({ name: 'Host', game: 'Relic of the Past', 'Relic of the Past': { goal: 'crystals' } });
     expect(started.map((message) => [message.room.port, message.slots[0]?.name])).toEqual([[38281, 'Host'], [38281, 'Guest']]);
     await stop();
   });

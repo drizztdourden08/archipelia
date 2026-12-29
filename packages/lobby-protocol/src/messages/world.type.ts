@@ -27,13 +27,15 @@ type RaceFinish = { label: string; description?: string };
 type PlayOffer = {
   play: LobbyPlay;
   rooms: LobbyRoom[];
-  options: OptionDefinition[];
+  options?: OptionDefinition[];
   reports: ReportField[];
   forms?: RaceForm[];
   finish?: RaceFinish;
 };
 
-type ArchipelagoPart = { game: string; seedOption?: string };
+type ArchipelagoPart = { game: string };
+
+type ApworldRef = { folder: string; version: string };
 
 type ArchipeliaWorld = {
   format: number;
@@ -42,11 +44,13 @@ type ArchipeliaWorld = {
   plays: PlayOffer[];
   facts: FactDeclaration[];
   archipelago?: ArchipelagoPart;
+  apworld?: ApworldRef;
   data?: { label: string; maxBytes: number };
   builds?: BuildListRef;
 };
 
 export type {
+  ApworldRef,
   ArchipelagoPart,
   ArchipeliaWorld,
   ChoiceOption,

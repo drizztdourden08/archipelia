@@ -2,16 +2,19 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import type { ArchipeliaWorld, LobbySetup, SetupOption } from '../src';
-import { checkWorld, fitSetup } from '../src';
+import { apworldOptions, checkWorld, fitSetup, withApworldOptions } from '../src';
 
-const rawWorld = (): Record<string, unknown> =>
-  JSON.parse(readFileSync(new URL('../fixtures/worlds/relic-of-the-past.world.json', import.meta.url), 'utf8')) as Record<string, unknown>;
+const fixture = (name: string): unknown => JSON.parse(readFileSync(new URL(`../fixtures/worlds/relic-of-the-past.${name}.json`, import.meta.url), 'utf8'));
+
+const rawWorld = (): Record<string, unknown> => fixture('world') as Record<string, unknown>;
 
 const relic = (): ArchipeliaWorld => {
   const checked = checkWorld(rawWorld());
   if (!checked.ok) throw new Error(JSON.stringify(checked.problems));
   return checked.world;
 };
+
+const resolved = (): ArchipeliaWorld => withApworldOptions(relic(), apworldOptions(fixture('options')) ?? []);
 
 const setupOf = (options: SetupOption[], extra: Partial<LobbySetup> = {}): LobbySetup => ({
   game: { id: 'relic-of-the-past', version: '0.22.0' },
@@ -30,9 +33,23 @@ describe('an Archipelia world declaration', { tags: ['critical'] }, () => {
 
   test('a declaration with a default it does not offer is refused', () => {
     const world = relic();
+    delete world.apworld;
     const [offer] = world.plays;
     const bad = { ...world, plays: [{ ...offer, options: [{ name: 'goal', label: 'Goal', kind: 'choice', choices: [{ value: 'ganon', label: 'Ganon' }], default: 'moon' }] }] };
     expect(checkWorld(bad)).toMatchObject({ ok: false, problems: [{ path: '/plays/0/options/0/default' }] });
+  });
+
+  test('a world that names its apworld and lists options is refused', () => {
+    expect(checkWorld(resolved())).toMatchObject({ ok: false, problems: [{ path: '/plays/0/options' }] });
+  });
+
+  test('the options of the apworld carry their types and defaults, and the dict is left out', () => {
+    expect(apworldOptions(fixture('options'))?.map(({ name, kind, default: value }) => [name, kind, value])).toEqual([
+      ['goal', 'choice', 'ganon'],
+      ['mode', 'choice', 'open'],
+      ['include_npc_checks', 'toggle', true],
+      ['crystals_needed_for_gt', 'range', 7],
+    ]);
   });
 
   test('a declaration of the wrong format or with no plays fails the schema', () => {
@@ -42,25 +59,15 @@ describe('an Archipelia world declaration', { tags: ['critical'] }, () => {
 });
 
 describe('a race setup checked against its world', { tags: ['critical'] }, () => {
-  test('missing options are filled with their defaults and the form defaults to the first one', () => {
-    const fit = fitSetup(relic(), archipelagoRace, setupOf([{ name: 'goal', value: 'crystals' }]));
-    expect(fit).toEqual({
-      ok: true,
-      setup: setupOf(
-        [
-          { name: 'seed', value: '' },
-          { name: 'goal', value: 'crystals' },
-          { name: 'mode', value: 'open' },
-          { name: 'glitches_required', value: 'no_glitches' },
-        ],
-        { form: 'own-copy' },
-      ),
-    });
+  test('only the sent options are kept, the seed stays a race setting and the form defaults to the first one', () => {
+    const sent = [{ name: 'goal', value: 'crystals' }];
+    const fit = fitSetup(resolved(), archipelagoRace, setupOf(sent, { seed: '4242' }));
+    expect(fit).toEqual({ ok: true, setup: setupOf(sent, { seed: '4242', form: 'own-copy' }) });
   });
 
   test('an option the world does not declare, or a value it does not offer, is refused', () => {
-    const unknown = fitSetup(relic(), archipelagoRace, setupOf([{ name: 'speed', value: 'fast' }]));
-    const offLimits = fitSetup(relic(), archipelagoRace, setupOf([{ name: 'mode', value: 'sideways' }]));
+    const unknown = fitSetup(resolved(), archipelagoRace, setupOf([{ name: 'speed', value: 'fast' }]));
+    const offLimits = fitSetup(resolved(), archipelagoRace, setupOf([{ name: 'mode', value: 'sideways' }]));
     expect([unknown, offLimits].map((fit) => (fit.ok ? 'kept' : fit.failure.code))).toEqual(['setup-refused', 'setup-refused']);
   });
 

@@ -16,6 +16,7 @@ type LobbySetupRecord = {
   options: { name: string; value: boolean | number | string | string[] }[];
   facts: { name: string; value: string }[];
   form?: LobbyRaceForm;
+  seed?: string;
   data?: { sha256: string; size: number };
 };
 

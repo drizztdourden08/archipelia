@@ -19,7 +19,7 @@ const recipeOf = async (ctx: LobbyContext, { engine, setup }: Lobby & { setup: L
   if (!archipelago) throw new Error(`the Archipelia world of ${setup.game.id} is not installed on this server`);
   const runtime = engine ? await ctx.deps.runner.runtimeFor(engine) : undefined;
   if (!runtime) throw new Error(`Archipelago ${engine?.ap ?? ''} is not installed on this server`);
-  return { archipelago, runtime, seed: raceSeed(setup, archipelago.seedOption, Math.random) };
+  return { archipelago, runtime, seed: raceSeed(setup, Math.random) };
 };
 
 const beginCountdown = async (ctx: LobbyContext, lobbyId: string): Promise<void> => {

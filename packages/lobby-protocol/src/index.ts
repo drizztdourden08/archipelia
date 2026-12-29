@@ -165,6 +165,8 @@ export { DEFAULT_RACE_FORM, WORLD_FILE, WORLD_FORMAT } from './protocol/world.co
 export { ARCHIPELIA_WORLD_SCHEMA } from './schemas/world-schema';
 export { checkWorld } from './world/check-world';
 export { fitSetup } from './world/fit-setup';
+export { apworldOptions } from './world/apworld-options';
+export { withApworldOptions } from './world/with-apworld-options';
 export type { SetupFit, WorldCheck } from './world/world.type';
 export type { Schema, SchemaProblem } from './validate/validate.type';
 export { checkClientVersion } from './version/check-client-version';

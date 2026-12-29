@@ -7,4 +7,8 @@ const NO_WORLD: Failure = {
   message: 'A race on an Archipelago room needs the Archipelia world of this game installed on the server.',
 };
 
-export { NO_WORLD };
+const APWORLD_MANIFEST = 'archipelago.json';
+
+const APWORLD_OPTIONS = 'data/options.json';
+
+export { APWORLD_MANIFEST, APWORLD_OPTIONS, NO_WORLD };

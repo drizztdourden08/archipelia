@@ -24,6 +24,7 @@ const SETUP_FACT_VALUE_MAX = 256;
 const SETUP_OPTIONS_MAX = 64;
 const SETUP_OPTION_TEXT_MAX = 256;
 const SETUP_DATA_MAX_BYTES = 262144;
+const SETUP_SEED_MAX = 20;
 
 const RACE_REPORT_KINDS = ['ready', 'started', 'progress', 'paused', 'finished', 'forfeit'] as const;
 const RACER_STATES = ['waiting', 'ready', 'running', 'paused', 'finished', 'forfeit', 'removed'] as const;
@@ -94,5 +95,6 @@ export {
   SETUP_FACTS_MAX,
   SETUP_OPTION_TEXT_MAX,
   SETUP_OPTIONS_MAX,
+  SETUP_SEED_MAX,
   STANDINGS_VISIBILITY,
 };
