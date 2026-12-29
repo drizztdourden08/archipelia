@@ -2,6 +2,7 @@
 import type { Lobby, LobbyMember } from '@archipelia/model';
 import type { MemberFile } from './member-files.type';
 import { ownWorld } from './own-world';
+import { setupFile } from './setup-file';
 
 const usedFiles = (lobby: Lobby, member: LobbyMember): MemberFile[] => {
   const files = new Map<string, MemberFile>();
@@ -10,6 +11,7 @@ const usedFiles = (lobby: Lobby, member: LobbyMember): MemberFile[] => {
     if (world) files.set(world.sha256, { sha256: world.sha256, size: world.size, kind: 'world' });
     files.set(slot.yamlSha256, { sha256: slot.yamlSha256, size: slot.yamlSize, kind: 'yaml' });
   }
+  for (const file of setupFile(lobby, member)) files.set(file.sha256, file);
   return [...files.values()];
 };
 
