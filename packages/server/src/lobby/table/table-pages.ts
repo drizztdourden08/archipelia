@@ -16,7 +16,7 @@ const tablePages = (entries: readonly EventRow[]): EventTable[] => {
     page.push(entry);
     bytes += size;
   }
-  if (page.length > 0) pages.push(page);
+  if (page.length > 0 || pages.length === 0) pages.push(page);
   return pages.map((rows, index) => ({ type: 'event.table', entries: rows, done: index === pages.length - 1 }));
 };
 
