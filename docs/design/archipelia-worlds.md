@@ -66,7 +66,9 @@ A race lobby with room `archipelago` reads its form from `setup.form`.
 
 The player file is built from the filled options: the slot name, the apworld game and the
 options under the game's name. The seed option, when the world names one, is not written to the
-file. Its value is the seed of the run, and an empty value means a random seed.
+file. Its value is the seed of the run, and an empty value means a random seed. An own copy
+always generates without Archipelago's race mode, because race mode draws from a secure random
+source and the copies would differ.
 
 The rooms are started when the host sends `race.begin`. The lobby goes to `generating`, the server
 runs each room through the existing lobby runner, and every racer gets `lobby.started` with the
@@ -76,7 +78,8 @@ fails, the lobby fails and the rooms already started are stopped.
 The standings come from the rooms. The server follows each room's log with the same tally the
 run history uses. Progress value 0 is the slot's checked locations. A goal is the finish, and the
 racer's time is the goal time less the start moment. In such a race a client sends only `ready`,
-`paused` and `forfeit` reports; `progress` and `finished` come from the room.
+`started`, `paused` and `forfeit` reports; `progress` and `finished` come from the room. A late
+join is not offered on an Archipelago race, since a late racer would have no room.
 
 ## Relic of the Past, the first world
 
