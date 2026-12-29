@@ -10,11 +10,13 @@ import { createLobbyProtocol } from './protocol/create-lobby-protocol';
 import { createSessionTracker } from './start/create-session-tracker';
 import { createLobbyBook } from './state/create-lobby-book';
 import { createQueue } from './state/create-queue';
+import { createEventTables } from './table/create-event-tables';
 import { createUploads } from './upload/create-uploads';
 
 const createLobbyService = (deps: LobbyServiceDeps) => {
   const hub = createLobbyHub(deps.serverVersion);
   const now = deps.now ?? Date.now;
+  const tables = createEventTables();
   const ctx: LobbyContext = {
     deps,
     access: createServerAccess(deps.access ?? memoryAccessStore()),
@@ -24,7 +26,9 @@ const createLobbyService = (deps: LobbyServiceDeps) => {
     queue: createQueue(),
     uploads: createUploads(() => ctx),
     live: createLiveGate(),
+    tables,
     publish: (lobby) => {
+      if (lobby.phase === 'closed') tables.forget(lobby.id);
       hub.publish(lobby);
       deps.emit(lobby);
     },

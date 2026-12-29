@@ -6,6 +6,7 @@ import type { LobbyServiceDeps } from './lobby-service.type';
 import type { Lobby } from '@archipelia/model';
 import type { createLobbyBook } from './state/create-lobby-book';
 import type { createQueue } from './state/create-queue';
+import type { EventTables } from './table/table.type';
 import type { createUploads } from './upload/create-uploads';
 
 type LobbyBook = ReturnType<typeof createLobbyBook>;
@@ -20,6 +21,7 @@ type LobbyContext = {
   publish: (lobby: Lobby) => void;
   uploads: ReturnType<typeof createUploads>;
   live: LiveGate;
+  tables: EventTables;
 };
 
 export type { LobbyContext };

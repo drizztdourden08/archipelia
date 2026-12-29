@@ -2,6 +2,7 @@
 import type { Failure } from '@drizztdourden08/archipelia-lobby-protocol';
 import { LIVE_REQUEST_TYPES } from '../live/live.constants';
 import { SEEK_REQUEST_TYPES } from '../seek/seek.constants';
+import { TABLE_REQUEST_TYPES } from '../table/table.constants';
 
 const MS_PER_SECOND = 1000;
 
@@ -16,7 +17,7 @@ const GOING_AWAY = 1001;
 
 const RACE_MESSAGE_TYPES: readonly string[] = ['race.report', 'race.begin', 'race.cancel', 'race.end', 'race.late', 'member.remove', 'time.ping', 'identity.proof'];
 
-const PLAY_MESSAGE_TYPES: readonly string[] = [...RACE_MESSAGE_TYPES, ...SEEK_REQUEST_TYPES, ...LIVE_REQUEST_TYPES];
+const PLAY_MESSAGE_TYPES: readonly string[] = [...RACE_MESSAGE_TYPES, ...SEEK_REQUEST_TYPES, ...LIVE_REQUEST_TYPES, ...TABLE_REQUEST_TYPES];
 
 const GUESSED_ACCESS: readonly Failure['code'][] = ['open-refused', 'password-wrong'];
 
