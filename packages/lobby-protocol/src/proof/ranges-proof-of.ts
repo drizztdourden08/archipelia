@@ -5,7 +5,7 @@ import type { RangesChallenge, ReadRange } from './ranges-proof.type';
 const hexOf = (digest: ArrayBuffer): string =>
   Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 
-const joinBytes = (parts: Uint8Array[]): Uint8Array => {
+const joinBytes = (parts: Uint8Array[]): Uint8Array<ArrayBuffer> => {
   const total = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
   let at = 0;
   for (const part of parts) {
@@ -17,7 +17,7 @@ const joinBytes = (parts: Uint8Array[]): Uint8Array => {
 
 const rangesProofOf = async (challenge: RangesChallenge, readRange: ReadRange): Promise<string> => {
   const encoder = new TextEncoder();
-  const parts = [encoder.encode(`${SIGNATURE_CONTEXT}\nbuild.answer\n${challenge.nonce}\n${challenge.id}\n`)];
+  const parts: Uint8Array[] = [encoder.encode(`${SIGNATURE_CONTEXT}\nbuild.answer\n${challenge.nonce}\n${challenge.id}\n`)];
   for (const range of challenge.ranges) {
     const bytes = await readRange(range);
     if (bytes.length !== range.length) throw new Error(`short read in ${range.file} at ${range.offset}`);

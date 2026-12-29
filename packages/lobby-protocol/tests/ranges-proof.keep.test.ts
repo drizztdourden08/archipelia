@@ -17,8 +17,8 @@ const challenge = {
   ],
 };
 
-const readRange = async (range: { file: string; offset: number; length: number }): Promise<Uint8Array> =>
-  (FILES[range.file] ?? new Uint8Array()).slice(range.offset, range.offset + range.length);
+const readRange = (range: { file: string; offset: number; length: number }): Promise<Uint8Array> =>
+  Promise.resolve((FILES[range.file] ?? new Uint8Array()).slice(range.offset, range.offset + range.length));
 
 describe('ranges build proof', { tags: ['critical'] }, () => {
   test('hashes the preamble, then each range header and its bytes, in order, as lowercase hex', async () => {
