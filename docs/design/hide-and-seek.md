@@ -182,7 +182,8 @@ connection drops.
 
 A frame may name a place, an opaque key of at most 64 characters. The server remembers the last
 place each member named. A frame that names a place reaches only members whose last place is
-the same. A frame without a place has no place filter. During a seek round a sender may change its place once every 2 seconds
+the same. A frame without a place has no place filter. During a seek round a sender may change its place
+once every 2 seconds
 (`PLACE_CHANGE_MIN_INTERVAL_MS`). A frame with a new place sooner than that is dropped without an
 answer. A frame with the same place as the last one is not limited by this. Together lobbies and
 the time between rounds have no such limit.
