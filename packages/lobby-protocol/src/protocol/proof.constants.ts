@@ -22,15 +22,7 @@ const ANDROID_SIGNERS_MAX = 8;
 
 const RESERVED_CAPABILITIES = {
   runLog: 'runlog.v1',
-  live: 'live.v1',
-  events: 'events.v1',
-  rounds: 'rounds.v1',
-  secretPlace: 'place.secret.v1',
-  picture: 'picture.v1',
-  seek: 'seek.v1',
 } as const;
-
-const RESERVED_PLAYS = ['seek'] as const;
 
 export {
   ANDROID_KEY_CAPABILITY,
@@ -51,6 +43,5 @@ export {
   IDENTITY_CAPABILITY,
   IDENTITY_STATES,
   RESERVED_CAPABILITIES,
-  RESERVED_PLAYS,
   SIGNATURE_CONTEXT,
 };

@@ -60,6 +60,24 @@ export type {
   TimePong,
 } from './race.type';
 export type {
+  ClaimRow,
+  FindRow,
+  HiderRow,
+  PlaceCommit,
+  PlaceFound,
+  PlaceReveal,
+  PlaceSeal,
+  PointsRow,
+  RoundBegin,
+  RoundEnd,
+  RoundResults,
+  RoundState,
+  SeekAnswer,
+  SeekFound,
+} from './seek.type';
+export type { LiveFrame, LiveSend, PictureSend, PictureShow } from './live.type';
+export type { EventAppend, EventBody, EventEntry, EventRow, EventTable, RelayMessage, RelaySend, TableKeeper, TableState } from './table.type';
+export type {
   GameRef,
   LobbySetup,
   OptionValue,
@@ -70,12 +88,15 @@ export type {
   SharedSetup,
 } from './setup.type';
 export type {
+  ApworldRef,
+  ArchipelagoPart,
   ArchipeliaWorld,
   ChoiceOption,
   FactDeclaration,
   OptionChoice,
   OptionDefinition,
   PlayOffer,
+  RaceFinish,
   RangeOption,
   ReportField,
   SetOption,

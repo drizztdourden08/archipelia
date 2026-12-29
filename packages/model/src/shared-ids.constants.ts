@@ -12,6 +12,7 @@ const DOMAIN = {
   joins: 'joins',
   tools: 'tools',
   hostTools: 'hostTools',
+  worlds: 'worlds',
 } as const;
 
 const ENGINE_JOB = 'archipelia-engine-setup';

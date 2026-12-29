@@ -7,13 +7,13 @@ import { createScenarioKit } from '@drizztdourden08/archipelia-lobby-protocol/te
 import type { Session, SessionTemplate } from '@archipelia/model';
 import type { LobbyRun } from '@archipelia/sessions';
 import { createLobbyService } from '../../src/lobby/create-lobby-service';
-import type { LobbyLink, LobbyMessage, LobbyTrust } from '../../src/lobby/lobby-service.type';
+import type { LobbyLink, LobbyMessage, LobbyServiceDeps, LobbyTrust } from '../../src/lobby/lobby-service.type';
 import { createLobbyStore } from '../../src/lobby/store/create-lobby-store';
 import { createNodeDomains } from '../../src/node';
 import { fakeTrust, testDeps } from '../../src/testing';
 import { memory } from './memory-files';
 
-type KitOptions = { trust?: LobbyTrust; run?: (template: SessionTemplate, lobby: LobbyRun) => Promise<Session>; now?: () => number };
+type KitOptions = { trust?: LobbyTrust; run?: (template: SessionTemplate, lobby: LobbyRun) => Promise<Session>; now?: () => number; deps?: Partial<LobbyServiceDeps> };
 
 const kit = createScenarioKit();
 
@@ -51,7 +51,7 @@ const startService = async (options: KitOptions = {}) => {
   const store = createLobbyStore(domains.domain('lobbies'));
   const trust = options.trust ?? fakeTrust('active');
   const deps = testDeps({ store, output: domains.domain('sessions'), root: dataDir, trust, run: options.run ?? neverRuns });
-  const service = createLobbyService({ ...deps, ...(options.now ? { now: options.now } : {}) });
+  const service = createLobbyService({ ...deps, ...options.deps, ...(options.now ? { now: options.now } : {}) });
   const stop = () => rm(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   return { service, store, dataDir, domains, stop };
 };

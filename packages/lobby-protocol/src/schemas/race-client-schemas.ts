@@ -2,12 +2,7 @@
 import { RACE_REPORT_KINDS } from '../protocol/play.constants';
 import { SCHEMA_DRAFT } from './draft.constants';
 import { PLAY_SCHEMA_DEFS } from './play-schema-defs';
-
-const SIGNED_PROPERTIES = {
-  seq: { $ref: '#/$defs/seq' },
-  counter: { $ref: '#/$defs/counter' },
-  sig: { $ref: '#/$defs/signature' },
-};
+import { SIGNED_PROPERTIES } from './signed-properties';
 
 const RACE_REPORT_SCHEMA = {
   $schema: SCHEMA_DRAFT,

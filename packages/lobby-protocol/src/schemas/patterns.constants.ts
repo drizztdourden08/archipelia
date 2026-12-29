@@ -17,6 +17,8 @@ const GAME_ID_PATTERN = '^[a-z0-9][a-z0-9._-]{1,63}$';
 
 const MODULE_PATTERN = '^[a-z_][a-z0-9_]{0,63}$';
 
+const OPTION_NAME_PATTERN = '^[a-z][a-z0-9_]{0,63}$';
+
 const PRINTABLE_PATTERN = '^[^\\u0000-\\u001f\\u007f]+$';
 
 const HTTPS_PATTERN = '^https://\\S+$';
@@ -35,6 +37,7 @@ export {
   HTTPS_PATTERN,
   LOBBY_CODE_PATTERN,
   MODULE_PATTERN,
+  OPTION_NAME_PATTERN,
   PRINTABLE_PATTERN,
   SEMVER_PATTERN,
   SHA256_PATTERN,

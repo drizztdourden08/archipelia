@@ -1,7 +1,7 @@
 /* @layer core @kind logic */
 import type { FileGet, ServerMessage } from '@drizztdourden08/archipelia-lobby-protocol';
 import { createError, DEFAULT_LIMITS } from '@drizztdourden08/archipelia-lobby-protocol';
-import type { Lobby, LobbyRoomFile } from '@archipelia/model';
+import type { Lobby, LobbyMember, LobbyRoomFile } from '@archipelia/model';
 import { zipEntries, zipEntryBytes } from '@archipelia/model/zip';
 import type { LobbyContext } from '../lobby-context.type';
 import type { MemberRef } from '../lobby-service.type';
@@ -18,11 +18,11 @@ const fileMessages = function* (bytes: Uint8Array, base: { re?: number; fileId: 
   yield { type: 'file.done', ...base, sha256 };
 };
 
-const fileOf = (lobby: Lobby | undefined, ref: MemberRef, fileId: string): LobbyRoomFile | undefined => {
-  const member = lobby?.members.find((candidate) => candidate.id === ref.memberId);
-  if (member?.admission !== 'approved') return undefined;
-  return lobby?.room?.files.find((file) => file.fileId === fileId && member.slots.some((slot) => slot.name === file.slot));
-};
+const approvedOf = (lobby: Lobby, ref: MemberRef): LobbyMember | undefined =>
+  lobby.members.find((candidate) => candidate.id === ref.memberId && candidate.admission === 'approved');
+
+const roomFileOf = (lobby: Lobby, member: LobbyMember, fileId: string): LobbyRoomFile | undefined =>
+  lobby.room?.files.find((file) => file.fileId === fileId && member.slots.some((slot) => slot.name === file.slot));
 
 const readEntry = async (ctx: LobbyContext, lobby: Lobby, file: LobbyRoomFile) => {
   const zip = lobby.room ? await ctx.deps.runner.output.readBytes(`${lobby.sessionId}/output/${lobby.room.zip}`) : null;
@@ -30,14 +30,23 @@ const readEntry = async (ctx: LobbyContext, lobby: Lobby, file: LobbyRoomFile) =
   return zip && entry ? zipEntryBytes(zip, entry) : undefined;
 };
 
+const contentOf = async (ctx: LobbyContext, lobby: Lobby, member: LobbyMember, fileId: string) => {
+  if (lobby.setup?.data?.sha256 === fileId) {
+    const bytes = await ctx.deps.store.readFile(lobby.id, fileId);
+    return bytes ? { bytes, sha256: fileId } : undefined;
+  }
+  const file = roomFileOf(lobby, member, fileId);
+  const bytes = file ? await readEntry(ctx, lobby, file) : undefined;
+  return file && bytes ? { bytes, sha256: file.sha256 } : undefined;
+};
+
 const getFile = async (ctx: LobbyContext, ref: MemberRef, message: FileGet): Promise<Iterable<ServerMessage>> => {
   const re = message.seq === undefined ? {} : { re: message.seq };
   const lobby = await ctx.book.get(ref.lobbyId);
-  const file = fileOf(lobby, ref, message.fileId);
-  const bytes = lobby && file ? await readEntry(ctx, lobby, file) : undefined;
-  if (!file || !bytes) return [createError(NO_FILE, { welcomed: true, ...re })];
-  const base = { fileId: file.fileId, ...re };
-  return fileMessages(bytes, base, file.sha256);
+  const member = lobby ? approvedOf(lobby, ref) : undefined;
+  const content = lobby && member ? await contentOf(ctx, lobby, member, message.fileId) : undefined;
+  if (!content) return [createError(NO_FILE, { welcomed: true, ...re })];
+  return fileMessages(content.bytes, { fileId: message.fileId, ...re }, content.sha256);
 };
 
 export { getFile };

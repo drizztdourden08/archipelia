@@ -3,6 +3,7 @@ import { CLOSE_CODES, createError } from '@drizztdourden08/archipelia-lobby-prot
 import type { Lobby } from '@archipelia/model';
 import type { LobbyContext } from '../lobby-context.type';
 import type { LobbyLink, LobbyMessage, MemberRef } from '../lobby-service.type';
+import { racerStarted } from '../race-rooms/racer-started';
 import { startedFor } from '../start/started-for';
 import { REPLACED, TAKEOVER_WAIT_MS } from './join.constants';
 
@@ -20,7 +21,7 @@ const greetMember = async (ctx: LobbyContext, ref: MemberRef, link: LobbyLink, o
   const lobby = await ctx.book.get(ref.lobbyId);
   if (!lobby) return;
   ctx.publish(lobby);
-  const started = await startedFor(ctx, lobby, ref.memberId);
+  const started = (await startedFor(ctx, lobby, ref.memberId)) ?? (await racerStarted(ctx, lobby, ref.memberId));
   if (started) link.send(started);
   if (roomStoppedFor(lobby, ref.memberId)) link.send({ type: 'room.status', state: 'stopped' });
 };

@@ -3,12 +3,14 @@ import {
   BUILD_CODE_MAX,
   LOBBY_PLAYS,
   LOBBY_ROOMS,
+  RACE_FORMS,
   SETUP_DATA_MAX_BYTES,
   SETUP_FACT_NAME_MAX,
   SETUP_FACT_VALUE_MAX,
   SETUP_FACTS_MAX,
   SETUP_OPTION_TEXT_MAX,
   SETUP_OPTIONS_MAX,
+  SETUP_SEED_MAX,
 } from '../protocol/play.constants';
 import { GAME_ID_PATTERN, PRINTABLE_PATTERN } from './patterns.constants';
 
@@ -24,6 +26,8 @@ const setupProperties = {
   play: { $ref: '#/$defs/lobbyPlay' },
   options: { type: 'array', maxItems: SETUP_OPTIONS_MAX, items: { $ref: '#/$defs/setupOption' } },
   facts: { type: 'array', maxItems: SETUP_FACTS_MAX, items: { $ref: '#/$defs/setupFact' } },
+  form: { $ref: '#/$defs/raceForm' },
+  seed: { type: 'string', maxLength: SETUP_SEED_MAX },
 };
 
 const SETUP_DEFS = {
@@ -36,10 +40,12 @@ const SETUP_DEFS = {
   buildCode: { type: 'string', minLength: 1, maxLength: BUILD_CODE_MAX, pattern: PRINTABLE_PATTERN },
   lobbyPlay: { enum: LOBBY_PLAYS },
   lobbyRoom: { enum: LOBBY_ROOMS },
+  raceForm: { enum: RACE_FORMS },
   lobbyKind: {
     oneOf: [
       { type: 'object', properties: { play: { const: 'together' }, room: { enum: ['archipelago', 'game'] } } },
       { type: 'object', properties: { play: { const: 'race' }, room: { $ref: '#/$defs/lobbyRoom' } } },
+      { type: 'object', properties: { play: { const: 'seek' }, room: { const: 'self' } } },
     ],
   },
   setupFact: {

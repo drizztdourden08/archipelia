@@ -4,6 +4,8 @@ import type { MemberRef } from '../lobby-service.type';
 import { isRaceRoom } from '../race/is-race-room';
 import { leaveRace } from '../race/leave-race';
 import { RACE_PHASES } from '../race/race.constants';
+import { departRound } from '../seek/depart-round';
+import { tellRound } from '../seek/tell-round';
 import { NORMAL_CLOSE, SEATED_PHASES } from './member.constants';
 import { pruneFiles } from './prune-files';
 
@@ -16,6 +18,7 @@ const leaveLobby = async (ctx: LobbyContext, ref: MemberRef) => {
     return;
   }
   const lobby = await ctx.book.commit(ref.lobbyId, (draft) => {
+    departRound(draft, ref.memberId, ctx.now(), ctx.hub.connected(ref.lobbyId));
     draft.members = draft.members.filter((member) => member.id !== ref.memberId);
     draft.worlds = draft.worlds.filter((world) => world.memberId !== ref.memberId);
   });
@@ -23,6 +26,7 @@ const leaveLobby = async (ctx: LobbyContext, ref: MemberRef) => {
   ctx.uploads.forgetMember(ref);
   await ctx.queue(`settle:${ref.lobbyId}`, async () => pruneFiles(ctx.deps.store, (await ctx.book.get(ref.lobbyId)) ?? lobby));
   ctx.publish(lobby);
+  tellRound(ctx, current, lobby);
 };
 
 export { leaveLobby };

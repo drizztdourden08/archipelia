@@ -1,9 +1,7 @@
 /* @layer protocol @kind logic */
 import { SIGNATURE_CONTEXT } from '../protocol/proof.constants';
+import { hexOf } from './hex-of';
 import type { RangesChallenge, ReadRange } from './ranges-proof.type';
-
-const hexOf = (digest: ArrayBuffer): string =>
-  Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
 
 const joinBytes = (parts: Uint8Array[]): Uint8Array<ArrayBuffer> => {
   const total = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));

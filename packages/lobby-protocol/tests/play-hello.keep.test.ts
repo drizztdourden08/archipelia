@@ -2,20 +2,11 @@
 import { describe, expect, test } from 'vitest';
 import type { Hello, PlayHello } from '../src';
 import { checkHello, checkPlayHello, decodeMessage, lobbyKindFailure, needsPlayProtocolFailure, validateMessage } from '../src';
+import { helloOf } from '../src/testing';
 import { sampleHello } from '../src/testing/scenario/sample-hello';
 
-const raceHello = (change: Partial<PlayHello> = {}): PlayHello => ({
-  type: 'hello',
-  seq: 1,
-  protocol: { name: 'archipelia-lobby', versions: [1, 2] },
-  lobby: { code: 'RACE-0001' },
-  client: { id: 'relic-of-the-past', name: 'Relic of the Past', version: '0.22.0', platform: { os: 'windows', arch: 'x64' } },
-  player: { displayName: 'Link' },
-  game: { id: 'relic-of-the-past', version: '0.22.0' },
-  buildCode: 'c44b2c1',
-  capabilities: ['race.v1'],
-  ...change,
-});
+const raceHello = (change: Partial<PlayHello> = {}): PlayHello =>
+  helloOf('', 'Link', { protocol: { name: 'archipelia-lobby', versions: [1, 2] }, lobby: { code: 'RACE-0001' }, ...change });
 
 const raceLobby = { play: 'race', room: 'self', game: { id: 'relic-of-the-past', version: '0.22.0' } } as const;
 

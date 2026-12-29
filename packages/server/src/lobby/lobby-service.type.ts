@@ -55,6 +55,8 @@ type LobbyServiceDeps = {
   forgetSecret?: (name: string) => Promise<void>;
   activeEngine: () => Promise<SessionEngine | undefined>;
   installedGames?: () => Promise<string[] | undefined>;
+  worlds?: () => Promise<unknown[]>;
+  apworldFile?: (folder: string, file: string) => Promise<Uint8Array | null>;
   serverVersion: string;
   publicHost?: string;
   log: (message: string) => void;

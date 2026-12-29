@@ -14,6 +14,13 @@ const PLAY_ERROR_RULES = {
   'build-unknown': { fatal: 'always', close: CLOSE_CODES.forbidden },
   'not-host': { fatal: 'never', close: null },
   'race-phase': { fatal: 'never', close: null },
+  'setup-refused': { fatal: 'never', close: null },
+  'round-phase': { fatal: 'never', close: null },
+  'too-soon': { fatal: 'never', close: null },
+  'reveal-mismatch': { fatal: 'never', close: null },
+  'name-taken': { fatal: 'before-welcome', close: CLOSE_CODES.forbidden },
+  'not-keeper': { fatal: 'never', close: null },
+  'table-full': { fatal: 'never', close: null },
 } satisfies Record<string, ErrorRule>;
 
 const PLAY_ERROR_CODE_LIST = Object.keys(PLAY_ERROR_RULES);

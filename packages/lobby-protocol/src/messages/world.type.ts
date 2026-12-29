@@ -1,5 +1,5 @@
 /* @layer protocol @kind types */
-import type { LobbyPlay, LobbyRoom, ReportFieldKind } from '../protocol/play.type';
+import type { LobbyPlay, LobbyRoom, RaceForm, ReportFieldKind } from '../protocol/play.type';
 import type { BuildListRef } from './proof.type';
 
 type OptionBase = { name: string; label: string; description?: string; group?: string };
@@ -22,29 +22,43 @@ type FactDeclaration = { name: string; label: string; description?: string };
 
 type ReportField = { index: number; label: string; kind: ReportFieldKind; max?: number };
 
+type RaceFinish = { label: string; description?: string };
+
 type PlayOffer = {
   play: LobbyPlay;
   rooms: LobbyRoom[];
-  options: OptionDefinition[];
+  options?: OptionDefinition[];
   reports: ReportField[];
+  forms?: RaceForm[];
+  finish?: RaceFinish;
 };
 
+type ArchipelagoPart = { game: string };
+
+type ApworldRef = { folder: string; version: string };
+
 type ArchipeliaWorld = {
+  format: number;
   game: { id: string; name: string; version: string };
   protocol: { versions: number[]; capabilities: string[] };
   plays: PlayOffer[];
   facts: FactDeclaration[];
+  archipelago?: ArchipelagoPart;
+  apworld?: ApworldRef;
   data?: { label: string; maxBytes: number };
   builds?: BuildListRef;
 };
 
 export type {
+  ApworldRef,
+  ArchipelagoPart,
   ArchipeliaWorld,
   ChoiceOption,
   FactDeclaration,
   OptionChoice,
   OptionDefinition,
   PlayOffer,
+  RaceFinish,
   RangeOption,
   ReportField,
   SetOption,
