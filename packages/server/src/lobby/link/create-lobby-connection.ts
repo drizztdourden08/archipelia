@@ -1,5 +1,5 @@
 /* @layer core @kind logic */
-import type { ClientMessage, Failure, LobbyOpen, PlayClientMessage } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { ClientMessage, Failure, PlayClientMessage } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { TransportEvent } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import { closeCodeOf, createError, decodeMessage, DEFAULT_LIMITS, encodeMessage, PRE_WELCOME_MAX_MESSAGE_BYTES, PROTOCOL_VERSION } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { LobbyLink } from '../lobby-service.type';

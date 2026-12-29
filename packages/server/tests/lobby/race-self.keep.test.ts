@@ -37,7 +37,9 @@ const keyPair = () => {
 };
 
 const startRace = async () => {
-  const kit = await startService();
+  let ahead = 0;
+  const kit = await startService({ now: () => Date.now() + ahead });
+  const advance = (ms: number) => { ahead += ms; };
   await kit.service.access.set({ mode: 'anybody' });
   const host = connect(kit);
   host.send(gameOpens({ play: 'race', room: 'self' }));
@@ -63,7 +65,7 @@ const startRace = async () => {
     guest.close();
     await kit.stop();
   };
-  return { host, guest, signed, stop };
+  return { host, guest, signed, advance, stop };
 };
 
 describe('I-264 a race on a self room', { tags: ['critical'] }, () => {
@@ -98,6 +100,25 @@ describe('I-264 a race on a self room', { tags: ['critical'] }, () => {
     expect((await guest.next('error')).code).toBe('not-host');
     guest.send({ type: 'race.report', at: 1, kind: 'ready', ready: true, counter: 9, sig: 'A'.repeat(86) });
     expect((await guest.next('error')).code).toBe('auth-failed');
+    await stop();
+  });
+});
+
+describe('I-264 the report rate limit', { tags: ['critical'] }, () => {
+  test('refuses a report that comes too fast and accepts a later one', async () => {
+    const { host, guest, signed, advance, stop } = await startRace();
+    host.send({ type: 'race.begin', seq: 2, countdownMs: 0, visibility: 'all' });
+    await phase(guest, 'running');
+    const progress = (at: number, value: number) => signed({ type: 'race.report', at, kind: 'progress', progress: { values: [value] } });
+
+    guest.send(progress(100, 1));
+    await host.next('race.standings');
+    guest.send(progress(200, 2));
+    expect((await guest.next('error')).code).toBe('race-phase');
+    advance(1000);
+    guest.send(progress(1200, 3));
+    const standings = await host.next('race.standings');
+    expect(standings.rows.find((row) => row.displayName === 'Guest')).toMatchObject({ progress: { values: [3] } });
     await stop();
   });
 });

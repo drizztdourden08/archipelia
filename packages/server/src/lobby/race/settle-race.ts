@@ -8,14 +8,14 @@ import { raceDone } from './race-done';
 import { resultsMessage } from './results-message';
 
 const settleRace = async (ctx: LobbyContext, lobbyId: string): Promise<void> => {
-  let closed = false;
+  const race = { closed: false };
   const lobby = await ctx.book.commit(lobbyId, (draft) => {
     catchUp(draft, ctx.now());
-    closed = LATE_PHASES.includes(draft.phase) && raceDone(draft);
-    if (closed) closeRace(draft, ctx.now());
+    race.closed = LATE_PHASES.includes(draft.phase) && raceDone(draft);
+    if (race.closed) closeRace(draft, ctx.now());
   });
   ctx.publish(lobby);
-  if (closed) broadcastRace(ctx, lobby, [resultsMessage(lobby)]);
+  if (race.closed) broadcastRace(ctx, lobby, [resultsMessage(lobby)]);
 };
 
 export { settleRace };

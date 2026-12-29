@@ -13,7 +13,7 @@ import { createNodeDomains } from '../../src/node';
 import { fakeTrust, testDeps } from '../../src/testing';
 import { memory } from './memory-files';
 
-type KitOptions = { trust?: LobbyTrust; run?: (template: SessionTemplate, lobby: LobbyRun) => Promise<Session> };
+type KitOptions = { trust?: LobbyTrust; run?: (template: SessionTemplate, lobby: LobbyRun) => Promise<Session>; now?: () => number };
 
 const kit = createScenarioKit();
 
@@ -50,7 +50,8 @@ const startService = async (options: KitOptions = {}) => {
   const domains = createNodeDomains(dataDir);
   const store = createLobbyStore(domains.domain('lobbies'));
   const trust = options.trust ?? fakeTrust('active');
-  const service = createLobbyService(testDeps({ store, output: domains.domain('sessions'), root: dataDir, trust, run: options.run ?? neverRuns }));
+  const deps = testDeps({ store, output: domains.domain('sessions'), root: dataDir, trust, run: options.run ?? neverRuns });
+  const service = createLobbyService({ ...deps, ...(options.now ? { now: options.now } : {}) });
   const stop = () => rm(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   return { service, store, dataDir, domains, stop };
 };
