@@ -24,6 +24,9 @@ import type {
   TimePing,
   TimePong,
 } from './race.type';
+import type { LiveFrame, LiveSend, PictureSend, PictureShow } from './live.type';
+import type { PlaceCommit, PlaceFound, PlaceReveal, PlaceSeal, RoundBegin, RoundEnd, RoundResults, RoundState, SeekAnswer, SeekFound } from './seek.type';
+import type { EventAppend, EventEntry, EventTable, RelayMessage, RelaySend, TableKeeper, TableState } from './table.type';
 import type { AdmissionMessage, ErrorMessage, LobbyFailed, LobbyStarted, RoomStatus } from './server.type';
 import type {
   FileChunk,
@@ -57,7 +60,19 @@ type PlayClientMessage =
   | MemberRemove
   | TimePing
   | IdentityProof
-  | BuildAnswer;
+  | BuildAnswer
+  | RoundBegin
+  | RoundEnd
+  | PlaceCommit
+  | PlaceReveal
+  | SeekFound
+  | SeekAnswer
+  | PictureSend
+  | LiveSend
+  | PlaceSeal
+  | EventAppend
+  | TableKeeper
+  | RelaySend;
 
 type PlayServerMessage =
   | PlayLobbyInfoReply
@@ -81,7 +96,16 @@ type PlayServerMessage =
   | RaceStandings
   | RaceResults
   | TimePong
-  | BuildChallenge;
+  | BuildChallenge
+  | RoundState
+  | RoundResults
+  | PictureShow
+  | LiveFrame
+  | PlaceFound
+  | EventEntry
+  | EventTable
+  | TableState
+  | RelayMessage;
 
 type PlayMessage = PlayClientMessage | PlayServerMessage;
 

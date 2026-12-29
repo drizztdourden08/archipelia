@@ -1,71 +1,39 @@
 /* @layer tests @kind test */
-import { generateKeyPairSync, sign } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
-import type { PlayHello, RaceBegin, RaceReport } from '@drizztdourden08/archipelia-lobby-protocol';
-import { identityTextOf, signedTextOf } from '@drizztdourden08/archipelia-lobby-protocol';
-import type { RaceClient } from '@drizztdourden08/archipelia-lobby-protocol/testing';
-import { createMemoryPair, createRaceClient } from '@drizztdourden08/archipelia-lobby-protocol/testing';
-import { createLobbyConnection } from '../../src/lobby/link/create-lobby-connection';
-import { createRateLimiter } from '../../src/lobby/link/create-rate-limiter';
+import type { LobbyOpen } from '@drizztdourden08/archipelia-lobby-protocol';
+import { identityTextOf } from '@drizztdourden08/archipelia-lobby-protocol';
+import { sha256Hex } from '@drizztdourden08/archipelia-lobby-protocol/node';
+import { RACE_GAME, createSigner, joinWithKey, waitForPhase } from '@drizztdourden08/archipelia-lobby-protocol/testing';
 import { gameOpens } from './open-kit';
+import { connect, helloOf } from './race-kit';
 import { startService } from './security-kit';
 
-type Kit = Awaited<ReturnType<typeof startService>>;
+const SELF_RACE = gameOpens({ play: 'race', room: 'self' });
 
-const GAME = { id: 'relic-of-the-past', version: '0.22.0' };
-
-const connect = (kit: Kit): RaceClient => {
-  const [clientEnd, serverEnd] = createMemoryPair();
-  createLobbyConnection({ protocol: kit.service.protocol, limiter: createRateLimiter(), transport: serverEnd, address: '10.0.0.9', limit: { bytes: 65536 }, log: () => undefined });
-  return createRaceClient(clientEnd, 5000);
-};
-
-const helloOf = (joinToken: string, displayName: string, patch: Partial<PlayHello>): PlayHello => ({
-  type: 'hello', seq: 1, protocol: { name: 'archipelia-lobby', versions: [1, 2] }, lobby: { joinToken },
-  client: { id: 'relic-of-the-past', name: 'Relic of the Past', version: '0.22.0', platform: { os: 'windows', arch: 'x64' } },
-  player: { displayName }, game: GAME, buildCode: `build-${displayName}`, capabilities: ['race.v1'], ...patch,
-});
-
-const phase = async (client: RaceClient, wanted: string): Promise<void> => {
-  for (;;) if ((await client.next('lobby.state')).phase === wanted) return;
-};
-
-const keyPair = () => {
-  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
-  const signText = (text: string) => sign(null, Buffer.from(text, 'utf8'), privateKey).toString('base64url');
-  return { x: publicKey.export({ format: 'jwk' }).x ?? '', signText };
-};
-
-const startRace = async () => {
+const startRace = async (opens: LobbyOpen = SELF_RACE) => {
   let ahead = 0;
   const kit = await startService({ now: () => Date.now() + ahead });
   const advance = (ms: number) => { ahead += ms; };
   await kit.service.access.set({ mode: 'anybody' });
   const host = connect(kit);
-  host.send(gameOpens({ play: 'race', room: 'self' }));
+  host.send(opens);
   const { lobby } = await host.next('lobby.open.reply');
   host.send(helloOf(lobby.joinToken, 'Host', { host: lobby.hostToken }));
-  expect((await host.next('welcome')).member.host).toBe(true);
+  const hosted = await host.next('welcome');
+  expect(hosted.member.host).toBe(true);
 
   const guest = connect(kit);
-  const key = keyPair();
-  guest.send(helloOf(lobby.joinToken, 'Guest', { identity: { alg: 'ed25519', publicKey: key.x } }));
-  const welcome = await guest.next('welcome');
-  const nonce = welcome.identity?.nonce ?? '';
-  expect((await guest.next('lobby.setup')).setup.game).toEqual(GAME);
+  const { key, welcome, nonce } = await joinWithKey(guest, (identity) => helloOf(lobby.joinToken, 'Guest', { identity }));
+  const shared = (await guest.next('lobby.setup')).setup;
+  expect(shared.game).toEqual(RACE_GAME);
   guest.send({ type: 'identity.proof', seq: 2, signature: key.signText(identityTextOf(nonce, welcome.member.id)) });
-  let counter = 0;
-  const signed = <Message extends RaceReport | RaceBegin>(message: Message) => {
-    counter += 1;
-    const body = { ...message, counter };
-    return { ...body, sig: key.signText(signedTextOf(body, nonce)) };
-  };
+  const signed = createSigner(key.signText, nonce);
   const stop = async () => {
     host.close();
     guest.close();
     await kit.stop();
   };
-  return { host, guest, signed, advance, stop };
+  return { host, guest, signed, advance, stop, shared, hostNeed: hosted.need };
 };
 
 describe('I-264 a race on a self room', { tags: ['critical'] }, () => {
@@ -77,8 +45,8 @@ describe('I-264 a race on a self room', { tags: ['critical'] }, () => {
     host.send({ type: 'race.begin', seq: 2, countdownMs: 0, visibility: 'all' });
     const [hostStart, guestStart] = [await host.next('race.start'), await guest.next('race.start')];
     expect(guestStart.at).toBe(hostStart.at);
-    await phase(host, 'running');
-    await phase(guest, 'running');
+    await waitForPhase(host, 'running');
+    await waitForPhase(guest, 'running');
 
     guest.send(signed({ type: 'race.report', at: 1500, kind: 'progress', progress: { values: [3], text: 'Forest' } }));
     const standings = await host.next('race.standings');
@@ -104,11 +72,31 @@ describe('I-264 a race on a self room', { tags: ['critical'] }, () => {
   });
 });
 
+describe('I-264 the sealed setup file of a race', { tags: ['critical'] }, () => {
+  test('is asked of the host, uploaded and fetched by a guest', async () => {
+    const bytes = Buffer.from('sealed race setup', 'utf8');
+    const data = { sha256: sha256Hex(bytes), size: bytes.length };
+    const { host, guest, shared, hostNeed, stop } = await startRace({ ...SELF_RACE, setup: { ...SELF_RACE.setup, data } });
+    expect(hostNeed).toEqual([data.sha256]);
+    expect(shared.data).toEqual({ ...data, fileId: data.sha256 });
+
+    host.send({ type: 'upload.begin', seq: 2, kind: 'setup', ...data });
+    expect(await host.next('upload.ready')).toMatchObject({ offset: 0 });
+    host.send({ type: 'upload.chunk', sha256: data.sha256, offset: 0, data: bytes.toString('base64') });
+    expect(await host.next('upload.done')).toMatchObject({ ok: true });
+
+    guest.send({ type: 'file.get', seq: 3, fileId: data.sha256 });
+    expect(await guest.next('file.chunk')).toMatchObject({ fileId: data.sha256, data: bytes.toString('base64') });
+    expect(await guest.next('file.done')).toMatchObject({ sha256: data.sha256 });
+    await stop();
+  });
+});
+
 describe('I-264 the report rate limit', { tags: ['critical'] }, () => {
   test('refuses a report that comes too fast and accepts a later one', async () => {
     const { host, guest, signed, advance, stop } = await startRace();
     host.send({ type: 'race.begin', seq: 2, countdownMs: 0, visibility: 'all' });
-    await phase(guest, 'running');
+    await waitForPhase(guest, 'running');
     const progress = (at: number, value: number) => signed({ type: 'race.report', at, kind: 'progress', progress: { values: [value] } });
 
     guest.send(progress(100, 1));

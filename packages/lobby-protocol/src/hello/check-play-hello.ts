@@ -34,9 +34,15 @@ const checkPlayCapabilities = (hello: PlayHello, lobby: PlayHelloLobby): Failure
   return absent === undefined ? null : missing('capabilities', `A ${lobby.play} lobby needs the ${absent} capability.`);
 };
 
+const checkRoomPart = (hello: PlayHello, { play, room }: PlayHelloLobby): Failure | null => {
+  if (room !== 'archipelago') return null;
+  if (play === 'together') return checkArchipelagoPart(hello);
+  return hello.archipelago === undefined ? missing('archipelago', 'An Archipelago race needs the archipelago version.') : null;
+};
+
 const checkPlayHello = (hello: PlayHello, lobby: PlayHelloLobby): Failure | null =>
   checkPlayCapabilities(hello, lobby) ??
   checkGame(hello, lobby) ??
-  (lobby.room === 'archipelago' ? checkArchipelagoPart(hello) : null);
+  checkRoomPart(hello, lobby);
 
 export { checkPlayHello };

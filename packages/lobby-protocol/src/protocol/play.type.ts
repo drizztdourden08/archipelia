@@ -7,6 +7,7 @@ import type {
   PLAY_LOBBY_PHASES,
   PLAY_SERVER_MESSAGE_TYPES,
   PLAY_UPLOAD_KINDS,
+  RACE_FORMS,
   RACE_REPORT_KINDS,
   RACER_STATES,
   REPORT_FIELD_KINDS,
@@ -21,6 +22,7 @@ type SelfRoomPhase = (typeof SELF_ROOM_PHASES)[number];
 type PlayLobbyPhase = (typeof PLAY_LOBBY_PHASES)[number];
 type PlayUploadKind = (typeof PLAY_UPLOAD_KINDS)[number];
 type RaceReportKind = (typeof RACE_REPORT_KINDS)[number];
+type RaceForm = (typeof RACE_FORMS)[number];
 type RacerState = (typeof RACER_STATES)[number];
 type StandingsVisibility = (typeof STANDINGS_VISIBILITY)[number];
 type OptionKind = (typeof OPTION_KINDS)[number];
@@ -37,6 +39,7 @@ export type {
   PlayLobbyPhase,
   PlayServerMessageType,
   PlayUploadKind,
+  RaceForm,
   RaceReportKind,
   RacerState,
   ReportFieldKind,

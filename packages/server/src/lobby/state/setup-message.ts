@@ -5,8 +5,8 @@ import type { Lobby, LobbyMember } from '@archipelia/model';
 
 const setupMessage = ({ setup }: Lobby, member: LobbyMember): LobbySetupMessage[] => {
   if (!setup || member.protocol !== PLAY_PROTOCOL_VERSION) return [];
-  const { game, play, options, facts } = setup;
-  return [{ type: 'lobby.setup', setup: { game, play, options, facts } }];
+  const { game, play, options, facts, form, seed, data } = setup;
+  return [{ type: 'lobby.setup', setup: { game, play, options, facts, ...(form ? { form } : {}), ...(seed === undefined ? {} : { seed }), ...(data ? { data: { ...data, fileId: data.sha256 } } : {}) } }];
 };
 
 export { setupMessage };

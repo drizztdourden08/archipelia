@@ -1,0 +1,35 @@
+/* @layer protocol @kind logic */
+import type { OptionChoice, OptionDefinition, RangeOption, SetOption } from '../messages/world.type';
+
+const offers = (choices: readonly OptionChoice[], value: unknown): boolean => choices.some((choice) => choice.value === value);
+
+const rangeProblem = ({ min, max, step = 1 }: RangeOption, value: unknown): string | null => {
+  if (typeof value !== 'number' || !Number.isInteger(value)) return 'must be a whole number';
+  if (value < min || value > max) return `must be from ${min} to ${max}`;
+  return (value - min) % step === 0 ? null : `must be ${min} plus a multiple of ${step}`;
+};
+
+const setProblem = ({ choices }: SetOption, value: unknown): string | null => {
+  if (!Array.isArray(value)) return 'must be a list';
+  const entries: readonly unknown[] = value;
+  const stray = entries.find((entry) => !offers(choices, entry));
+  if (stray !== undefined) return `holds a value it does not offer: ${String(stray)}`;
+  return new Set(entries).size === entries.length ? null : 'names a value twice';
+};
+
+const optionValueProblem = (option: OptionDefinition, value: unknown): string | null => {
+  switch (option.kind) {
+    case 'toggle':
+      return typeof value === 'boolean' ? null : 'must be true or false';
+    case 'choice':
+      return offers(option.choices, value) ? null : `must be one of ${option.choices.map((choice) => choice.value).join(', ')}`;
+    case 'range':
+      return rangeProblem(option, value);
+    case 'text':
+      return typeof value === 'string' && value.length <= option.maxLength ? null : `must be a text of at most ${option.maxLength} characters`;
+    case 'set':
+      return setProblem(option, value);
+  }
+};
+
+export { optionValueProblem };

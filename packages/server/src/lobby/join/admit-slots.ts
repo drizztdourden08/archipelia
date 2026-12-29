@@ -18,9 +18,9 @@ const otherBuild = (lobby: Lobby, memberId: string, world: WorldEntry): Failure 
   return { code: 'world-version-conflict', message, field: 'worlds' };
 };
 
-const worldFailure = (lobby: Lobby, memberId: string, request: SlotRequest): Failure | null => {
+const worldFailure = (lobby: Lobby, memberId: string, worlds: readonly WorldEntry[]): Failure | null => {
   const fixed = fixedWorlds(lobby, memberId);
-  for (const world of request.worlds) {
+  for (const world of worlds) {
     const failure = checkWorldVersion(fixed.get(world.game), world.game, world.worldVersion) ?? otherBuild(lobby, memberId, world);
     if (failure) return failure;
   }
@@ -39,21 +39,22 @@ const slotOf = (slot: SlotEntry, world: WorldEntry | undefined, fixed: Map<strin
 });
 
 const admitSlots = (lobby: Lobby, memberId: string, request: SlotRequest): Outcome<Admitted> => {
-  const failure = checkGames(lobby.options.allowedGames, request.slots) ?? worldFailure(lobby, memberId, request);
+  const { slots: sent = [], worlds = [] } = request;
+  const failure = checkGames(lobby.options.allowedGames, sent) ?? worldFailure(lobby, memberId, worlds);
   if (failure) return { ok: false, failure };
   const fixed = fixedWorlds(lobby, memberId);
   const taken = new Set(liveMembers(lobby).filter((member) => member.id !== memberId).flatMap((member) => member.slots.map((slot) => slot.name)));
   const slots: SlotUpload[] = [];
   const notices: Failure[] = [];
-  for (const [index, slot] of request.slots.entries()) {
+  for (const [index, slot] of sent.entries()) {
     if (taken.has(slot.name)) {
       notices.push({ code: 'slot-name-taken', message: `Another player already uses the slot name ${slot.name}. Send slots.set with another name.`, field: `slots[${index}].name`, slot: slot.name });
       continue;
     }
     taken.add(slot.name);
-    slots.push(slotOf(slot, request.worlds.find((world) => world.game === slot.game), fixed));
+    slots.push(slotOf(slot, worlds.find((world) => world.game === slot.game), fixed));
   }
-  return { ok: true, value: { slots, worlds: request.worlds.map((world) => uploadOf(world, memberId, request.trust)), notices } };
+  return { ok: true, value: { slots, worlds: worlds.map((world) => uploadOf(world, memberId, request.trust)), notices } };
 };
 
 export { admitSlots };

@@ -1,36 +1,8 @@
 /* @layer tests @kind test */
-import { generateKeyPairSync, sign } from 'node:crypto';
 import { describe, expect, test } from 'vitest';
-import type { PlayHello, RaceReport } from '../src';
 import type { RaceClient } from '../src/testing';
-import { identityTextOf, signedTextOf } from '../src';
-import { createRaceServer } from '../src/testing';
-
-const GAME = { id: 'relic-of-the-past', version: '0.22.0' };
-
-const helloOf = (joinToken: string, displayName: string, change: Partial<PlayHello> = {}): PlayHello => ({
-  type: 'hello',
-  seq: 1,
-  protocol: { name: 'archipelia-lobby', versions: [2] },
-  lobby: { joinToken },
-  client: { id: 'relic-of-the-past', name: 'Relic of the Past', version: '0.22.0', platform: { os: 'windows', arch: 'x64' } },
-  player: { displayName },
-  game: GAME,
-  buildCode: 'c44b2c1',
-  capabilities: ['race.v1'],
-  ...change,
-});
-
-const phase = async (client: RaceClient, wanted: string): Promise<void> => {
-  for (;;) if ((await client.next('lobby.state')).phase === wanted) return;
-};
-
-const keyPair = () => {
-  const { publicKey, privateKey } = generateKeyPairSync('ed25519');
-  const x = publicKey.export({ format: 'jwk' }).x ?? '';
-  const signText = (text: string) => sign(null, Buffer.from(text, 'utf8'), privateKey).toString('base64url');
-  return { x, signText };
-};
+import { identityTextOf } from '../src';
+import { RACE_GAME, createKeyPair, createRaceServer, createSigner, helloOf, joinWithKey, waitForPhase } from '../src/testing';
 
 const openRace = async (host: RaceClient) => {
   host.send({
@@ -38,7 +10,7 @@ const openRace = async (host: RaceClient) => {
     seq: 1,
     protocol: { name: 'archipelia-lobby', versions: [2] },
     lobby: { name: 'Sunday race', play: 'race', room: 'self' },
-    setup: { game: GAME, play: 'race', options: [{ name: 'goal', value: 'any' }], facts: [] },
+    setup: { game: RACE_GAME, play: 'race', options: [{ name: 'goal', value: 'any' }], facts: [] },
     access: {},
   });
   return (await host.next('lobby.open.reply')).lobby;
@@ -55,26 +27,18 @@ describe('a two-client race in a self room', { tags: ['critical'] }, () => {
     expect((await host.next('lobby.setup')).setup.options).toEqual([{ name: 'goal', value: 'any' }]);
 
     const guest = server.connect();
-    const key = keyPair();
-    guest.send(helloOf(lobby.joinToken, 'Guest', { identity: { alg: 'ed25519', publicKey: key.x } }));
-    const welcome = await guest.next('welcome');
-    const nonce = welcome.identity?.nonce ?? '';
+    const { key, welcome, nonce } = await joinWithKey(guest, (identity) => helloOf(lobby.joinToken, 'Guest', { identity }));
     expect(welcome.member.host).toBe(false);
     guest.send({ type: 'identity.proof', seq: 2, signature: key.signText(identityTextOf(nonce, welcome.member.id)) });
-    let counter = 0;
-    const signed = (report: RaceReport): RaceReport => {
-      counter += 1;
-      const body = { ...report, counter };
-      return { ...body, sig: key.signText(signedTextOf(body, nonce)) };
-    };
+    const signed = createSigner(key.signText, nonce);
 
     guest.send({ type: 'time.ping', seq: 3, sent: 990 });
     expect(await guest.next('time.pong')).toEqual({ type: 'time.pong', re: 3, sent: 990, server: 1000 });
 
     host.send({ type: 'race.begin', seq: 2, countdownMs: 0, visibility: 'all' });
     expect((await guest.next('race.start')).at).toBe(1000);
-    await phase(guest, 'running');
-    await phase(host, 'running');
+    await waitForPhase(guest, 'running');
+    await waitForPhase(host, 'running');
 
     guest.send(signed({ type: 'race.report', at: 1500, kind: 'progress', progress: { values: [3], text: 'Forest' } }));
     const standings = await host.next('race.standings');
@@ -93,7 +57,7 @@ describe('a two-client race in a self room', { tags: ['critical'] }, () => {
     const host = server.connect();
     const lobby = await openRace(host);
     const guest = server.connect();
-    guest.send(helloOf(lobby.joinToken, 'Guest', { identity: { alg: 'ed25519', publicKey: keyPair().x } }));
+    guest.send(helloOf(lobby.joinToken, 'Guest', { identity: { alg: 'ed25519', publicKey: createKeyPair().x } }));
     await guest.next('welcome');
     guest.send({ type: 'race.report', at: 1, kind: 'ready', ready: true });
     expect((await guest.next('error')).code).toBe('auth-failed');

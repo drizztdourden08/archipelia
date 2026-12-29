@@ -1,0 +1,20 @@
+{
+  "format": 1,
+  "game": { "id": "relic-of-the-past", "name": "Relic of the Past", "version": "0.22.0" },
+  "protocol": { "versions": [2], "capabilities": ["race.v1"] },
+  "plays": [
+    {
+      "play": "race",
+      "rooms": ["self", "archipelago"],
+      "forms": ["own-copy", "shared"],
+      "finish": { "label": "Goal reached", "description": "First draft: the race ends when the racer completes the goal of the seed." },
+      "reports": [
+        { "index": 0, "label": "Checks", "kind": "count" },
+        { "index": 1, "label": "Bosses", "kind": "count", "max": 13 }
+      ]
+    }
+  ],
+  "facts": [{ "name": "rom", "label": "Base ROM hash", "description": "First draft: the hash of the base ROM the racer plays on." }],
+  "archipelago": { "game": "Relic of the Past" },
+  "apworld": { "folder": "relic_of_the_past", "version": "0.5.0" }
+}

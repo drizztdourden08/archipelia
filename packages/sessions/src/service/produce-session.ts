@@ -22,7 +22,7 @@ const runGenerator = (deps: ServiceDeps, session: Session, { runtime, settingsDi
   const { generator } = session.snapshot;
   return generate({
     runtime, playersDir: files.path(`${base}/players`), outDir: files.path(`${base}/output`), settingsDir,
-    spoiler: generator.spoiler, race: generator.race, skipBalancing: !generator.progressionBalancing, signal, wrap,
+    seed: generator.seed, spoiler: generator.spoiler, race: generator.race, skipBalancing: !generator.progressionBalancing, signal, wrap,
     onProgress: (progress) => emit({ type: 'progress', sessionId: session.id, progress }),
     onLine: (line) => emit({ type: 'generate', sessionId: session.id, line }),
   });

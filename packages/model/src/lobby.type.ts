@@ -1,6 +1,7 @@
 /* @layer core @kind types */
 import type { LobbyBuildRule, LobbyGameRef, LobbyKindChoice, LobbySetupRecord } from './lobby-kind.type';
 import type { LobbyIdentity, LobbyRace, LobbyRacer } from './lobby-race.type';
+import type { LobbySeek } from './lobby-seek.type';
 import type { GeneratorSettings, HostTarget, PlayerOrigin, RunSource, ServerSettings, SessionEngine } from './session.type';
 
 type LobbyAdmission = 'open' | 'host-approval';
@@ -105,6 +106,8 @@ type LobbyRoom = {
   state: 'hosting' | 'stopped';
 };
 
+type LobbyRaceRoom = { sessionId: string; game: string; room: LobbyRoom; racers: { memberId: string; slot: string }[] };
+
 type LobbyFailure = { stage: 'generate' | 'host'; message: string };
 
 type Lobby = {
@@ -120,6 +123,7 @@ type Lobby = {
   builds?: LobbyBuildRule;
   hostTokenHash?: string;
   race?: LobbyRace;
+  seek?: LobbySeek;
   options: LobbyOptions;
   source?: LobbySource;
   seats?: string[];
@@ -129,6 +133,7 @@ type Lobby = {
   nextMember: number;
   sessionId?: string;
   room?: LobbyRoom;
+  raceRooms?: LobbyRaceRoom[];
   failure?: LobbyFailure;
   createdAt: number;
   closesAt: number;
@@ -145,6 +150,6 @@ type MemberYamlSlot = { name: string; game: string; yaml: string | null };
 type MemberYaml = { memberId: string; slots: MemberYamlSlot[] };
 
 export type {
-  AdminLobby, AdminLobbyMember, AdminWorld, ClientMeta, Lobby, LobbyAdmission, LobbyFailure, LobbyLimits, LobbyMember, LobbySource, LobbyOptions, LobbyPhase, LobbyRoom, LobbyRoomFile,
+  AdminLobby, AdminLobbyMember, AdminWorld, ClientMeta, Lobby, LobbyAdmission, LobbyFailure, LobbyLimits, LobbyMember, LobbySource, LobbyOptions, LobbyPhase, LobbyRaceRoom, LobbyRoom, LobbyRoomFile,
   MemberAdmission, MemberYaml, MemberYamlSlot, SlotOrigin, SlotState, SlotUpload, TrustLevel, UploadTrust, WorldUpload,
 };

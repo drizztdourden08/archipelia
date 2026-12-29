@@ -1,5 +1,5 @@
 /* @layer protocol @kind types */
-import type { LobbyPlay } from '../protocol/play.type';
+import type { LobbyPlay, RaceForm } from '../protocol/play.type';
 
 type GameRef = { id: string; version: string };
 
@@ -16,6 +16,8 @@ type LobbySetup = {
   play: LobbyPlay;
   options: SetupOption[];
   facts: SetupFact[];
+  form?: RaceForm;
+  seed?: string;
   data?: SealedData;
 };
 

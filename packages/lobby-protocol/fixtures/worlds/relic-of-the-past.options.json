@@ -1,0 +1,7 @@
+[
+  {"key": "goal", "displayName": "Goal", "description": "", "default": "ganon", "locked": false, "type": "choice", "choices": [{"value": "ganon", "id": 0}, {"value": "crystals", "id": 1}, {"value": "pedestal", "id": 2}], "numeric": false},
+  {"key": "mode", "displayName": "Mode", "description": "", "default": "open", "locked": false, "type": "choice", "choices": [{"value": "standard", "id": 0}, {"value": "open", "id": 1}, {"value": "inverted", "id": 2}], "numeric": false},
+  {"key": "include_npc_checks", "displayName": "Include NPC and event checks", "description": "", "default": true, "locked": false, "type": "toggle"},
+  {"key": "crystals_needed_for_gt", "displayName": "Ganon's Tower needs", "description": "", "default": 7, "locked": false, "type": "range", "range": {"min": 0, "max": 7}},
+  {"key": "pre_rolled", "displayName": "Pre-rolled values", "description": "", "default": {}, "locked": false, "type": "dict"}
+]
