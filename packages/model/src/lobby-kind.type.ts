@@ -13,7 +13,7 @@ type LobbyGameRef = { id: string; version: string };
 type LobbySetupRecord = {
   game: LobbyGameRef;
   play: LobbyPlayKind;
-  options: { name: string; value: boolean | number | string | string[] }[];
+  options: { name: string; value: boolean | number | string | string[] | Record<string, unknown> }[];
   facts: { name: string; value: string }[];
   form?: LobbyRaceForm;
   seed?: string;

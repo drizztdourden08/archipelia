@@ -20,6 +20,8 @@ const typedOption = (base: ApworldOptionBase, row: ApworldOptionRow): OptionDefi
       return rangeOf(base, row);
     case 'text':
       return { ...base, kind: 'text', maxLength: SETUP_OPTION_TEXT_MAX, default: String(row.default) };
+    case 'dict':
+      return { ...base, kind: 'dict', default: isRecord(row.default) ? row.default : {} };
     default:
       return null;
   }

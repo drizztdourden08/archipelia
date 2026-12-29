@@ -62,7 +62,7 @@ const SETUP_DEFS = {
     properties: {
       name: factName,
       value: {
-        type: ['boolean', 'number', 'string', 'array'],
+        type: ['boolean', 'number', 'string', 'array', 'object'],
         maxLength: SETUP_OPTION_TEXT_MAX,
         maxItems: SETUP_OPTIONS_MAX,
         items: { type: 'string', maxLength: SETUP_OPTION_TEXT_MAX },

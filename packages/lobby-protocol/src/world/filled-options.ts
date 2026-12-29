@@ -1,6 +1,7 @@
 /* @layer protocol @kind logic */
 import type { SetupOption } from '../messages/setup.type';
 import type { OptionDefinition } from '../messages/world.type';
+import { SETUP_OPTIONS_MAX } from '../protocol/play.constants';
 import { duplicatesOf } from './duplicates-of';
 import { optionValueProblem } from './option-value-problem';
 import type { OptionsFill } from './world.type';
@@ -18,10 +19,16 @@ const sentProblem = (declaredOptions: readonly OptionDefinition[] | undefined, s
   return null;
 };
 
+const withDictDefaults = (declared: readonly OptionDefinition[], sent: readonly SetupOption[]): SetupOption[] => {
+  const unsent = declared.filter(({ kind, name }) => kind === 'dict' && !sent.some((option) => option.name === name));
+  return [...sent, ...unsent.map(({ name, default: value }) => ({ name, value }))].slice(0, SETUP_OPTIONS_MAX);
+};
+
 const filledOptions = (declared: readonly OptionDefinition[] | undefined, sent: readonly SetupOption[], fill: boolean): OptionsFill => {
   const problem = sentProblem(declared, sent);
   if (problem) return { ok: false, problem };
-  if (!fill || declared === undefined) return { ok: true, options: [...sent] };
+  if (declared === undefined) return { ok: true, options: [...sent] };
+  if (!fill) return { ok: true, options: withDictDefaults(declared, sent) };
   const options = declared.map(({ name, default: value }) => sent.find((option) => option.name === name) ?? { name, value });
   return { ok: true, options };
 };

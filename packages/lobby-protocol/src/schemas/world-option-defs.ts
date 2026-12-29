@@ -58,6 +58,11 @@ const WORLD_OPTION_DEFS = {
       default: { type: 'array', maxItems: WORLD_CHOICES_MAX, items: { type: 'string' } },
     },
   },
+  dictOption: {
+    type: 'object',
+    required: baseRequired,
+    properties: { ...optionBase, kind: { const: 'dict' }, default: { type: 'object' } },
+  },
   optionDefinition: {
     oneOf: [
       { $ref: '#/$defs/toggleOption' },
@@ -65,6 +70,7 @@ const WORLD_OPTION_DEFS = {
       { $ref: '#/$defs/rangeOption' },
       { $ref: '#/$defs/textOption' },
       { $ref: '#/$defs/setOption' },
+      { $ref: '#/$defs/dictOption' },
     ],
   },
 };
