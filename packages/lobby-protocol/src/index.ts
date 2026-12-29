@@ -142,6 +142,8 @@ export type {
 export { canonicalJson } from './proof/canonical-json';
 export { identityTextOf } from './proof/identity-text-of';
 export { signedTextOf } from './proof/signed-text-of';
+export { rangesProofOf } from './proof/ranges-proof-of';
+export type { RangesChallenge, ReadRange } from './proof/ranges-proof.type';
 export * from './protocol/proof.constants';
 export type * from './protocol/proof.type';
 export { resumeOutcome } from './resume/resume-outcome';
