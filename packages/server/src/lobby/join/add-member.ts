@@ -8,6 +8,7 @@ import { MEMBER_ID_PREFIX } from '../lobby.constants';
 import { isRaceRoom } from '../race/is-race-room';
 import { raceAdmits } from '../race/race-admits';
 import { seatRacer } from '../race/seat-racer';
+import { isSeekRoom } from '../seek/is-seek-room';
 import { rejected } from '../state/rejected';
 import type { Admitted } from './admit-slots.type';
 import { admitInDraft } from './admit-in-draft';
@@ -15,6 +16,7 @@ import { checkTrust } from './check-trust';
 import { claimSeat } from './claim-seat';
 import { clientMeta } from './client-meta';
 import { memberFacts } from './member-facts';
+import { seatPlayer } from './seat-player';
 import { welcomeMember } from './welcome-member';
 import { LOBBY_LOCKED } from './join.constants';
 import type { JoinHello, JoinRequest } from './join-lobby.type';
@@ -31,6 +33,7 @@ const enter = (ctx: LobbyContext, draft: Lobby, hello: JoinHello, joined: { toke
   draft.nextMember += 1;
   draft.members.push(member);
   if (isRaceRoom(draft)) return seatRacer(draft, member, hello);
+  if (isSeekRoom(draft)) return seatPlayer(draft, member, hello);
   return admitInDraft(draft, member.id, { slots: hello.slots, worlds: hello.worlds, trust: joined.trust }, true);
 };
 

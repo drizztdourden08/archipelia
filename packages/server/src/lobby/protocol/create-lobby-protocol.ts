@@ -9,12 +9,12 @@ import { getFile } from '../member/get-file';
 import { leaveLobby } from '../member/leave-lobby';
 import { setReady } from '../member/set-ready';
 import { setSlots } from '../member/set-slots';
-import { handleRace } from '../race/handle-race';
-import type { RaceRequest } from '../race/race.type';
 import { activeMember } from '../state/active-member';
+import { handlePlay } from './handle-play';
 import { lobbyBrowse } from './lobby-browse';
 import { lobbyInfo } from './lobby-info';
 import { lobbyOpen } from './lobby-open';
+import type { PlayRequest } from './protocol.type';
 
 const createLobbyProtocol = (ctx: LobbyContext) => {
   return {
@@ -26,6 +26,7 @@ const createLobbyProtocol = (ctx: LobbyContext) => {
     detach: (ref: MemberRef, link: LobbyLink) => {
       ctx.hub.detach(ref, link);
       ctx.uploads.forgetLater(ref);
+      ctx.live.forget(ref);
     },
     ready: (ref: MemberRef, ready: boolean) => setReady(ctx, ref, ready),
     leave: (ref: MemberRef) => leaveLobby(ctx, ref),
@@ -39,7 +40,7 @@ const createLobbyProtocol = (ctx: LobbyContext) => {
     arrive: (lobbyId: string) => ctx.queue(`settle:${lobbyId}`, () => markArrived(ctx, lobbyId)),
     settle: (lobbyId: string) => settleLobby(ctx, lobbyId),
     file: (ref: MemberRef, message: FileGet) => getFile(ctx, ref, message),
-    race: (ref: MemberRef, message: RaceRequest) => handleRace(ctx, ref, message),
+    play: (ref: MemberRef, message: PlayRequest) => handlePlay(ctx, ref, message),
     clock: () => ctx.now(),
   };
 };

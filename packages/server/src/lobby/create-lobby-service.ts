@@ -3,6 +3,7 @@ import { createServerAccess } from './access/create-server-access';
 import { memoryAccessStore } from './access/memory-access-store';
 import { createLobbyAdmin } from './host/create-lobby-admin';
 import { createLobbyHub } from './hub/create-lobby-hub';
+import { createLiveGate } from './live/create-live-gate';
 import type { LobbyContext } from './lobby-context.type';
 import type { LobbyServiceDeps } from './lobby-service.type';
 import { createLobbyProtocol } from './protocol/create-lobby-protocol';
@@ -22,6 +23,7 @@ const createLobbyService = (deps: LobbyServiceDeps) => {
     now,
     queue: createQueue(),
     uploads: createUploads(() => ctx),
+    live: createLiveGate(),
     publish: (lobby) => {
       hub.publish(lobby);
       deps.emit(lobby);
