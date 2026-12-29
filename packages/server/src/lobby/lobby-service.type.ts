@@ -59,6 +59,7 @@ type LobbyServiceDeps = {
   apworldFile?: (folder: string, file: string) => Promise<Uint8Array | null>;
   serverVersion: string;
   publicHost?: string;
+  roomProbeHost?: string;
   log: (message: string) => void;
   emit: (lobby: Lobby) => void;
   now?: () => number;
