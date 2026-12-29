@@ -7,7 +7,12 @@ import { STARTABLE_PHASES } from './start.constants';
 const roomIsLive = (ctx: LobbyContext, lobby: Lobby): boolean =>
   lobby.room?.state === 'hosting' && lobby.sessionId !== undefined && ctx.deps.runner.running(lobby.sessionId);
 
+const hostsTogether = (lobby: Lobby): boolean => {
+  const { play, room } = kindOf(lobby);
+  return play === 'together' && room === 'archipelago';
+};
+
 const canStart = (ctx: LobbyContext, lobby: Lobby): boolean =>
-  kindOf(lobby).room === 'archipelago' && (STARTABLE_PHASES.includes(lobby.phase) || (lobby.phase === 'hosting' && !roomIsLive(ctx, lobby)));
+  hostsTogether(lobby) && (STARTABLE_PHASES.includes(lobby.phase) || (lobby.phase === 'hosting' && !roomIsLive(ctx, lobby)));
 
 export { canStart };

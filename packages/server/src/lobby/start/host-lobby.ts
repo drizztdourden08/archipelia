@@ -12,7 +12,7 @@ const hostLobby = async (ctx: LobbyContext, lobbyId: string, session: Session, p
   const lobby = await ctx.book.commit(lobbyId, (draft) => {
     draft.phase = 'hosting';
     draft.sessionId = session.id;
-    draft.room = roomOf(session, session.snapshot.server.passwordRef, roomFiles(zip, players));
+    draft.room = roomOf(session, session.snapshot.server.passwordRef, roomFiles(zip, players.map(({ slot }) => slot.name)));
     draft.closesAt = ctx.now() + ROOM_TTL_MS;
     delete draft.failure;
   });

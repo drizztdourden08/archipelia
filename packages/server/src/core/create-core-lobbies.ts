@@ -10,6 +10,7 @@ import { buildOverlay } from '../lobby/overlay/build-overlay';
 import { lobbyEngine } from '../lobby/overlay/lobby-engine';
 import { createLobbyStore } from '../lobby/store/create-lobby-store';
 import { createLobbyTrust } from '../lobby/trust/create-lobby-trust';
+import { readWorldFiles } from '../lobby/worlds/read-world-files';
 import { adminToken } from '../listener/admin/admin-token';
 import type { CoreLobbyDeps } from './core-lobbies.type';
 import { SERVER_VERSION } from './core-lobbies.constants';
@@ -34,6 +35,7 @@ const createCoreLobbies = ({ ports, sessions, runtime, runtimeFor, sessionFiles,
     secrets: ports.secrets,
     ...(forgetSecret ? { forgetSecret } : {}),
     installedGames,
+    worlds: readWorldFiles(ports.domain(DOMAIN.worlds)),
     activeEngine: () => runtime().then(sessionEngineOf, () => undefined),
     serverVersion: ports.environment?.version ?? SERVER_VERSION,
     ...(ports.network.publicHost ? { publicHost: ports.network.publicHost } : {}),

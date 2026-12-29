@@ -1,0 +1,89 @@
+/* @layer tests @kind test */
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { describe, expect, test } from 'vitest';
+import type { LobbyOpen, RaceForm, SetupOption } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { Session, SessionPlayer, SessionTemplate } from '@archipelia/model';
+import type { LobbyRun } from '@archipelia/sessions';
+import { gameOpens } from './open-kit';
+import { connect, helloOf } from './race-kit';
+import { engine, startService } from './security-kit';
+
+const WORLD_FILE = createRequire(import.meta.url).resolve('@drizztdourden08/archipelia-lobby-protocol/fixtures/worlds/relic-of-the-past.world.json');
+
+const archipelagoRace = (form: RaceForm, options: SetupOption[] = []): LobbyOpen => {
+  const open = gameOpens({ play: 'race', room: 'archipelago' });
+  return { ...open, setup: { ...open.setup, form, options, facts: [{ name: 'rom', value: 'a'.repeat(64) }] } };
+};
+
+const setPlayers = ({ players }: SessionTemplate) => players.flatMap((player: SessionPlayer) => (player.kind === 'set' ? [player] : []));
+
+const startRig = async () => {
+  const templates: SessionTemplate[] = [];
+  const run = (template: SessionTemplate, lobby: LobbyRun): Promise<Session> => {
+    templates.push(template);
+    const id = `race-room-${templates.length}`;
+    return Promise.resolve({
+      id, snapshot: template, status: 'hosting', createdAt: 0, lobbyId: lobby.lobbyId, worlds: lobby.worlds, seed: `seed-${id}`,
+      output: { zip: 'AP_race.zip', files: [], generateLog: '' }, endpoint: { host: '127.0.0.1', port: 38280 + templates.length },
+    });
+  };
+  const worlds = () => Promise.resolve([JSON.parse(readFileSync(WORLD_FILE, 'utf8')) as unknown]);
+  const kit = await startService({ run, deps: { activeEngine: () => Promise.resolve(engine), worlds } });
+  await kit.service.access.set({ mode: 'anybody' });
+  return { kit, templates };
+};
+
+const raceWithTwo = async (open: LobbyOpen) => {
+  const { kit, templates } = await startRig();
+  const host = connect(kit);
+  host.send(open);
+  const { lobby } = await host.next('lobby.open.reply');
+  const archipelago = { version: engine.ap };
+  host.send(helloOf(lobby.joinToken, 'Host', { host: lobby.hostToken, archipelago }));
+  await host.next('welcome');
+  const guest = connect(kit);
+  guest.send(helloOf(lobby.joinToken, 'Guest', { archipelago }));
+  await guest.next('welcome');
+  host.send({ type: 'race.begin', seq: 2, countdownMs: 0, visibility: 'all' });
+  const started = [await host.next('lobby.started'), await guest.next('lobby.started')];
+  await guest.next('race.start');
+  const stop = async () => {
+    host.close();
+    guest.close();
+    await kit.stop();
+  };
+  return { templates, started, stop };
+};
+
+describe('I-265 an Archipelago race hosts its rooms from the world', { tags: ['critical'] }, () => {
+  test('own copy runs one room per racer, same seed, one Racer slot each', async () => {
+    const { templates, started, stop } = await raceWithTwo(archipelagoRace('own-copy', [{ name: 'seed', value: '4242' }]));
+    expect(templates.map((template) => setPlayers(template).map((player) => player.name))).toEqual([['Racer'], ['Racer']]);
+    expect(templates.map((template) => template.generator.seed)).toEqual([4242, 4242]);
+    expect(new Set(templates.map((template) => JSON.stringify(template.players))).size).toBe(1);
+    expect(started.map((message) => message.room.port)).toEqual([38281, 38282]);
+    await stop();
+  });
+
+  test('shared runs one room with a slot for each racer, filled from the world options', async () => {
+    const { templates, started, stop } = await raceWithTwo(archipelagoRace('shared', [{ name: 'goal', value: 'crystals' }]));
+    expect(templates).toHaveLength(1);
+    const players = templates[0] ? setPlayers(templates[0]) : [];
+    expect(players.map((player) => [player.name, player.game])).toEqual([['Host', 'Relic of the Past'], ['Guest', 'Relic of the Past']]);
+    const source = players[0]?.source;
+    const yaml: unknown = source?.kind === 'yaml' ? JSON.parse(source.yaml) : null;
+    expect(yaml).toEqual({ name: 'Host', game: 'Relic of the Past', 'Relic of the Past': { goal: 'crystals', mode: 'open', glitches_required: 'no_glitches' } });
+    expect(started.map((message) => [message.room.port, message.slots[0]?.name])).toEqual([[38281, 'Host'], [38281, 'Guest']]);
+    await stop();
+  });
+
+  test('a setup option the world does not declare is refused at lobby.open', async () => {
+    const { kit } = await startRig();
+    const host = connect(kit);
+    host.send(archipelagoRace('own-copy', [{ name: 'speed', value: 'fast' }]));
+    expect((await host.next('error')).code).toBe('setup-refused');
+    host.close();
+    await kit.stop();
+  });
+});

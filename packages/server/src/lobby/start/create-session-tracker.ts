@@ -4,6 +4,7 @@ import type { SessionEvent } from '@archipelia/sessions';
 import type { LobbyContext } from '../lobby-context.type';
 import { ROOM_TTL_MS } from '../lobby.constants';
 import { sendApproved } from '../member/send-approved';
+import { createRaceRoomWatch } from '../race-rooms/create-race-room-watch';
 import { hostStep } from './host-step';
 import { roomResumed } from './room-resumed';
 import { ENGINE_STAGES, GENERATE_SHARE, HOSTING_FRACTION } from './start.constants';
@@ -33,14 +34,16 @@ const onProgress = async (ctx: LobbyContext, lobbyId: string, progress: EnginePr
 
 const createSessionTracker = (ctx: LobbyContext) => {
   const running = new Map<string, string>();
+  const watchRoom = createRaceRoomWatch(ctx);
   const report = (work: Promise<void>) => work.catch((error: unknown) => ctx.deps.log(`a lobby did not follow its run: ${String(error)}`));
   return (event: SessionEvent) => {
     if (event.type === 'session' && event.session.lobbyId) {
       running.set(event.session.id, event.session.lobbyId);
       void report(onStatus(ctx, event.session.lobbyId, event.session));
     }
-    const lobbyId = event.type === 'progress' ? running.get(event.sessionId) : undefined;
+    const lobbyId = event.type === 'session' ? undefined : running.get(event.sessionId);
     if (event.type === 'progress' && lobbyId) void report(onProgress(ctx, lobbyId, event.progress));
+    if (event.type === 'log' && lobbyId) void report(watchRoom(lobbyId, event.sessionId, event.line));
   };
 };
 

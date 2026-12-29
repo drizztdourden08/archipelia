@@ -1,6 +1,7 @@
 /* @layer core @kind logic */
 import type { Failure, RaceBegin } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { Lobby } from '@archipelia/model';
+import { kindOf } from '../state/kind-of';
 import { closeRace } from './close-race';
 import { phaseRefused } from './phase-refused';
 import { COUNTDOWN_MAX_MS, LONG_COUNTDOWN } from './race.constants';
@@ -10,6 +11,11 @@ import type { HostTool } from './race.type';
 const begin = (draft: Lobby, { type, countdownMs, visibility }: RaceBegin, now: number): Failure | null => {
   if (draft.phase !== 'open') return phaseRefused(draft, type);
   if (countdownMs > COUNTDOWN_MAX_MS) return LONG_COUNTDOWN;
+  if (kindOf(draft).room === 'archipelago') {
+    draft.phase = 'generating';
+    draft.race = { ...raceOf(draft), visibility, countdownMs };
+    return null;
+  }
   draft.phase = 'countdown';
   draft.race = { ...raceOf(draft), visibility, countdownMs, startAt: now + countdownMs };
   return null;

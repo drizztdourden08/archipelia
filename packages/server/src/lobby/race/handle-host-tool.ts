@@ -3,6 +3,7 @@ import type { Failure } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { Lobby } from '@archipelia/model';
 import type { LobbyContext } from '../lobby-context.type';
 import type { MemberRef } from '../lobby-service.type';
+import { hostRaceRooms } from '../race-rooms/host-race-rooms';
 import { rejected } from '../state/rejected';
 import { applyHostTool } from './apply-host-tool';
 import { broadcastRace } from './broadcast-race';
@@ -18,6 +19,10 @@ import { startMessages } from './start-messages';
 const announce = async (ctx: LobbyContext, lobby: Lobby, tool: HostTool): Promise<void> => {
   if (tool.type === 'member.remove') return removeRacer(ctx, lobby.id, tool);
   if (tool.type === 'race.end') broadcastRace(ctx, lobby, [resultsMessage(lobby)]);
+  if (tool.type === 'race.begin' && lobby.phase === 'generating') {
+    void hostRaceRooms(ctx, lobby);
+    return;
+  }
   if (tool.type === 'race.begin') {
     broadcastRace(ctx, lobby, startMessages(lobby));
     scheduleStart(ctx, lobby);
