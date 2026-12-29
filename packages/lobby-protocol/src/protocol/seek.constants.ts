@@ -14,6 +14,11 @@ const PICTURE_MIMES = ['image/png', 'image/jpeg', 'image/webp'] as const;
 const PLACE_MODES = ['commit', 'seal'] as const;
 const PLACE_MODE_OPTION = 'placeMode';
 const PLACE_MODE_DEFAULT = 'commit';
+const HIDER_MOVES_OPTION = 'hiderMoves';
+const FIND_RANGE_OPTION = 'findRange';
+const PLACE_COORDINATE_MAX = 1000000000;
+const CLAIM_MIN_INTERVAL_MS = 2000;
+const PLACE_CHANGE_MIN_INTERVAL_MS = 2000;
 
 const ROUND_HIDERS_MAX = 8;
 const ROUND_MS_MAX = 24 * 60 * 60 * 1000;
@@ -43,8 +48,11 @@ const SEEK_OPTIONS = {
 const SEEK_OPTION_DEFAULTS = { seekersSeeSeekers: true, hidersSeeSeekers: false, seekersSeeHiders: true } as const;
 
 export {
+  CLAIM_MIN_INTERVAL_MS,
   CLAIM_STATES,
+  FIND_RANGE_OPTION,
   FIND_SOURCES,
+  HIDER_MOVES_OPTION,
   HIDER_VERDICTS,
   LIVE_BASE64_MAX,
   LIVE_CAPABILITY,
@@ -58,6 +66,8 @@ export {
   PICTURE_MIMES,
   PICTURE_MIN_INTERVAL_MS,
   PICTURE_SIDE_MAX,
+  PLACE_CHANGE_MIN_INTERVAL_MS,
+  PLACE_COORDINATE_MAX,
   PLACE_MAX,
   PLACE_MODE_DEFAULT,
   PLACE_MODE_OPTION,

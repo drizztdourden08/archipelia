@@ -7,12 +7,11 @@ import { tickRound } from './tick-round';
 const scheduleRound = (ctx: LobbyContext, lobby: Lobby): void => {
   const round = openRound(lobby);
   if (!round) return;
-  for (const at of [round.hideEndsAt, round.seekEndsAt]) {
-    if (at === undefined) continue;
-    setTimeout(() => {
-      void tickRound(ctx, lobby.id, round.number).catch((error: unknown) => ctx.deps.log(`seek round fault: ${String(error)}`));
-    }, Math.max(0, at - ctx.now())).unref();
-  }
+  const now = ctx.now();
+  const delays = [round.hideEndsAt, round.seekEndsAt].flatMap((at) => (at === undefined || at <= now ? [] : [at - now]));
+  ctx.roundTimers.replace(lobby.id, delays, () => {
+    void tickRound(ctx, lobby.id, round.number).catch((error: unknown) => ctx.deps.log(`seek round fault: ${String(error)}`));
+  });
 };
 
 export { scheduleRound };

@@ -9,7 +9,7 @@ const tickRound = async (ctx: LobbyContext, lobbyId: string, number: number): Pr
   const current = await ctx.book.get(lobbyId);
   if (!current || openRound(current)?.number !== number) return;
   const now = ctx.now();
-  const lobby = await ctx.book.commit(lobbyId, (draft) => settleRound(draft, now));
+  const lobby = await ctx.book.commit(lobbyId, (draft) => settleRound(draft, now, ctx.hub.connected(lobbyId)));
   ctx.publish(lobby);
   broadcastRace(ctx, lobby, roundNews(lobby, now));
 };

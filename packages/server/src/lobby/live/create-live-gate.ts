@@ -1,10 +1,12 @@
 /* @layer core @kind logic */
 import { LIVE_FRAMES_PER_SECOND, LIVE_WINDOW_MS, PICTURE_MIN_INTERVAL_MS, RELAY_BURST_BYTES, RELAY_BYTES_PER_SECOND } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { MemberRef } from '../lobby-service.type';
+import { createPlaceMoves } from './create-place-moves';
 
 const createLiveGate = () => {
   const frames = new Map<string, number[]>();
   const places = new Map<string, string>();
+  const moveAllowed = createPlaceMoves();
   const pictures = new Map<string, number>();
   const budgets = new Map<string, { bytes: number; at: number }>();
   const keyOf = ({ lobbyId, memberId }: MemberRef) => `${lobbyId}/${memberId}`;
@@ -34,8 +36,12 @@ const createLiveGate = () => {
     return allowed;
   };
 
-  const moveTo = (ref: MemberRef, place: string | undefined): void => {
-    if (place !== undefined) places.set(keyOf(ref), place);
+  const moveTo = (ref: MemberRef, place: string | undefined, now: number): boolean => {
+    const key = keyOf(ref);
+    if (place === undefined || places.get(key) === place) return true;
+    if (!moveAllowed(key, place, now)) return false;
+    places.set(key, place);
+    return true;
   };
 
   const placeOf = (ref: MemberRef): string | undefined => places.get(keyOf(ref));

@@ -66,7 +66,15 @@ const PLACE_SEAL_SCHEMA = {
   $defs: PLAY_SCHEMA_DEFS,
   type: 'object',
   required: ['type', 'round', 'place'],
-  properties: { type: { const: 'place.seal' }, ...SIGNED_PROPERTIES, round: { $ref: '#/$defs/roundNumber' }, place: { $ref: '#/$defs/secretPlace' } },
+  properties: {
+    type: { const: 'place.seal' },
+    ...SIGNED_PROPERTIES,
+    round: { $ref: '#/$defs/roundNumber' },
+    place: { $ref: '#/$defs/secretPlace' },
+    x: { $ref: '#/$defs/placeCoordinate' },
+    y: { $ref: '#/$defs/placeCoordinate' },
+    done: { type: 'boolean' },
+  },
 };
 
 const SEEK_FOUND_SCHEMA = {
@@ -81,6 +89,8 @@ const SEEK_FOUND_SCHEMA = {
     round: { $ref: '#/$defs/roundNumber' },
     hider: { $ref: '#/$defs/text64' },
     place: { $ref: '#/$defs/secretPlace' },
+    x: { $ref: '#/$defs/placeCoordinate' },
+    y: { $ref: '#/$defs/placeCoordinate' },
   },
 };
 

@@ -3,6 +3,7 @@ import type { ServerAccess } from './access/access.type';
 import type { LobbyHub } from './hub/lobby-hub.type';
 import type { LiveGate } from './live/live.type';
 import type { LobbyServiceDeps } from './lobby-service.type';
+import type { RoundTimers } from './seek/seek.type';
 import type { Lobby } from '@archipelia/model';
 import type { createLobbyBook } from './state/create-lobby-book';
 import type { createQueue } from './state/create-queue';
@@ -21,6 +22,7 @@ type LobbyContext = {
   publish: (lobby: Lobby) => void;
   uploads: ReturnType<typeof createUploads>;
   live: LiveGate;
+  roundTimers: RoundTimers;
   tables: EventTables;
 };
 

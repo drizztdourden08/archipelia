@@ -7,6 +7,7 @@ import { createLiveGate } from './live/create-live-gate';
 import type { LobbyContext } from './lobby-context.type';
 import type { LobbyServiceDeps } from './lobby-service.type';
 import { createLobbyProtocol } from './protocol/create-lobby-protocol';
+import { createRoundTimers } from './seek/create-round-timers';
 import { createSessionTracker } from './start/create-session-tracker';
 import { createLobbyBook } from './state/create-lobby-book';
 import { createQueue } from './state/create-queue';
@@ -26,6 +27,7 @@ const createLobbyService = (deps: LobbyServiceDeps) => {
     queue: createQueue(),
     uploads: createUploads(() => ctx),
     live: createLiveGate(),
+    roundTimers: createRoundTimers(),
     tables,
     publish: (lobby) => {
       if (lobby.phase === 'closed') tables.forget(lobby.id);

@@ -1,6 +1,6 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
-import { LIVE_FRAMES_PER_SECOND, PICTURE_BASE64_MAX } from '@drizztdourden08/archipelia-lobby-protocol';
+import { LIVE_FRAMES_PER_SECOND, PICTURE_BASE64_MAX, PLACE_CHANGE_MIN_INTERVAL_MS } from '@drizztdourden08/archipelia-lobby-protocol';
 import { dataOf, settled, startSeek, stateUntil } from './seek-kit';
 
 describe('I-266 pictures and live frames', { tags: ['critical'] }, () => {
@@ -57,6 +57,22 @@ describe('I-266 pictures and live frames', { tags: ['critical'] }, () => {
     expect(await cid.client.next('live.frame')).toMatchObject({ from: host.id, data: dataOf('host 2') });
     ann.client.send({ type: 'live.send', seq: 6, data: dataOf('ann 3') });
     expect([(await bob.client.next('live.frame')).data, (await bob.client.next('live.frame')).data]).toEqual([dataOf('ann 1'), dataOf('ann 3')]);
+    await stop();
+  });
+
+  test('a changed place sent too soon is dropped', async () => {
+    const { playerOf, advance, stop } = await startSeek(['Ann']);
+    const [host, ann] = [playerOf('Host'), playerOf('Ann')] as const;
+    host.client.send({ type: 'live.send', seq: 2, data: dataOf('host here'), place: 'attic' });
+    await settled(host, 3);
+    ann.client.send({ type: 'live.send', seq: 2, data: dataOf('first'), place: 'attic' });
+    ann.client.send({ type: 'live.send', seq: 3, data: dataOf('too soon'), place: 'cellar' });
+    ann.client.send({ type: 'live.send', seq: 4, data: dataOf('same'), place: 'attic' });
+    await settled(ann, 5);
+    advance(PLACE_CHANGE_MIN_INTERVAL_MS);
+    ann.client.send({ type: 'live.send', seq: 6, data: dataOf('moved') });
+    const got = [await host.client.next('live.frame'), await host.client.next('live.frame'), await host.client.next('live.frame')];
+    expect(got.map((frame) => frame.data)).toEqual([dataOf('first'), dataOf('same'), dataOf('moved')]);
     await stop();
   });
 

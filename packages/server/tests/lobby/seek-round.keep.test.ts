@@ -1,6 +1,6 @@
 /* @layer tests @kind test */
 import { describe, expect, test } from 'vitest';
-import { placeCommitmentOf } from '@drizztdourden08/archipelia-lobby-protocol';
+import { CLAIM_MIN_INTERVAL_MS, placeCommitmentOf } from '@drizztdourden08/archipelia-lobby-protocol';
 import { startSeek, stateUntil } from './seek-kit';
 
 const ANN_SALT = 'ann-salt-0123456789';
@@ -20,6 +20,8 @@ describe('I-266 a hide and seek round on a self room', { tags: ['critical'] }, (
 
     advance(60000);
     host.client.send({ type: 'seek.found', seq: 3, round: 1, hider: ann.id, place: 'attic' });
+    await stateUntil(host.client, (state) => state.claims.length === 1);
+    advance(CLAIM_MIN_INTERVAL_MS);
     host.client.send({ type: 'seek.found', seq: 4, round: 1, hider: bob.id, place: 'garden' });
     await stateUntil(bob.client, (state) => state.phase === 'revealing');
     bob.client.send({ type: 'seek.answer', seq: 3, round: 1, seeker: host.id, found: false });
@@ -63,6 +65,31 @@ describe('I-266 a hide and seek round on a self room', { tags: ['critical'] }, (
 
     host.client.send({ type: 'round.begin', seq: 6, hideMs: 60000 });
     expect(await stateUntil(host.client, (state) => state.round === 2)).toMatchObject({ hiders: [ann.id], seekers: [host.id] });
+    await stop();
+  });
+
+  test('round.end while hiding closes the round and a hider without a place is absent', async () => {
+    const { playerOf, stop } = await startSeek(['Ann']);
+    const [host, ann] = [playerOf('Host'), playerOf('Ann')] as const;
+    host.client.send({ type: 'round.begin', seq: 2, hiders: [ann.id], hideMs: 60000 });
+    await stateUntil(ann.client, (state) => state.phase === 'hiding');
+    host.client.send({ type: 'round.end', seq: 3 });
+    expect((await ann.client.next('round.results')).hiders.map((row) => row.verdict)).toEqual(['absent']);
+    await stop();
+  });
+
+  test('a seeker who leaves does not hold the round', async () => {
+    const { playerOf, advance, stop } = await startSeek(['Ann', 'Bob'], [{ name: 'placeMode', value: 'seal' }]);
+    const [host, ann, bob] = [playerOf('Host'), playerOf('Ann'), playerOf('Bob')] as const;
+    host.client.send({ type: 'round.begin', seq: 2, hiders: [ann.id], hideMs: 60000 });
+    await stateUntil(ann.client, (state) => state.phase === 'hiding');
+    ann.client.send({ type: 'place.seal', seq: 2, round: 1, place: 'attic' });
+    await stateUntil(host.client, (state) => state.committed.length === 1);
+    advance(60000);
+    host.client.send({ type: 'seek.found', seq: 3, round: 1, hider: ann.id, place: 'attic' });
+    await stateUntil(ann.client, (state) => state.claims.length === 1);
+    bob.client.send({ type: 'leave', seq: 2 });
+    expect((await ann.client.next('round.results')).finds.map((find) => find.seeker)).toEqual([host.id]);
     await stop();
   });
 });

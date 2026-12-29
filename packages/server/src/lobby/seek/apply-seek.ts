@@ -12,10 +12,11 @@ import { revealPlace } from './reveal-place';
 import { sealPlace } from './seal-place';
 import type { SeekStep } from './seek.type';
 
-const applyMove = (draft: Lobby, member: LobbyMember, { message, now, commitment }: SeekStep): Failure | null => {
+const applyMove = (draft: Lobby, member: LobbyMember, step: SeekStep): Failure | null => {
+  const { message, now, commitment } = step;
   switch (message.type) {
     case 'round.begin':
-      return beginRound(draft, message, now);
+      return beginRound(draft, message, step);
     case 'round.end':
       return endRound(draft, now);
     case 'place.commit':

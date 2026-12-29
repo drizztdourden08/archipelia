@@ -9,6 +9,7 @@ import { getFile } from '../member/get-file';
 import { leaveLobby } from '../member/leave-lobby';
 import { setReady } from '../member/set-ready';
 import { setSlots } from '../member/set-slots';
+import { settleAway } from '../seek/settle-away';
 import { activeMember } from '../state/active-member';
 import { handlePlay } from './handle-play';
 import { lobbyBrowse } from './lobby-browse';
@@ -27,6 +28,7 @@ const createLobbyProtocol = (ctx: LobbyContext) => {
       ctx.hub.detach(ref, link);
       ctx.uploads.forgetLater(ref);
       ctx.live.forget(ref);
+      void settleAway(ctx, ref.lobbyId).catch((error: unknown) => ctx.deps.log(`seek round fault: ${String(error)}`));
     },
     ready: (ref: MemberRef, ready: boolean) => setReady(ctx, ref, ready),
     leave: (ref: MemberRef) => leaveLobby(ctx, ref),

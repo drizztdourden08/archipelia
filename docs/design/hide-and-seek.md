@@ -30,11 +30,11 @@ is over and closes the lobby.
 Client to server. Every one carries `seq`, and `counter` and `sig` when the member has a key.
 
 - `round.begin` (host): `hiders` (optional), `hideMs`, `seekMs` (optional, no limit without it).
-- `round.end` (host): ends the seeking, or closes a round that waits for reveals.
+- `round.end` (host): ends the seeking, or closes a round that is hiding or waits for reveals.
 - `place.commit` (hider): `round`, `commitment`.
 - `place.reveal` (hider): `round`, `place`, `salt`.
-- `place.seal` (hider, sealed mode): `round`, `place`.
-- `seek.found` (seeker): `round`, `hider`, `place` (optional).
+- `place.seal` (hider, sealed mode): `round`, `place`, `x`, `y` and `done` (optional).
+- `seek.found` (seeker): `round`, `hider`, `place`, `x` and `y` (optional).
 - `seek.answer` (hider): `round`, `seeker`, `found`.
 - `picture.send` (any member): `mime`, `data`, `width` and `height` (optional).
 - `live.send` (any member): `data`, `place` (optional).
@@ -61,8 +61,9 @@ Server to client.
 `round.begin` names the hiders. Without a list the server rotates: the next player in join order
 after the first hider of the last round hides, alone. The first round starts with the first
 player in join order, so the host hides first. Every other approved player is a seeker.
-A round needs at least one hider and one seeker. A player who joins later watches until the
-next round.
+Only players who are connected take part: rotation skips the others, and a named hider who is not
+connected is refused. A round needs at least one hider and one seeker. A player who joins later
+watches until the next round.
 
 A round has four phases. The server keeps the moments and works out the phase from its clock
 on every message, and every client can show the same clock with `time.ping`. Two timers, at
@@ -75,11 +76,22 @@ nothing else. A player who joins or comes back gets the current `round.state`, o
    hiding, since the hider still moves. A hider with no commitment at the end is out of the round.
 2. `seeking`, until `seekEndsAt`, until every seeker has an open claim on every hider who
    committed, or until the host sends `round.end`. Seekers claim and hiders answer. Once every
-   claim is in, the round stays in revealing even if a hider then denies one. The host's
-   `round.end` is refused while hiding.
+   claim is in, the round stays in revealing even if a hider then denies one. A seeker who is not
+   connected is not waited for. While every seeker is away, the round waits.
 3. `revealing`. Every hider who committed sends `place.reveal`. The last good reveal closes the
    round. The host's `round.end` closes it too, and a hider who did not reveal is marked so.
 4. `over`. The server sends `round.results`, adds the points to the score and opens the lobby.
+
+The host's `round.end` during hiding closes the round at once. A hider who has not sealed or
+committed is `absent`. The usual point rule applies.
+
+## Leaving a round
+
+A member who leaves, is refused or is removed is taken out of the running round. A seeker goes
+with its claims. A hider loses its commitment and place and counts as `absent`. If no hider is
+left during hiding, hiding ends and the round goes on to close. A member who only loses the
+connection stays in the round and may come back. It is not waited for as a seeker. A hider who
+lost the connection still has until the end of hiding.
 
 ## The secret place
 
@@ -103,7 +115,10 @@ the place after hiding, and the server learns it only at the reveal.
 
 A seeker sends `seek.found` when its game says the hider is found, with the place it found the
 hider at when the game knows it. A new claim on the same hider replaces the old one and takes
-the new moment. The hider answers with `seek.answer`. At the close a claim counts when:
+the new moment. A confirmed claim is the exception: it stays, and a later claim by the same
+seeker on the same hider changes nothing. A seeker may claim once every 2 seconds
+(`CLAIM_MIN_INTERVAL_MS`). A claim sooner than that is refused with `too-soon`, which is not
+fatal. It has its own code so a game can tell it from a wrong phase and try again. The hider answers with `seek.answer`. At the close a claim counts when:
 
 - the hider revealed and the claim's place is the revealed place, or
 - the hider answered yes, or
@@ -116,9 +131,21 @@ the new moment. The hider answers with `seek.answer`. At the close a claim count
 A world picks one of two modes with the setup option `placeMode`: `commit` (the default) or
 `seal`. The mode is fixed when the round begins. In sealed mode the hider sends `place.seal`
 with the place itself, and only the server keeps it. A hider may seal again while hiding. When
-a seeker claims a find, the server judges it at once by exact equality of the claimed place
-with the sealed one: a match is confirmed and a claim without a place or with another place is
-denied. Only the finder of a confirmed claim gets `place.found` with the place. `seek.answer`,
+a seeker claims a find, the server judges it at once. The claimed place text must equal the
+sealed one: a claim without a place or with another place is denied.
+
+A seal with `done` set says the hider is ready. When every hider in the round is done, hiding
+ends at once: `hideEndsAt` becomes now, the seeking keeps its full length and `round.state` goes
+out. The last seal of a hider decides whether it is done.
+
+With the setup option `hiderMoves` (default off) a hider who sealed may also seal while seeking.
+The new place replaces the old one. Claims already judged keep their verdict.
+
+A place may carry the numbers `x` and `y`. With the setup option `findRange` (a number, none by
+default), and both the sealed place and the claim carrying `x` and `y`, a find needs the same
+place text and a Chebyshev distance of at most `findRange`. That is the larger of the two
+differences, so the range is a square. When either side has no coordinates, the place text
+alone decides. Only the finder of a confirmed claim gets `place.found` with the place. `seek.answer`,
 `place.commit` and `place.reveal` are refused in a sealed round, and `place.seal` in a commitment
 round, with `round-phase`. The round closes as soon as every claim is confirmed, since every
 place is already known, and `round.results` shows every place to everyone as in commitment mode.
@@ -126,8 +153,8 @@ place is already known, and `round.results` shows every place to everyone as in 
 The trade-off: commitment mode never shows the place to the server before the reveal, but it
 trusts each hider to answer claims and to reveal, and a hider who stays silent only loses points.
 Sealed mode needs no answer and no reveal, and a seeker can never learn a place it did not find,
-but the server sees every place and the judge is plain equality, so a game whose finds need a
-fuzzy test stays on commitment mode.
+but the server sees every place and the judge is only equality and range, so a game whose finds
+need another test stays on commitment mode.
 
 ## Points
 
@@ -155,7 +182,9 @@ connection drops.
 
 A frame may name a place, an opaque key of at most 64 characters. The server remembers the last
 place each member named. A frame that names a place reaches only members whose last place is
-the same. A frame without a place has no place filter.
+the same. A frame without a place has no place filter. A sender may change its place once every 2 seconds
+(`PLACE_CHANGE_MIN_INTERVAL_MS`). A frame with a new place sooner than that is dropped without an
+answer. A frame with the same place as the last one is not limited by this.
 
 Then the role decides, in a seek lobby during a round.
 
@@ -210,8 +239,8 @@ events or 4 MB refuses new events with `table-full`. The table works in seek and
 
 A seek world declares a play `seek` on the room `self`, with its options as any other play. The
 server reads three toggle options by name from the filled setup: `seekersSeeSeekers`,
-`hidersSeeSeekers` and `seekersSeeHiders`, and the choice option `placeMode` (`commit` or
-`seal`). A world that leaves one out gets the default above.
+`hidersSeeSeekers` and `seekersSeeHiders`, the choice option `placeMode` (`commit` or
+`seal`), the toggle `hiderMoves` and the range `findRange`. A world that leaves one out gets the default above.
 Every other option is the game's own, passed to every member in `lobby.setup`.
 
 ## Limits
@@ -221,6 +250,8 @@ Every other option is the game's own, passed to every member in `lobby.setup`.
 | Hiders named in `round.begin` | 8 |
 | Hiding or seeking time | one day |
 | Place | 256 characters |
+| Claims | one every 2 seconds per seeker |
+| Live place change | one every 2 seconds per sender |
 | Salt | 16 to 128 characters |
 | Picture | 20480 bytes, ten a second |
 | Live frame | 512 bytes, 30 a second |

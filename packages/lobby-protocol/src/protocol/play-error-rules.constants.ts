@@ -16,6 +16,7 @@ const PLAY_ERROR_RULES = {
   'race-phase': { fatal: 'never', close: null },
   'setup-refused': { fatal: 'never', close: null },
   'round-phase': { fatal: 'never', close: null },
+  'too-soon': { fatal: 'never', close: null },
   'reveal-mismatch': { fatal: 'never', close: null },
   'name-taken': { fatal: 'before-welcome', close: CLOSE_CODES.forbidden },
   'not-keeper': { fatal: 'never', close: null },
