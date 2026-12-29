@@ -1,8 +1,8 @@
 /* @layer core @kind types */
-import type { FindRow, HiderVerdict, PlaceCommit, PlaceReveal, RoundBegin, RoundEnd, SeekAnswer, SeekFound } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { FindRow, HiderVerdict, PlaceCommit, PlaceReveal, PlaceSeal, RoundBegin, RoundEnd, SeekAnswer, SeekFound } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { MemberOutcome } from '../state/member-commit.type';
 
-type SeekRequest = RoundBegin | RoundEnd | PlaceCommit | PlaceReveal | SeekFound | SeekAnswer;
+type SeekRequest = RoundBegin | RoundEnd | PlaceCommit | PlaceReveal | PlaceSeal | SeekFound | SeekAnswer;
 
 type SeekStep = { message: SeekRequest; now: number; commitment: string };
 

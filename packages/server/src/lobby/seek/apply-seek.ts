@@ -1,30 +1,37 @@
 /* @layer core @kind logic */
 import type { Failure } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { Lobby, LobbyMember } from '@archipelia/model';
-import { NOT_HOST } from '../race/race.constants';
 import { answerClaim } from './answer-claim';
 import { beginRound } from './begin-round';
 import { claimFound } from './claim-found';
 import { commitPlace } from './commit-place';
 import { endRound } from './end-round';
+import { hostRefusal } from './host-refusal';
+import { modeRefusal } from './mode-refusal';
 import { revealPlace } from './reveal-place';
+import { sealPlace } from './seal-place';
 import type { SeekStep } from './seek.type';
 
-const applySeek = (draft: Lobby, member: LobbyMember, { message, now, commitment }: SeekStep): Failure | null => {
+const applyMove = (draft: Lobby, member: LobbyMember, { message, now, commitment }: SeekStep): Failure | null => {
   switch (message.type) {
     case 'round.begin':
-      return member.host === true ? beginRound(draft, message, now) : NOT_HOST;
+      return beginRound(draft, message, now);
     case 'round.end':
-      return member.host === true ? endRound(draft, now) : NOT_HOST;
+      return endRound(draft, now);
     case 'place.commit':
       return commitPlace(draft, member, message, now);
     case 'place.reveal':
       return revealPlace(draft, member, message, { commitment, now });
+    case 'place.seal':
+      return sealPlace(draft, member, message, now);
     case 'seek.found':
       return claimFound(draft, member, message, now);
     case 'seek.answer':
       return answerClaim(draft, member, message, now);
   }
 };
+
+const applySeek = (draft: Lobby, member: LobbyMember, step: SeekStep): Failure | null =>
+  hostRefusal(member, step.message.type) ?? modeRefusal(draft, step.message.type) ?? applyMove(draft, member, step);
 
 export { applySeek };

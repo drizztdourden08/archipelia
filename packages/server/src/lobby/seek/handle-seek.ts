@@ -5,6 +5,7 @@ import type { LobbyContext } from '../lobby-context.type';
 import type { MemberRef } from '../lobby-service.type';
 import { broadcastRace } from '../race/broadcast-race';
 import { applySeek } from './apply-seek';
+import { foundNews } from './found-news';
 import { roundNews } from './round-news';
 import { scheduleRound } from './schedule-round';
 import type { SeekRequest } from './seek.type';
@@ -22,6 +23,7 @@ const handleSeek = async (ctx: LobbyContext, ref: MemberRef, message: SeekReques
   ctx.publish(lobby);
   if (failure && !moved) return failure;
   broadcastRace(ctx, lobby, roundNews(lobby, now));
+  for (const found of failure ? [] : foundNews(lobby, ref.memberId, message)) ctx.hub.send(ref, found);
   if (message.type === 'round.begin' && !failure) scheduleRound(ctx, lobby);
   return failure;
 };

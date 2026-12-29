@@ -6,8 +6,11 @@ type LobbySeekCommit = { member: string; commitment: string };
 
 type LobbySeekReveal = { member: string; place: string };
 
+type LobbyPlaceMode = 'commit' | 'seal';
+
 type LobbyRound = {
   number: number;
+  placeMode?: LobbyPlaceMode;
   hiders: string[];
   seekers: string[];
   startedAt: number;
@@ -24,4 +27,4 @@ type LobbySeekScore = { member: string; points: number };
 
 type LobbySeek = { round?: LobbyRound; scores: LobbySeekScore[] };
 
-export type { LobbyRound, LobbySeek, LobbySeekClaim, LobbySeekCommit, LobbySeekReveal, LobbySeekScore };
+export type { LobbyPlaceMode, LobbyRound, LobbySeek, LobbySeekClaim, LobbySeekCommit, LobbySeekReveal, LobbySeekScore };
