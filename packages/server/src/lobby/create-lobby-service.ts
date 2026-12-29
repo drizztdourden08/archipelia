@@ -1,5 +1,6 @@
 /* @layer core @kind logic */
 import type { HostTarget } from '@archipelia/model';
+import { listOwnAddresses } from '../network/list-own-addresses';
 import { createServerAccess } from './access/create-server-access';
 import { memoryAccessStore } from './access/memory-access-store';
 import { createLobbyAdmin } from './host/create-lobby-admin';
@@ -22,7 +23,7 @@ const createLobbyService = (deps: LobbyServiceDeps) => {
   const tables = createEventTables();
   const ctx: LobbyContext = {
     deps,
-    access: createServerAccess(deps.access ?? memoryAccessStore()),
+    access: createServerAccess(deps.access ?? memoryAccessStore(), listOwnAddresses),
     hub,
     book: createLobbyBook(deps.store, now),
     now,

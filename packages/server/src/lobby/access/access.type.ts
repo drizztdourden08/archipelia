@@ -12,6 +12,8 @@ type AccessView = { mode: AccessMode; allow: string[]; deny: string[]; passwordS
 
 type AccessPatch = { mode?: AccessMode; allow?: string[]; deny?: string[]; password?: string };
 
+type AddressSource = () => string[];
+
 type ServerAccess = ReturnType<typeof createServerAccess>;
 
-export type { AccessPatch, AccessStore, AccessView, PasswordHash, ServerAccess, StoredAccess };
+export type { AccessPatch, AccessStore, AccessView, AddressSource, PasswordHash, ServerAccess, StoredAccess };

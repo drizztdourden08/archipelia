@@ -4,6 +4,8 @@ import type { LobbyOpen, PlayLobbyBrowseReply } from '@drizztdourden08/archipeli
 import { browseRequest, gameOpens, openRequest } from './open-kit';
 import { helloOf } from './race-kit';
 import { linkOf, startService } from './security-kit';
+import { createServerAccess } from '../../src/lobby/access/create-server-access';
+import { memoryAccessStore } from '../../src/lobby/access/memory-access-store';
 
 const ADDRESS = '10.0.0.9';
 
@@ -40,6 +42,18 @@ describe('I-263 who may open a lobby', { tags: ['critical'] }, () => {
     const { kit, outcome } = await openWith({ mode: 'anybody', allow: [ADDRESS], deny: [ADDRESS] });
     expect(outcome).toMatchObject({ ok: false, failure: { code: 'open-refused' } });
     await kit.stop();
+  });
+});
+
+describe('I-263 this computer', { tags: ['critical'] }, () => {
+  test('the own addresses of the server open in local mode, unless denied', async () => {
+    const access = createServerAccess(memoryAccessStore(), () => ['192.168.1.20']);
+    await access.set({ mode: 'local' });
+    expect(await access.decide('192.168.1.20', undefined)).toEqual({ ok: true });
+    expect(await access.decide('::ffff:192.168.1.20', undefined)).toEqual({ ok: true });
+    expect(await access.decide('192.168.1.21', undefined)).toMatchObject({ ok: false });
+    await access.set({ deny: ['192.168.1.20'] });
+    expect(await access.decide('192.168.1.20', undefined)).toMatchObject({ ok: false });
   });
 });
 

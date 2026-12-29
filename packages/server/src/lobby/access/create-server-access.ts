@@ -1,7 +1,7 @@
 /* @layer core @kind logic */
 import type { AccessDecision } from '@drizztdourden08/archipelia-lobby-protocol';
 import { decideOpenAccess } from '@drizztdourden08/archipelia-lobby-protocol';
-import type { AccessPatch, AccessStore, AccessView, StoredAccess } from './access.type';
+import type { AccessPatch, AccessStore, AccessView, AddressSource, StoredAccess } from './access.type';
 import { hashPassword } from './hash-password';
 import { isAddressEntry } from './is-address-entry';
 import { passwordMatches } from './password-matches';
@@ -14,7 +14,7 @@ const checkEntries = (entries: string[]): string[] => {
   return entries;
 };
 
-const createServerAccess = (store: AccessStore) => {
+const createServerAccess = (store: AccessStore, ownAddresses: AddressSource) => {
   const set = async ({ mode, allow, deny, password }: AccessPatch): Promise<AccessView> => {
     const current = await store.read();
     const next: StoredAccess = {
@@ -32,7 +32,8 @@ const createServerAccess = (store: AccessStore) => {
   const decide = async (address: string, password: string | undefined): Promise<AccessDecision> => {
     const { password: stored, ...rules } = await store.read();
     const matches = rules.mode === 'password' && stored !== undefined && password !== undefined && (await passwordMatches(password, stored));
-    return decideOpenAccess({ ...rules, ...(matches ? { password } : {}) }, { address, ...(password === undefined ? {} : { password }) });
+    const allow = rules.mode === 'local' ? [...rules.allow, ...ownAddresses()] : rules.allow;
+    return decideOpenAccess({ ...rules, allow, ...(matches ? { password } : {}) }, { address, ...(password === undefined ? {} : { password }) });
   };
 
   return { get: async () => viewOf(await store.read()), set, decide };
