@@ -7,8 +7,9 @@ import { liveReceivers } from './live-receivers';
 import { liveSender } from './live-sender';
 
 const handlePicture = async (ctx: LobbyContext, ref: MemberRef, { mime, data, width, height }: PictureSend): Promise<Failure | null> => {
-  const lobby = await liveSender(ctx, ref);
-  if ('code' in lobby) return lobby;
+  const sender = await liveSender(ctx, ref);
+  if (!sender.ok) return sender.failure;
+  const lobby = sender.value;
   const now = ctx.now();
   if (!ctx.live.picture(ref, now)) return null;
   const sides = { ...(width === undefined ? {} : { width }), ...(height === undefined ? {} : { height }) };

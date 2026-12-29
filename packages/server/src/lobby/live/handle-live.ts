@@ -9,8 +9,9 @@ import { liveSender } from './live-sender';
 import { roleSees } from './role-sees';
 
 const handleLive = async (ctx: LobbyContext, ref: MemberRef, { data, place }: LiveSend): Promise<Failure | null> => {
-  const lobby = await liveSender(ctx, ref);
-  if ('code' in lobby) return lobby;
+  const sender = await liveSender(ctx, ref);
+  if (!sender.ok) return sender.failure;
+  const lobby = sender.value;
   const now = ctx.now();
   if (!ctx.live.frame(ref, now)) return null;
   ctx.live.moveTo(ref, place);
