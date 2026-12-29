@@ -1,5 +1,5 @@
 /* @layer protocol @kind logic */
-import type { OptionChoice, OptionDefinition, RangeOption, SetOption } from '../messages/world.type';
+import type { OptionChoice, OptionDefinition, RangeOption, SetOption, TextOption } from '../messages/world.type';
 import { SETUP_DATA_MAX_BYTES } from '../protocol/play.constants';
 import { isRecord } from '../validate/is-record';
 
@@ -19,6 +19,9 @@ const setProblem = ({ choices }: SetOption, value: unknown): string | null => {
   return new Set(entries).size === entries.length ? null : 'names a value twice';
 };
 
+const textProblem = ({ maxLength }: TextOption, value: unknown): string | null =>
+  typeof value === 'string' && value.length <= maxLength ? null : `must be a text of at most ${maxLength} characters`;
+
 const dictProblem = (value: unknown): string | null => {
   if (!isRecord(value)) return 'must be an object';
   return new TextEncoder().encode(JSON.stringify(value)).length <= SETUP_DATA_MAX_BYTES ? null : `must be at most ${SETUP_DATA_MAX_BYTES} bytes as JSON`;
@@ -33,7 +36,7 @@ const optionValueProblem = (option: OptionDefinition, value: unknown): string | 
     case 'range':
       return rangeProblem(option, value);
     case 'text':
-      return typeof value === 'string' && value.length <= option.maxLength ? null : `must be a text of at most ${option.maxLength} characters`;
+      return textProblem(option, value);
     case 'set':
       return setProblem(option, value);
     case 'dict':

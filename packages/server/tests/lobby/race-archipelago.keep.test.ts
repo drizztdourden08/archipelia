@@ -88,7 +88,7 @@ describe('I-265 an Archipelago race hosts its rooms from the world', { tags: ['c
   test('a pre_rolled dict is written into each player file', async () => {
     const preRolled = { pondDemands: [1, 2, 3], shopPrices: { bow: 50 } };
     const { templates, stop } = await raceWithTwo(archipelagoRace('own-copy', [{ name: 'pre_rolled', value: preRolled }]));
-    const written = templates.flatMap(setPlayers).map(({ source }): unknown => (source?.kind === 'yaml' ? JSON.parse(source.yaml) : null));
+    const written = templates.flatMap(setPlayers).map(({ source }): unknown => (source.kind === 'yaml' ? JSON.parse(source.yaml) : null));
     const file = { name: 'Racer', game: 'Relic of the Past', 'Relic of the Past': { pre_rolled: preRolled } };
     expect(written).toEqual([file, file]);
     await stop();
