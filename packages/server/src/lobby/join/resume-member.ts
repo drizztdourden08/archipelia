@@ -9,6 +9,7 @@ import { identityFailure } from '../race/identity-failure';
 import { renewIdentity } from '../race/renew-identity';
 import { admitInDraft } from './admit-in-draft';
 import { checkTrust } from './check-trust';
+import { claimName } from './claim-name';
 import { clientMeta } from './client-meta';
 import { pruneFiles } from '../member/prune-files';
 import { memberFacts } from './member-facts';
@@ -43,6 +44,7 @@ const resumeMember = async (ctx: LobbyContext, request: ResumeRequest): Promise<
   const saved = await ctx.book.commit(lobby.id, (draft) => {
     const member = draft.members.find((candidate) => candidate.id === found.id);
     if (member) {
+      claimName(draft, member.id, hello.player.displayName);
       Object.assign(member, { lastSeenAt: ctx.now(), client: clientMeta(hello), displayName: hello.player.displayName }, memberFacts(draft, hello));
       renewIdentity(member);
     }
