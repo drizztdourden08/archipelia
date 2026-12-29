@@ -1,14 +1,14 @@
 /* @layer renderer-app @kind component */
 import { useState } from 'react';
-import { ActionBar, CopyValue, FactsPanel, PasswordInput } from '@drizztdourden08/tessera/composites';
+import { ActionBar, FactsPanel, PasswordInput } from '@drizztdourden08/tessera/composites';
 import type { ActionItem } from '@drizztdourden08/tessera/composites';
-import { Button, Callout, Field, Inline, Stack, Status, Text } from '@drizztdourden08/tessera/primitives';
+import { Button, Field, Inline, Stack, Status } from '@drizztdourden08/tessera/primitives';
 import { entryStatus } from '../../../../lobbies/entry-status';
-import { formatPin } from '../../../../lobbies/format-pin';
 import { remoteFacts } from '../../behavior/remote-facts';
 import type { RemotePanelProps } from '../../ArchipeliaServers.type';
 import { OpenAccess } from '../OpenAccess';
 import { PanelHeading } from '../PanelHeading';
+import { TestNotice } from '../TestNotice';
 
 const RemoteServerPanel = ({ entry, model, test }: RemotePanelProps) => {
   const [token, setToken] = useState<string | null>(null);
@@ -22,7 +22,6 @@ const RemoteServerPanel = ({ entry, model, test }: RemotePanelProps) => {
     },
     { id: 'test', label: 'Test connection', icon: 'refresh-cw', kind: 'primary', onSelect: () => void model.retest(entry.id), disabled: busy },
   ];
-  const trust = test?.certSha256 ? <Button size="sm" variant="primary" disabled={busy} onClick={() => void model.trust(entry, test.certSha256 ?? '')}>Trust this certificate</Button> : null;
   return (
     <Stack>
       <PanelHeading
@@ -30,15 +29,7 @@ const RemoteServerPanel = ({ entry, model, test }: RemotePanelProps) => {
         status={<Status tone={status.tone} dot>{status.text}</Status>}
         actions={<ActionBar label={`${entry.label} actions`} actions={actions} align="end" />}
       />
-      {test && !test.ok && !test.certSha256 && <Callout tone="danger">{test.message}</Callout>}
-      {test?.certSha256 && (
-        <Callout tone="warning" action={trust}>
-          <Stack gap="xs">
-            <Text>{test.message}</Text>
-            <CopyValue value={formatPin(test.certSha256)} label="certificate fingerprint" mono />
-          </Stack>
-        </Callout>
-      )}
+      <TestNotice entry={entry} model={model} test={test} />
       <FactsPanel label={`${entry.label} details`} groups={[remoteFacts(entry, test)]} layout="boxed" />
       <OpenAccess key={`${entry.id}:${String(test?.ok)}`} serverId={entry.id} />
       {token !== null && (
