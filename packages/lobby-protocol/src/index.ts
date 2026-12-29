@@ -1,4 +1,7 @@
 /* @layer protocol @kind barrel */
+export { ACCESS_MODES, DEFAULT_ACCESS_SETTINGS } from './access/access.constants';
+export type { AccessDecision, AccessMode, AccessRequest, AccessSettings } from './access/access.type';
+export { decideOpenAccess } from './access/decide-open-access';
 export type { AdminMessage, JoinAddress, ServerTarget } from './admin/admin.type';
 export { joinAddress } from './admin/join-address';
 export { parseInvite } from './admin/parse-invite';
@@ -9,6 +12,7 @@ export { encodeMessage } from './codec/encode-message';
 export { createError } from './codec/create-error';
 export { closeCodeOf } from './codec/close-code-of';
 export { validateMessage } from './codec/validate-message';
+export { protocolVersionOf } from './codec/protocol-version-of';
 export type { DecodeOptions, DecodeOutcome, ErrorContext } from './codec/codec.type';
 export { buildBeacon } from './discovery/build-beacon';
 export { buildDiscoveryTxt } from './discovery/build-discovery-txt';
@@ -30,50 +34,67 @@ export type {
   DiscoveryRecord,
 } from './discovery/discovery.type';
 export { checkHello } from './hello/check-hello';
+export { checkPlayHello } from './hello/check-play-hello';
+export type { PlayHelloLobby } from './hello/check-play-hello.type';
 export { formatLobbyCode } from './lobby/format-lobby-code';
 export { CODE_ALPHABET, CODE_LENGTH } from './lobby/lobby-code.constants';
 export { lobbyJoinable } from './lobby/lobby-joinable';
+export { lobbyKindFailure } from './lobby/lobby-kind-failure';
+export { needsPlayProtocolFailure } from './lobby/needs-play-protocol-failure';
+export { speaksToVersionOne } from './lobby/speaks-to-version-one';
 export { joinTokenNotFoundFailure } from './lobby/join-token-not-found-failure';
 export { lobbyNotFoundFailure } from './lobby/lobby-not-found-failure';
 export { negotiateProtocol } from './lobby/negotiate-protocol';
 export { normalizeLobbyCode } from './lobby/normalize-lobby-code';
 export { rateLimitedFailure } from './lobby/rate-limited-failure';
-export type {
-  AdmissionMessage,
-  EngineRef,
-  ErrorMessage,
-  HeldSeat,
-  OpenSeats,
-  LobbyFailed,
-  LobbyInfoReply,
-  LobbyProgress,
-  LobbyStarted,
-  LobbyState,
-  RoomStatus,
-  StartedFile,
-  StateMember,
-  StateSlot,
-  Welcome,
-} from './messages/server.type';
-export type { BrowsedLobby, LobbyBrowseReply, LobbyBrowseRequest } from './messages/browse.type';
-export type { ClientInfo, Hello, LobbyInfoRequest, LobbyRef, ProtocolOffer, SlotEntry, WorldEntry, WorldProof } from './messages/hello.type';
-export type { ClientMessage, ProtocolMessage, ServerMessage, UnknownMessage } from './messages/message.type';
-export type {
-  FileChunk,
-  FileDone,
-  FileGet,
-  Leave,
-  Ready,
-  SlotsOk,
-  SlotsSet,
-  UploadBegin,
-  UploadChunk,
-  UploadDone,
-  UploadReady,
-} from './messages/upload.type';
+export type * from './messages';
 export { CLOSE_CODES } from './protocol/close-codes.constants';
 export { ERROR_CODE_LIST, ERROR_RULES } from './protocol/error-rules.constants';
 export type { ErrorFatality, ErrorRule } from './protocol/error-rules.type';
+export { PLAY_ERROR_CODE_LIST, PLAY_ERROR_RULES } from './protocol/play-error-rules.constants';
+export {
+  BUILD_CODE_MAX,
+  GAME_CAPABILITY_PREFIX,
+  LOBBY_PLAYS,
+  LOBBY_ROOMS,
+  OPTION_KINDS,
+  PLAY_CAPABILITIES,
+  PLAY_CLIENT_MESSAGE_TYPES,
+  PLAY_LOBBY_PHASES,
+  PLAY_PROTOCOL_VERSION,
+  PLAY_SERVER_MESSAGE_TYPES,
+  PLAY_UPLOAD_KINDS,
+  PROGRESS_NUMBERS_MAX,
+  PROGRESS_TEXT_MAX,
+  RACE_CAPABILITY,
+  RACE_REPORT_KINDS,
+  RACER_STATES,
+  REPORT_FIELD_KINDS,
+  REPORT_MIN_INTERVAL_MS,
+  SELF_ROOM_PHASES,
+  SETUP_DATA_MAX_BYTES,
+  SETUP_FACT_NAME_MAX,
+  SETUP_FACT_VALUE_MAX,
+  SETUP_FACTS_MAX,
+  SETUP_OPTION_TEXT_MAX,
+  SETUP_OPTIONS_MAX,
+  STANDINGS_VISIBILITY,
+} from './protocol/play.constants';
+export type {
+  LobbyKind,
+  LobbyPlay,
+  LobbyRoom,
+  OptionKind,
+  PlayClientMessageType,
+  PlayLobbyPhase,
+  PlayServerMessageType,
+  PlayUploadKind,
+  RaceReportKind,
+  RacerState,
+  ReportFieldKind,
+  SelfRoomPhase,
+  StandingsVisibility,
+} from './protocol/play.type';
 export {
   CAPABILITIES,
   CLIENT_MESSAGE_TYPES,
@@ -109,6 +130,7 @@ export type {
   MemberAdmission,
   PlatformArch,
   PlatformOs,
+  PlayErrorCode,
   ProofMethod,
   RoomState,
   RoomTls,
@@ -117,10 +139,18 @@ export type {
   TrustLevel,
   UploadKind,
 } from './protocol/protocol.type';
+export { canonicalJson } from './proof/canonical-json';
+export { identityTextOf } from './proof/identity-text-of';
+export { signedTextOf } from './proof/signed-text-of';
+export * from './protocol/proof.constants';
+export type * from './protocol/proof.type';
 export { resumeOutcome } from './resume/resume-outcome';
 export type { ResumeOutcome } from './resume/resume-outcome.type';
 export { CLIENT_SCHEMAS, SERVER_SCHEMAS } from './schemas/message-schemas';
+export { PLAY_CLIENT_SCHEMAS, PLAY_SERVER_SCHEMAS } from './schemas/play-message-schemas';
+export { PLAY_SCHEMA_DEFS } from './schemas/play-schema-defs';
 export { TOKEN_LENGTH } from './schemas/patterns.constants';
+export { PROOF_DEFS } from './schemas/proof-defs';
 export { SCHEMA_DEFS } from './schemas/schema-defs';
 export { validateSchema } from './validate/validate-schema';
 export type { Schema, SchemaProblem } from './validate/validate.type';

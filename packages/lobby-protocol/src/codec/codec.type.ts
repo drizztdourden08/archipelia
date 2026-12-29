@@ -2,7 +2,7 @@
 import type { ProtocolMessage, UnknownMessage } from '../messages/message.type';
 import type { Direction, Failure } from '../protocol/protocol.type';
 
-type DecodeOptions = { direction: Direction; maxBytes: number };
+type DecodeOptions = { direction: Direction; maxBytes: number; version?: number };
 
 type DecodeOutcome =
   | { ok: true; known: true; message: ProtocolMessage }

@@ -1,4 +1,5 @@
 /* @layer protocol @kind types */
+import type { LobbyPlay } from '../protocol/play.type';
 
 type DiscoveryRecord = {
   name: string;
@@ -8,11 +9,11 @@ type DiscoveryRecord = {
   open: boolean;
 };
 
-type DiscoveryBeacon = DiscoveryRecord & { port: number };
+type DiscoveryBeacon = Omit<DiscoveryRecord, 'ap'> & { ap?: string; play?: LobbyPlay[]; port: number };
 
 type DiscoveryFailure = 'too-large' | 'not-json' | 'wrong-app' | 'malformed';
 
-type DiscoveryParse<T extends DiscoveryRecord> =
+type DiscoveryParse<T extends { protocol: number }> =
   | { ok: true; record: T; compatible: boolean }
   | { ok: false; reason: DiscoveryFailure; detail: string };
 

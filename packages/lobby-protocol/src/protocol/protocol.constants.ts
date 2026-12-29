@@ -2,7 +2,7 @@
 
 const PROTOCOL_NAME = 'archipelia-lobby';
 const PROTOCOL_VERSION = 1;
-const SUPPORTED_PROTOCOL_VERSIONS = [1];
+const SUPPORTED_PROTOCOL_VERSIONS = [1, 2];
 
 const LOBBY_PATH = '/archipelia/lobby';
 const DEFAULT_PORT = 38290;

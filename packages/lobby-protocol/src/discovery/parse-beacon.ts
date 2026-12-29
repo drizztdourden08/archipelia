@@ -27,8 +27,11 @@ const parseBeacon = (datagram: string | Uint8Array): DiscoveryParse<DiscoveryBea
   }
   const outcome = finishDiscovery<DiscoveryBeacon>(DISCOVERY_BEACON_SCHEMA, value);
   if (!outcome.ok) return outcome;
-  const { name, id, protocol, ap, open, port } = outcome.record;
-  return { ok: true, record: { name, id, protocol, ap, open, port }, compatible: outcome.compatible };
+  const { name, id, protocol, ap, play, open, port } = outcome.record;
+  const record: DiscoveryBeacon = { name, id, protocol, open, port };
+  if (ap !== undefined) record.ap = ap;
+  if (play !== undefined) record.play = play;
+  return { ok: true, record, compatible: outcome.compatible };
 };
 
 export { parseBeacon };

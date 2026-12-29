@@ -2,11 +2,12 @@
 import type { ProtocolMessage, UnknownMessage } from '../messages/message.type';
 import type { Failure } from '../protocol/protocol.type';
 import type { DecodeOptions, DecodeOutcome } from './codec.type';
-import { LOBBY_INFO_MAX_REQUEST_BYTES } from '../protocol/protocol.constants';
+import { LOBBY_INFO_MAX_REQUEST_BYTES, PROTOCOL_VERSION } from '../protocol/protocol.constants';
 import { isRecord } from '../validate/is-record';
 import { byteLength } from './byte-length';
 import { SMALL_REQUEST_TYPES } from './codec.constants';
 import { schemaFor } from './message-types';
+import { protocolVersionOf } from './protocol-version-of';
 import { validateMessage } from './validate-message';
 
 const bad = (message: string, field?: string): DecodeOutcome => {
@@ -28,8 +29,8 @@ const infoTooBig = (type: string, size: number): string | null =>
     ? `A ${type} request is at most ${LOBBY_INFO_MAX_REQUEST_BYTES} bytes.`
     : null;
 
-const shapeFailure = (message: Record<string, unknown>, direction: DecodeOptions['direction']): DecodeOutcome => {
-  const first = validateMessage(direction, message)[0];
+const shapeFailure = (message: Record<string, unknown>, options: DecodeOptions): DecodeOutcome => {
+  const first = validateMessage(options.direction, message, options.version)[0];
   const type = String(message.type);
   if (first === undefined) return { ok: true, known: true, message: message as ProtocolMessage };
   if (type === 'hello') {
@@ -46,11 +47,12 @@ const decodeMessage = (text: string, options: DecodeOptions): DecodeOutcome => {
   if (typeof value.type !== 'string') return bad('The message has no type.', 'type');
   const tooBig = infoTooBig(value.type, size);
   if (tooBig !== null) return bad(tooBig);
-  if (schemaFor(options.direction, value.type) === null) {
+  const version = protocolVersionOf(value, options.version ?? PROTOCOL_VERSION);
+  if (schemaFor(options.direction, value.type, version) === null) {
     if (options.direction === 'c2s') return bad(`The type ${value.type} is not known.`, 'type');
     return { ok: true, known: false, message: value as UnknownMessage };
   }
-  return shapeFailure(value, options.direction);
+  return shapeFailure(value, options);
 };
 
 export { decodeMessage };
