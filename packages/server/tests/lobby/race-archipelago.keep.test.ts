@@ -74,7 +74,7 @@ const raceWithTwo = async (open: LobbyOpen) => {
 
 describe('I-265 an Archipelago race hosts its rooms from the world', { tags: ['critical'] }, () => {
   test('own copy runs one room per racer, same seed, one Racer slot each', async () => {
-    const { templates, started, stop } = await raceWithTwo(archipelagoRace('own-copy', [], '4242'));
+    const { templates, stop } = await raceWithTwo(archipelagoRace('own-copy', [], '4242'));
     expect(templates.map(playerNames)).toEqual([['Racer'], ['Racer']]);
     expect(templates.map((template) => template.generator.seed)).toEqual([4242, 4242]);
     expect(new Set(templates.map((template) => JSON.stringify(template.players))).size).toBe(1);
