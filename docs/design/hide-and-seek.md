@@ -1,8 +1,8 @@
 <!-- @layer docs @kind doc -->
 # Hide and seek, and the live channel
 
-Item I-266. Protocol 2 gains a third kind of play, `seek`, and two channels any lobby of a
-game can use: pictures and live frames. The game owns its rules (the growing picture, the
+Item I-266. Protocol 2 gains a third kind of play, `seek`, and four channels any lobby of a
+game can use: pictures, live frames, relayed messages and the event table. The game owns its rules (the growing picture, the
 clues, the found test). The server owns what must be fair: roles, rounds, secret places, the
 found claims, the score and who receives what. It follows the race (I-264) and the worlds
 (I-265).
@@ -12,8 +12,14 @@ found claims, the score and who receives what. It follows the race (I-264) and t
 A game opens a seek lobby with `lobby.open` and the kind `{ play: 'seek', room: 'self' }`. A
 seek lobby runs only on a `self` room. A member of a seek lobby declares `rounds.v1`,
 `place.secret.v1` and `seek.v1`. A member who also declares `live.v1` receives live frames, and
-one who declares `picture.v1` receives pictures. A member may send an `identity` key in `hello`
+one who declares `picture.v1` receives pictures. A member who declares `relay.v1` receives
+relayed messages, and one who declares `events.v1` uses the event table. A member may send an `identity` key in `hello`
 as in a race; then every round message is signed with a counter, as race messages are.
+
+In a seek lobby the name is the identity, so two players may not share one. A join, or a resume
+with a new name, whose name another player of the lobby already uses is refused with
+`name-taken` and the connection closes. Names are compared trimmed and without case. A player
+who was refused or removed frees the name.
 
 The lobby is `open` between rounds and `running` during one. A player joins only while it is
 `open`. The score runs for as long as the lobby lives; the host's game decides when the evening
@@ -27,10 +33,14 @@ Client to server. Every one carries `seq`, and `counter` and `sig` when the memb
 - `round.end` (host): ends the seeking, or closes a round that waits for reveals.
 - `place.commit` (hider): `round`, `commitment`.
 - `place.reveal` (hider): `round`, `place`, `salt`.
+- `place.seal` (hider, sealed mode): `round`, `place`.
 - `seek.found` (seeker): `round`, `hider`, `place` (optional).
 - `seek.answer` (hider): `round`, `seeker`, `found`.
 - `picture.send` (any member): `mime`, `data`, `width` and `height` (optional).
 - `live.send` (any member): `data`, `place` (optional).
+- `relay.send` (any member): `data`, `to` (optional).
+- `event.append` (any member): `kind`, `body`.
+- `table.keeper` (host): `keeper` (optional), `kinds`.
 
 Server to client.
 
@@ -40,6 +50,11 @@ Server to client.
   of the round and the running total per member.
 - `picture.show`: `from`, `at` and the picture as sent.
 - `live.frame`: `from`, `data` and `place` when the sender named one.
+- `place.found` (sealed mode, to the finder only): `round`, `hider`, `place`.
+- `relay.message`: `from`, `data` and `to` when the sender named one player.
+- `event.entry`: one event with its `number`, `from`, `at`, `kind` and `body`.
+- `event.table`: a page of the kept events, `entries` and `done`.
+- `table.state`: the `keeper`, the `kinds` the keeper owns and the `count` of events.
 
 ## Roles and phases
 
@@ -96,6 +111,24 @@ the new moment. The hider answers with `seek.answer`. At the close a claim count
 
 `round.state` shows each claim as `claimed`, `confirmed` or `denied`, never its place.
 
+## Sealed places
+
+A world picks one of two modes with the setup option `placeMode`: `commit` (the default) or
+`seal`. The mode is fixed when the round begins. In sealed mode the hider sends `place.seal`
+with the place itself, and only the server keeps it. A hider may seal again while hiding. When
+a seeker claims a find, the server judges it at once by exact equality of the claimed place
+with the sealed one: a match is confirmed and a claim without a place or with another place is
+denied. Only the finder of a confirmed claim gets `place.found` with the place. `seek.answer`,
+`place.commit` and `place.reveal` are refused in a sealed round, and `place.seal` in a commitment
+round, with `round-phase`. The round closes as soon as every claim is confirmed, since every
+place is already known, and `round.results` shows every place to everyone as in commitment mode.
+
+The trade-off: commitment mode never shows the place to the server before the reveal, but it
+trusts each hider to answer claims and to reveal, and a hider who stays silent only loses points.
+Sealed mode needs no answer and no reveal, and a seeker can never learn a place it did not find,
+but the server sees every place and the judge is plain equality, so a game whose finds need a
+fuzzy test stays on commitment mode.
+
 ## Points
 
 One rule, kept in one file. For each hider, the seekers who found them are ranked by the moment
@@ -137,11 +170,48 @@ Then the role decides, in a seek lobby during a round.
 Outside a round, and in a together lobby, every member receives every frame, with the place
 filter only.
 
+## Relayed messages
+
+`relay.send` carries an opaque message as base64, at most 48 KB of bytes (`RELAY_MAX_BYTES`), to
+one player named by `to` or to every other player. It is the general path for what a game sends
+once, such as a clue or a snapshot; pictures stay on their own message because their receivers
+show them. The server keeps nothing. It passes the message to every approved member who
+declared `relay.v1`, without a role filter. Each sender has a byte budget of 32 KB a second
+(`RELAY_BYTES_PER_SECOND`) with a burst of one full message (`RELAY_BURST_BYTES`). A message over
+the budget is dropped without an answer, as a live frame over the rate is. A `to` that names the
+sender or nobody in the lobby is refused with `bad-message`; a target offline or without
+`relay.v1` misses the message. Relayed messages work in seek and together lobbies. The server
+forgets the budget of a member when the connection drops.
+
+## The event table
+
+The table is the lobby's own ordered list of events, for what every player must agree on, such
+as co-op progress or who found whom. A member sends `event.append` with a `kind` of at most 64
+characters and a JSON `body` of at most 16 KB as UTF-8 JSON. The server gives the event the next
+`number`, adds `from` and `at`, keeps it and sends `event.entry` to every approved member who
+declared `events.v1`, the sender included, so the sender learns the number. There is one order
+for everybody: the order of the numbers.
+
+One member is the keeper. Only the keeper may append an event of a kind the keeper owns; anyone
+else gets `not-keeper`. The keeper is the host by default and owns every kind (`*`), so at first
+only the host appends. The host changes it with `table.keeper`: `keeper` names an approved
+player (without it the host keeps the table) and `kinds` lists the owned kinds, `*` for all, or
+none so anyone appends anything. Every member then gets `table.state`. A keeper who leaves the
+lobby hands the table back to the host until the host names another.
+
+A member who joins, comes back or is approved gets `table.state` and the whole table in
+`event.table` pages of at most 1024 events or 256 KB each; the last page has `done` set. A live
+`event.entry` may come before the replay ends when a member takes over its own connection, so a
+game keeps events by number. The table lives in the server's memory for as long as the lobby,
+is forgotten when the lobby closes and is lost when the server restarts. A table past 10000
+events or 4 MB refuses new events with `table-full`. The table works in seek and together lobbies.
+
 ## The world
 
 A seek world declares a play `seek` on the room `self`, with its options as any other play. The
 server reads three toggle options by name from the filled setup: `seekersSeeSeekers`,
-`hidersSeeSeekers` and `seekersSeeHiders`. A world that leaves one out gets the default above.
+`hidersSeeSeekers` and `seekersSeeHiders`, and the choice option `placeMode` (`commit` or
+`seal`). A world that leaves one out gets the default above.
 Every other option is the game's own, passed to every member in `lobby.setup`.
 
 ## Limits
@@ -155,8 +225,13 @@ Every other option is the game's own, passed to every member in `lobby.setup`.
 | Picture | 20480 bytes, ten a second |
 | Live frame | 512 bytes, 30 a second |
 | Live place key | 64 characters |
+| Relayed message | 49152 bytes, 32768 bytes a second per sender |
+| Event kind | 64 characters |
+| Event body | 16384 bytes of JSON |
+| Event table | 10000 events, 4 MB |
+| Replay page | 1024 events, 256 KB |
 
 ## Out of scope here
 
-The kept event list for co-op progress, coalescing of frames of a kind, a deadline for reveals,
+A rate limit on events, a table kept across a server restart, coalescing of frames of a kind, a deadline for reveals,
 a game end message, and seek in the fake server of the testing kit.
