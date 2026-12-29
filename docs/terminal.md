@@ -325,6 +325,8 @@ progress. `room send` sends one console line, such as `/release Ana` or `/send A
 `room send` also reaches a room hosted by the desktop app: pass `--user-data` with the app's
 data folder, since its embedded server writes the same admin token.
 Open the room port (38281 by default) in the firewall for players outside the machine.
+Each room of a race takes the first free port from the room port up, so open a range for a
+race with one room per racer.
 
 ## Logs, files and watching
 

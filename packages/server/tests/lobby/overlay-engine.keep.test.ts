@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'vitest';
 import { generate } from '@archipelia/engine';
 import { createLocalHost } from '@archipelia/hosts';
 import type { EngineRuntime } from '@archipelia/model';
-import { freePort } from '../../src/core/engine/smoke/free-port';
+import { freePort } from '../../src/network/free-port';
 import { buildOverlay } from '../../src/lobby/overlay/build-overlay';
 import { probeWorld, probeYaml } from './probe-world';
 

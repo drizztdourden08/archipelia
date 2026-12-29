@@ -27,6 +27,7 @@ const opened = async (hostingLine: string, password?: string) => {
   const room = host.resume({ sessionId: 'r1', sessionDir, seedFile: 'AP_1.zip', server: {} as ServerSettings, password }).then(ready);
   await vi.waitFor(() => expect(server.line).not.toBe(before));
   server.line(hostingLine);
+  server.line('server listening on 0.0.0.0:38281');
   return { ready, room };
 };
 

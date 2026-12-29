@@ -19,6 +19,7 @@ type LobbyContext = {
   hub: LobbyHub;
   now: () => number;
   queue: ReturnType<typeof createQueue>;
+  roomPorts: Set<number>;
   publish: (lobby: Lobby) => void;
   uploads: ReturnType<typeof createUploads>;
   live: LiveGate;
