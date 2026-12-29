@@ -105,7 +105,7 @@ type LobbyRoom = {
   state: 'hosting' | 'stopped';
 };
 
-type LobbyRaceRoom = { sessionId: string; room?: LobbyRoom; racers: { memberId: string; slot: string }[] };
+type LobbyRaceRoom = { sessionId: string; game: string; room: LobbyRoom; racers: { memberId: string; slot: string }[] };
 
 type LobbyFailure = { stage: 'generate' | 'host'; message: string };
 

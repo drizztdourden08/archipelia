@@ -11,9 +11,10 @@ const rangeProblem = ({ min, max, step = 1 }: RangeOption, value: unknown): stri
 
 const setProblem = ({ choices }: SetOption, value: unknown): string | null => {
   if (!Array.isArray(value)) return 'must be a list';
-  const unknown: unknown = value.find((entry) => !offers(choices, entry));
-  if (unknown !== undefined) return `holds a value it does not offer: ${String(unknown)}`;
-  return new Set(value).size === value.length ? null : 'names a value twice';
+  const entries: readonly unknown[] = value;
+  const stray = entries.find((entry) => !offers(choices, entry));
+  if (stray !== undefined) return `holds a value it does not offer: ${String(stray)}`;
+  return new Set(entries).size === entries.length ? null : 'names a value twice';
 };
 
 const optionValueProblem = (option: OptionDefinition, value: unknown): string | null => {

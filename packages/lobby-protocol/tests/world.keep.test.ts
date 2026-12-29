@@ -5,7 +5,7 @@ import type { ArchipeliaWorld, LobbySetup, SetupOption } from '../src';
 import { checkWorld, fitSetup } from '../src';
 
 const rawWorld = (): Record<string, unknown> =>
-  JSON.parse(readFileSync(new URL('../fixtures/worlds/relic-of-the-past.world.json', import.meta.url), 'utf8'));
+  JSON.parse(readFileSync(new URL('../fixtures/worlds/relic-of-the-past.world.json', import.meta.url), 'utf8')) as Record<string, unknown>;
 
 const relic = (): ArchipeliaWorld => {
   const checked = checkWorld(rawWorld());
