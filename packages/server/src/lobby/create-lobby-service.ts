@@ -25,6 +25,7 @@ const createLobbyService = (deps: LobbyServiceDeps) => {
     book: createLobbyBook(deps.store, now),
     now,
     queue: createQueue(),
+    roomPorts: new Set(),
     uploads: createUploads(() => ctx),
     live: createLiveGate(),
     roundTimers: createRoundTimers(),

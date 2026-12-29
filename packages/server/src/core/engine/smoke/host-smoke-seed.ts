@@ -1,7 +1,7 @@
 /* @layer core @kind logic */
 import { createLocalHost } from '@archipelia/hosts';
 import { ENGINE_TEXT } from '@archipelia/engine/install';
-import { freePort } from './free-port';
+import { freePort } from '../../../network/free-port';
 import { SMOKE_BIND, SMOKE_HOST_MS, SMOKE_SERVER, SMOKE_STOP_MS } from './host-smoke.constants';
 import type { HostRequest } from '@archipelia/engine/install';
 
