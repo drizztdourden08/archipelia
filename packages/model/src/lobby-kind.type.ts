@@ -1,6 +1,6 @@
 /* @layer core @kind types */
 
-type LobbyPlayKind = 'together' | 'race';
+type LobbyPlayKind = 'together' | 'race' | 'seek';
 
 type LobbyRoomKind = 'self' | 'archipelago' | 'game';
 

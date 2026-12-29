@@ -1,6 +1,7 @@
 /* @layer core @kind types */
 import type { LobbyBuildRule, LobbyGameRef, LobbyKindChoice, LobbySetupRecord } from './lobby-kind.type';
 import type { LobbyIdentity, LobbyRace, LobbyRacer } from './lobby-race.type';
+import type { LobbySeek } from './lobby-seek.type';
 import type { GeneratorSettings, HostTarget, PlayerOrigin, RunSource, ServerSettings, SessionEngine } from './session.type';
 
 type LobbyAdmission = 'open' | 'host-approval';
@@ -122,6 +123,7 @@ type Lobby = {
   builds?: LobbyBuildRule;
   hostTokenHash?: string;
   race?: LobbyRace;
+  seek?: LobbySeek;
   options: LobbyOptions;
   source?: LobbySource;
   seats?: string[];

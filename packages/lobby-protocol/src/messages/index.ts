@@ -60,6 +60,21 @@ export type {
   TimePong,
 } from './race.type';
 export type {
+  ClaimRow,
+  FindRow,
+  HiderRow,
+  PlaceCommit,
+  PlaceReveal,
+  PointsRow,
+  RoundBegin,
+  RoundEnd,
+  RoundResults,
+  RoundState,
+  SeekAnswer,
+  SeekFound,
+} from './seek.type';
+export type { LiveFrame, LiveSend, PictureSend, PictureShow } from './live.type';
+export type {
   GameRef,
   LobbySetup,
   OptionValue,

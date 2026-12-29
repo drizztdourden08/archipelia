@@ -97,6 +97,8 @@ export type {
   SelfRoomPhase,
   StandingsVisibility,
 } from './protocol/play.type';
+export * from './protocol/seek.constants';
+export type * from './protocol/seek.type';
 export {
   CAPABILITIES,
   CLIENT_MESSAGE_TYPES,
@@ -145,6 +147,8 @@ export { canonicalJson } from './proof/canonical-json';
 export { identityTextOf } from './proof/identity-text-of';
 export { signedTextOf } from './proof/signed-text-of';
 export { rangesProofOf } from './proof/ranges-proof-of';
+export { placeCommitmentOf } from './proof/place-commitment-of';
+export type { PlaceSecret } from './proof/place-commitment.type';
 export type { RangesChallenge, ReadRange } from './proof/ranges-proof.type';
 export * from './protocol/proof.constants';
 export type * from './protocol/proof.type';

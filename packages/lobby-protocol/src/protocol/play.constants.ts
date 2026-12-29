@@ -1,8 +1,9 @@
 /* @layer protocol @kind config */
+import { ROUNDS_CAPABILITY, SECRET_PLACE_CAPABILITY, SEEK_CAPABILITY } from './seek.constants';
 
 const PLAY_PROTOCOL_VERSION = 2;
 
-const LOBBY_PLAYS = ['together', 'race'] as const;
+const LOBBY_PLAYS = ['together', 'race', 'seek'] as const;
 const LOBBY_ROOMS = ['self', 'archipelago', 'game'] as const;
 const SELF_ROOM_PHASES = ['open', 'countdown', 'running', 'finished', 'closed'] as const;
 const PLAY_LOBBY_PHASES = ['open', 'locked', 'generating', 'hosting', 'countdown', 'running', 'finished', 'closed', 'failed'] as const;
@@ -10,7 +11,7 @@ const PLAY_UPLOAD_KINDS = ['world', 'yaml', 'setup'] as const;
 
 const RACE_CAPABILITY = 'race.v1';
 const GAME_CAPABILITY_PREFIX = 'game.';
-const PLAY_CAPABILITIES = { together: [], race: [RACE_CAPABILITY] } as const;
+const PLAY_CAPABILITIES = { together: [], race: [RACE_CAPABILITY], seek: [ROUNDS_CAPABILITY, SECRET_PLACE_CAPABILITY, SEEK_CAPABILITY] } as const;
 
 const BUILD_CODE_MAX = 64;
 const PROGRESS_NUMBERS_MAX = 8;
@@ -42,6 +43,14 @@ const PLAY_CLIENT_MESSAGE_TYPES = [
   'time.ping',
   'identity.proof',
   'build.answer',
+  'round.begin',
+  'round.end',
+  'place.commit',
+  'place.reveal',
+  'seek.found',
+  'seek.answer',
+  'picture.send',
+  'live.send',
 ] as const;
 
 const PLAY_SERVER_MESSAGE_TYPES = [
@@ -52,6 +61,10 @@ const PLAY_SERVER_MESSAGE_TYPES = [
   'race.results',
   'time.pong',
   'build.challenge',
+  'round.state',
+  'round.results',
+  'picture.show',
+  'live.frame',
 ] as const;
 
 export {

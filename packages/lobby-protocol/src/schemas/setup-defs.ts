@@ -43,6 +43,7 @@ const SETUP_DEFS = {
     oneOf: [
       { type: 'object', properties: { play: { const: 'together' }, room: { enum: ['archipelago', 'game'] } } },
       { type: 'object', properties: { play: { const: 'race' }, room: { $ref: '#/$defs/lobbyRoom' } } },
+      { type: 'object', properties: { play: { const: 'seek' }, room: { const: 'self' } } },
     ],
   },
   setupFact: {

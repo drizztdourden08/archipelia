@@ -15,6 +15,8 @@ const PLAY_ERROR_RULES = {
   'not-host': { fatal: 'never', close: null },
   'race-phase': { fatal: 'never', close: null },
   'setup-refused': { fatal: 'never', close: null },
+  'round-phase': { fatal: 'never', close: null },
+  'reveal-mismatch': { fatal: 'never', close: null },
 } satisfies Record<string, ErrorRule>;
 
 const PLAY_ERROR_CODE_LIST = Object.keys(PLAY_ERROR_RULES);
