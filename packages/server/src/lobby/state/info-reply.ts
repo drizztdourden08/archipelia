@@ -7,6 +7,7 @@ import { advertisedSeats } from './advertised-seats';
 import { apOf } from './ap-of';
 import { engineRef } from './engine-ref';
 import { fixedWorlds } from './fixed-worlds';
+import { legacyPhaseOf } from './legacy-phase-of';
 import { limitsOf } from './limits-of';
 import { playFactsOf } from './play-facts-of';
 import { usedSlots } from './used-slots';
@@ -14,7 +15,7 @@ import { usedSlots } from './used-slots';
 const sharedOf = (lobby: Lobby) => ({
   name: lobby.name,
   phase: lobby.phase,
-  joinable: lobbyJoinable(lobby.phase, usedSlots(lobby) >= lobby.options.maxSlots),
+  joinable: lobbyJoinable(legacyPhaseOf(lobby.phase), usedSlots(lobby) >= lobby.options.maxSlots),
   admission: lobby.options.admission,
   allowUnlisted: lobby.options.allowUnlisted,
   worlds: [...fixedWorlds(lobby)].map(([game, worldVersion]) => ({ game, worldVersion })),
@@ -29,7 +30,7 @@ const requiredBy = (lobby: Lobby): string[] => {
 const infoReply = (lobby: Lobby, serverVersion: string, version: number): LobbyInfoReply | PlayLobbyInfoReply => {
   const head = { type: 'lobby.info.reply' as const, server: { name: SERVER_NAME, version: serverVersion }, limits: limitsOf(lobby) };
   if (version < PLAY_PROTOCOL_VERSION) {
-    const body = { ...sharedOf(lobby), engine: { ap: apOf(lobby) }, requires: { capabilities: [REQUIRED_CAPABILITY] } };
+    const body = { ...sharedOf(lobby), phase: legacyPhaseOf(lobby.phase), engine: { ap: apOf(lobby) }, requires: { capabilities: [REQUIRED_CAPABILITY] } };
     return { ...head, protocol: { name: PROTOCOL_NAME, version: PROTOCOL_VERSION }, lobby: body };
   }
   const body = { ...sharedOf(lobby), ...engineRef(lobby), ...playFactsOf(lobby), requires: { capabilities: requiredBy(lobby) } };

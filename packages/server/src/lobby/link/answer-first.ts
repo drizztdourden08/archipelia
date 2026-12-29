@@ -1,5 +1,5 @@
 /* @layer core @kind logic */
-import type { Hello, LobbyBrowseRequest, LobbyInfoRequest } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { Hello, LobbyBrowseRequest, LobbyInfoRequest, PlayHello } from '@drizztdourden08/archipelia-lobby-protocol';
 import { rateLimitedFailure } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { Conversation } from './link.type';
 
@@ -26,7 +26,7 @@ const answerBrowse = async ({ options, wire }: Conversation, request: LobbyBrows
   return undefined;
 };
 
-const answerHello = async ({ options, state, wire }: Conversation, hello: Hello) => {
+const answerHello = async ({ options, state, wire }: Conversation, hello: Hello | PlayHello) => {
   const retry = options.limiter.blocked(options.address);
   if (retry !== null) return wire.fail(rateLimitedFailure(retry), hello.seq);
   const result = await options.protocol.join(hello, wire.link);
@@ -40,7 +40,7 @@ const answerHello = async ({ options, state, wire }: Conversation, hello: Hello)
   return wire.fail(result.failure, hello.seq);
 };
 
-const answerFirst = (conversation: Conversation, message: LobbyInfoRequest | LobbyBrowseRequest | Hello) => {
+const answerFirst = (conversation: Conversation, message: LobbyInfoRequest | LobbyBrowseRequest | Hello | PlayHello) => {
   if (message.type === 'lobby.info') return answerInfo(conversation, message);
   if (message.type === 'lobby.browse') return answerBrowse(conversation, message);
   return answerHello(conversation, message);

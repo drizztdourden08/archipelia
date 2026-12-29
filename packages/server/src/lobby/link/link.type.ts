@@ -21,7 +21,7 @@ type ConnectionOptions = {
   log: (message: string) => void;
 };
 
-type ConnectionState = { welcomed: boolean; closed: boolean; ref?: MemberRef; upload?: string };
+type ConnectionState = { welcomed: boolean; closed: boolean; version: number; ref?: MemberRef; upload?: string };
 
 type Wire = {
   link: LobbyLink;

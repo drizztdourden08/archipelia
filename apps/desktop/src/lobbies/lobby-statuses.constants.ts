@@ -6,6 +6,9 @@ const LOBBY_PHASES = defineStatuses({
   locked: { label: 'Locked', tone: 'warning' },
   generating: { label: 'Generating', tone: 'info', pulse: true },
   hosting: { label: 'Hosting', tone: 'primary' },
+  countdown: { label: 'Countdown', tone: 'info', pulse: true },
+  running: { label: 'Racing', tone: 'primary' },
+  finished: { label: 'Finished', tone: 'neutral' },
   closed: { label: 'Closed', tone: 'neutral' },
   failed: { label: 'Failed', tone: 'danger' },
 });

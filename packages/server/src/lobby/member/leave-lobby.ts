@@ -1,11 +1,15 @@
 /* @layer core @kind logic */
 import type { LobbyContext } from '../lobby-context.type';
 import type { MemberRef } from '../lobby-service.type';
+import { isRaceRoom } from '../race/is-race-room';
+import { leaveRace } from '../race/leave-race';
+import { RACE_PHASES } from '../race/race.constants';
 import { NORMAL_CLOSE, SEATED_PHASES } from './member.constants';
 import { pruneFiles } from './prune-files';
 
 const leaveLobby = async (ctx: LobbyContext, ref: MemberRef) => {
   const current = await ctx.book.get(ref.lobbyId);
+  if (current && isRaceRoom(current) && RACE_PHASES.includes(current.phase)) return leaveRace(ctx, ref);
   if (current && SEATED_PHASES.includes(current.phase)) {
     ctx.hub.close(ref, NORMAL_CLOSE);
     ctx.uploads.forgetLater(ref);

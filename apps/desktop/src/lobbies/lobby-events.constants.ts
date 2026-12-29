@@ -6,6 +6,9 @@ const PHASE_EVENT: Record<LobbyPhase, string> = {
   locked: 'The lobby is locked',
   generating: 'Making the seed',
   hosting: 'The room is hosting',
+  countdown: 'The race is about to start',
+  running: 'The race is running',
+  finished: 'The race is over',
   closed: 'The lobby is closed',
   failed: 'The run failed',
 };

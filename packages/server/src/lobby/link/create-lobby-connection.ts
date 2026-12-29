@@ -1,10 +1,10 @@
 /* @layer core @kind logic */
-import type { ClientMessage, Failure, LobbyOpen } from '@drizztdourden08/archipelia-lobby-protocol';
+import type { ClientMessage, Failure, PlayClientMessage } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { TransportEvent } from '@drizztdourden08/archipelia-lobby-protocol/node';
-import { closeCodeOf, createError, decodeMessage, DEFAULT_LIMITS, encodeMessage, PRE_WELCOME_MAX_MESSAGE_BYTES } from '@drizztdourden08/archipelia-lobby-protocol';
+import { closeCodeOf, createError, decodeMessage, DEFAULT_LIMITS, encodeMessage, PRE_WELCOME_MAX_MESSAGE_BYTES, PROTOCOL_VERSION } from '@drizztdourden08/archipelia-lobby-protocol';
 import type { LobbyLink } from '../lobby-service.type';
 import { answerFirst } from './answer-first';
-import { answerMember } from './answer-member';
+import { answerJoined } from './answer-joined';
 import { answerOpen } from './answer-open';
 import { faultOf } from './fault-of';
 import { helloClock } from './hello-clock';
@@ -15,11 +15,14 @@ import { seqOf } from './seq-of';
 
 const createLobbyConnection = (options: ConnectionOptions) => {
   const { transport, protocol } = options;
-  const state: ConnectionState = { welcomed: false, closed: false };
+  const state: ConnectionState = { welcomed: false, closed: false, version: PROTOCOL_VERSION };
   let tail: Promise<unknown> = Promise.resolve();
   const link: LobbyLink = {
     send: (message) => {
-      if (message.type === 'welcome') options.limit.bytes = DEFAULT_LIMITS.maxMessageBytes;
+      if (message.type === 'welcome') {
+        options.limit.bytes = DEFAULT_LIMITS.maxMessageBytes;
+        state.version = message.protocol.version;
+      }
       transport.send(encodeMessage(message));
     },
     close: (code) => {
@@ -41,11 +44,11 @@ const createLobbyConnection = (options: ConnectionOptions) => {
   const stopPings = keepAlive(options.keepAlive, link);
 
   const answer = (text: string) => {
-    const decoded = decodeMessage(text, { direction: 'c2s', maxBytes: state.welcomed ? DEFAULT_LIMITS.maxMessageBytes : PRE_WELCOME_MAX_MESSAGE_BYTES });
+    const decoded = decodeMessage(text, { direction: 'c2s', maxBytes: state.welcomed ? DEFAULT_LIMITS.maxMessageBytes : PRE_WELCOME_MAX_MESSAGE_BYTES, version: state.version });
     if (!decoded.ok) return fail(decoded.failure, seqOf(text));
-    const message = decoded.message as ClientMessage | LobbyOpen;
+    const message = decoded.message as ClientMessage | PlayClientMessage;
     if (message.type === 'lobby.open') return state.welcomed ? fail(JOINED, message.seq) : answerOpen(conversation, message);
-    if (state.welcomed) return state.ref ? answerMember(conversation, state.ref, message) : undefined;
+    if (state.welcomed) return state.ref ? answerJoined(conversation, state.ref, message) : undefined;
     if (message.type === 'lobby.info' || message.type === 'lobby.browse' || message.type === 'hello') return answerFirst(conversation, message);
     return fail(HELLO_FIRST, seqOf(text));
   };

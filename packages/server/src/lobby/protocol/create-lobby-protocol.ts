@@ -9,6 +9,8 @@ import { getFile } from '../member/get-file';
 import { leaveLobby } from '../member/leave-lobby';
 import { setReady } from '../member/set-ready';
 import { setSlots } from '../member/set-slots';
+import { handleRace } from '../race/handle-race';
+import type { RaceRequest } from '../race/race.type';
 import { activeMember } from '../state/active-member';
 import { lobbyBrowse } from './lobby-browse';
 import { lobbyInfo } from './lobby-info';
@@ -37,6 +39,8 @@ const createLobbyProtocol = (ctx: LobbyContext) => {
     arrive: (lobbyId: string) => ctx.queue(`settle:${lobbyId}`, () => markArrived(ctx, lobbyId)),
     settle: (lobbyId: string) => settleLobby(ctx, lobbyId),
     file: (ref: MemberRef, message: FileGet) => getFile(ctx, ref, message),
+    race: (ref: MemberRef, message: RaceRequest) => handleRace(ctx, ref, message),
+    clock: () => ctx.now(),
   };
 };
 
