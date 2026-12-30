@@ -7,6 +7,7 @@ const MAX_HEAD_BYTES = 16384;
 
 const TLS_HANDSHAKE = 0x16;
 
+const BAD_REQUEST = 'HTTP/1.1 400 Bad Request\r\nConnection: close\r\nContent-Length: 0\r\n\r\n';
 const FORBIDDEN = 'HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n';
 const NOT_FOUND = 'HTTP/1.1 404 Not Found\r\nConnection: close\r\nContent-Length: 0\r\n\r\n';
 const UPGRADE_REQUIRED = 'HTTP/1.1 426 Upgrade Required\r\nConnection: close\r\nUpgrade: websocket\r\nContent-Length: 0\r\n\r\n';
@@ -24,6 +25,6 @@ const HOST_NAME = /^[a-z0-9.-]{1,253}$/;
 const PORT_SUFFIX = /:\d+$/;
 
 export {
-  ADMIN_PATH, FORBIDDEN, HEAD_END, HOST_NAME, LOOPBACK_ADDRESSES, LOOPBACK_HOST, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_ADDRESS, MAX_HEAD_BYTES, NOT_FOUND, PORT_SUFFIX, PRUNE_INTERVAL_MS,
+  ADMIN_PATH, BAD_REQUEST, FORBIDDEN, HEAD_END, HOST_NAME, LOOPBACK_ADDRESSES, LOOPBACK_HOST, MAX_CONNECTIONS, MAX_CONNECTIONS_PER_ADDRESS, MAX_HEAD_BYTES, NOT_FOUND, PORT_SUFFIX, PRUNE_INTERVAL_MS,
   SWEEP_INTERVAL_MS, TLS_HANDSHAKE, UPGRADE_REQUIRED, UPGRADE_TIMEOUT_MS,
 };

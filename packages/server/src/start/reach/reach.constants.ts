@@ -2,7 +2,7 @@
 
 const MAP_TTL_S = 3600;
 
-const LAN_ONLY = 'The lobby port stays on the local network until the server has TLS. Rooms can still be reached from the internet.';
+const LAN_ONLY = 'The lobby port stays on the local network until the server has a TLS certificate for the internet. Rooms can still be reached from the internet.';
 
 const LOOKUP_NOTES = {
   off: 'The public address check is turned off.',

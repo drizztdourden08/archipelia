@@ -5,12 +5,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { DOMAIN } from '@archipelia/model';
-import { createNodeDomains } from '@archipelia/server/node';
+import { createNodeDomains, makeCertificate } from '@archipelia/server/node';
 import { fingerprintOf } from '../../server/tls/fingerprint-of';
-import { makeCertificate } from '../../server/tls/make-certificate';
 import { resolveTls } from '../../server/tls/resolve-tls';
 import { subjectNames } from '../../server/tls/subject-names';
-import { TLS_CERT_FILE, TLS_KEY_FILE } from '../../server/tls/tls.constants';
+import { CERT_VALID_DAYS, TLS_CERT_FILE, TLS_KEY_FILE } from '../../server/tls/tls.constants';
 import { freePort } from './support/free-port';
 import { runStarted } from './support/run-started';
 import { upgradeOverTls } from './support/upgrade-over-tls';
@@ -56,14 +55,14 @@ describe('K4 the server certificate', { tags: ['standard'] }, () => {
   });
 
   test('names the host and the loopback address', async () => {
-    const made = await makeCertificate(subjectNames());
+    const made = await makeCertificate(subjectNames(), CERT_VALID_DAYS);
     const names = new X509Certificate(made.cert).subjectAltName ?? '';
     expect(names).toContain('DNS:localhost');
     expect(names).toContain('IP Address:127.0.0.1');
   });
 
   test('is the configured pair when both paths are set, and a half pair is refused', async () => {
-    const made = await makeCertificate(subjectNames());
+    const made = await makeCertificate(subjectNames(), CERT_VALID_DAYS);
     const key = join(dir, 'k.pem');
     const cert = join(dir, 'c.pem');
     await writeFile(key, made.key);

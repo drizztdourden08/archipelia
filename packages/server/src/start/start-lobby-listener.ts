@@ -32,7 +32,7 @@ const startLobbyListener = async ({ core, network, log, domain }: ListenPorts, o
     log,
   });
   const reach = await startReach({
-    port: listener.port, secure: listener.secure, mode: options.mode ?? DEFAULT_NETWORK_MODE, automation: network.automation, log,
+    port: listener.port, internetTls: listener.secure && options.tls?.homeOnly !== true, mode: options.mode ?? DEFAULT_NETWORK_MODE, automation: network.automation, log,
     ports: options.reachPorts ?? nodeReachPorts(options.publicAddressLookup !== false),
     server: await serverIdentity(domain(DOMAIN.server)),
     lobbies: () => core.lobbies.list(),

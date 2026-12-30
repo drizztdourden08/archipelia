@@ -1,32 +1,15 @@
 /* @layer server @kind logic */
-import { chmod, readFile } from 'node:fs/promises';
-import { X509Certificate } from 'node:crypto';
+import { readFile } from 'node:fs/promises';
 import type { DataFiles } from '@archipelia/model';
+import { keptCertificate } from '@archipelia/server/node';
 import type { ServerConfig } from '../config/server-config.type';
 import { fingerprintOf } from './fingerprint-of';
-import { makeCertificate } from './make-certificate';
 import { subjectNames } from './subject-names';
-import { CERT_RENEW_DAYS, DAY_MS, OWNER_ONLY, TLS_CERT_FILE, TLS_KEY_FILE } from './tls.constants';
+import { CERT_VALID_DAYS, TLS_CERT_FILE, TLS_KEY_FILE } from './tls.constants';
 import type { TlsIdentity } from './tls-identity.type';
 
-const keptCertificate = async (files: DataFiles, now: number) => {
-  const [key, cert] = await Promise.all([files.readText(TLS_KEY_FILE), files.readText(TLS_CERT_FILE)]);
-  if (!key || !cert) return null;
-  try {
-    const expires = new Date(new X509Certificate(cert).validTo).getTime();
-    return expires - now > CERT_RENEW_DAYS * DAY_MS ? { key, cert } : null;
-  } catch {
-    return null;
-  }
-};
-
 const generated = async (files: DataFiles, now: number): Promise<TlsIdentity> => {
-  const kept = await keptCertificate(files, now);
-  if (kept) return { ...kept, fingerprint: fingerprintOf(kept.cert), source: 'generated' };
-  const made = await makeCertificate(subjectNames(), now);
-  await files.writeText(TLS_KEY_FILE, made.key);
-  await files.writeText(TLS_CERT_FILE, made.cert);
-  await chmod(files.path(TLS_KEY_FILE), OWNER_ONLY).catch(() => undefined);
+  const made = await keptCertificate(files, { keyFile: TLS_KEY_FILE, certFile: TLS_CERT_FILE, validDays: CERT_VALID_DAYS, names: subjectNames }, now);
   return { ...made, fingerprint: fingerprintOf(made.cert), source: 'generated' };
 };
 

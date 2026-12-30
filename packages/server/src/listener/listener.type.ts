@@ -4,13 +4,14 @@ import type { HostLogLine } from '@archipelia/hosts';
 import type { DataFiles, EngineChoice, EngineOverview, InstalledGame, Lobby } from '@archipelia/model';
 import type { RateLimiter } from '../lobby/link/link.type';
 import type { LobbyService } from '../lobby/lobby-service-api.type';
+import type { HomeDeps } from './home/home.type';
 import type { SandboxMode } from '../sandbox/sandbox.type';
 
-type RequestHead = { method: string; path: string; headers: Record<string, string> };
+type RequestHead = { method: string; path: string; headers: Record<string, string>; raw: string };
 
 type Peer = { address: string; secure: boolean };
 
-type ListenerTls = { key: string | Buffer; cert: string | Buffer };
+type ListenerTls = { key: string | Buffer; cert: string | Buffer; homeOnly?: boolean };
 
 type JobUpdate = { jobId: string; stage: string; message: string; progress?: number };
 
@@ -43,7 +44,7 @@ type AdminDeps = {
   files: DataFiles;
 };
 
-type AcceptDeps = { admin: AdminDeps; limiter: RateLimiter; log: (message: string) => void; upgraded: () => void };
+type AcceptDeps = { admin: AdminDeps; limiter: RateLimiter; log: (message: string) => void; upgraded: () => void; home?: HomeDeps };
 
 type AdminConnectionDeps = AdminDeps & { limiter: RateLimiter };
 
@@ -57,6 +58,7 @@ type ListenerOptions = {
   tls?: ListenerTls;
   log?: (message: string) => void;
   upgradeTimeoutMs?: number;
+  homeRounds?: number;
 };
 
 type RunningListener = { host: string; port: number; secure: boolean; stop: () => Promise<void> };

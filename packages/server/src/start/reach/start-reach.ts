@@ -20,9 +20,9 @@ const startReach = async (input: ReachInput) => {
     : null;
   const mapping = wantsPortMapping(input.mode) ? mapRooms(input, rooms, blocked) : null;
   let lobbyPort: PortMapResult | null = null;
-  const lanOnly = wantsPortMapping(input.mode) && !input.secure;
+  const lanOnly = wantsPortMapping(input.mode) && !input.internetTls;
   if (lanOnly) input.log(LAN_ONLY);
-  if (wantsPortMapping(input.mode) && input.secure) {
+  if (wantsPortMapping(input.mode) && input.internetTls) {
     lobbyPort = await mapPort({ port: input.port, protocol: 'tcp', ttl: MAP_TTL_S, automation: input.automation, ports: input.ports.mapping, description: 'Archipelia lobbies' });
     input.log(`lobby port ${input.port}: ${lobbyPort.message}`);
   }

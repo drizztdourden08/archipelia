@@ -7,8 +7,8 @@ import { ADMIN_TOKEN_FILE } from '@archipelia/server';
 import { createNodeDomains } from '@archipelia/server/node';
 import { resolveTarget } from '../../server/cli/target/resolve-target';
 import { fingerprintOf } from '../../server/tls/fingerprint-of';
-import { makeCertificate } from '../../server/tls/make-certificate';
 import { subjectNames } from '../../server/tls/subject-names';
+import { CERT_VALID_DAYS } from '../../server/tls/tls.constants';
 import { TLS_CERT_FILE } from '../../server/tls/tls.constants';
 import { runCliIn } from './support/run-cli-in';
 import { writeConfig } from './support/write-config';
@@ -70,7 +70,7 @@ describe('K5 resolving the target', { tags: ['critical'] }, () => {
     await writeConfig(scratch.dir, 'port = 41235\n');
     const domain = createNodeDomains(scratch.dir).domain(DOMAIN.server);
     await writeToken(domain.path(ADMIN_TOKEN_FILE));
-    const made = await makeCertificate(subjectNames());
+    const made = await makeCertificate(subjectNames(), CERT_VALID_DAYS);
     await mkdir(join(scratch.dir, 'Data', 'server', 'tls'), { recursive: true });
     await writeFile(join(scratch.dir, 'Data', 'server', TLS_CERT_FILE), made.cert);
     expect(await local()).toMatchObject({ url: 'wss://127.0.0.1:41235', pin: fingerprintOf(made.cert) });

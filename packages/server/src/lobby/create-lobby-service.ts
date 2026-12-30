@@ -6,6 +6,7 @@ import { memoryAccessStore } from './access/memory-access-store';
 import { createLobbyAdmin } from './host/create-lobby-admin';
 import { createLobbyHub } from './hub/create-lobby-hub';
 import { createLiveGate } from './live/create-live-gate';
+import { localRoomPorts } from './race-rooms/local-room-ports';
 import { withRoomPort } from './race-rooms/with-room-port';
 import type { LobbyContext } from './lobby-context.type';
 import type { LobbyServiceDeps } from './lobby-service.type';
@@ -40,7 +41,7 @@ const createLobbyService = (deps: LobbyServiceDeps) => {
     },
   };
   const withHostPort = <T>(target: HostTarget, host: (target: HostTarget) => Promise<T>) => withRoomPort(ctx, target, host);
-  return { ...createLobbyAdmin(ctx), withHostPort, access: { get: ctx.access.get, set: ctx.access.set }, protocol: createLobbyProtocol(ctx), onSessionEvent: createSessionTracker(ctx) };
+  return { ...createLobbyAdmin(ctx), withHostPort, localRoomPorts: () => localRoomPorts(ctx), access: { get: ctx.access.get, set: ctx.access.set }, protocol: createLobbyProtocol(ctx), onSessionEvent: createSessionTracker(ctx) };
 };
 
 export { createLobbyService };

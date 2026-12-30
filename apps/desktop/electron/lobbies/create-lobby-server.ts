@@ -4,6 +4,7 @@ import { DEFAULT_SERVER_OPTIONS, SERVER_OPTIONS_FILE } from '../../src/lobbies/l
 import type { LobbyServerOptions, LobbyServerStatus, ServerInfo } from '../../src/lobbies/lobbies.type';
 import { createListenerCell } from './create-listener-cell';
 import { createSerialQueue } from './create-serial-queue';
+import { listenAtHome } from './listen-at-home';
 import { BAD_OPTIONS, PRODUCT_NAME } from './lobbies.constants';
 import { parseServerOptions } from './parse-server-options';
 import type { LobbyServerDeps } from './lobbies.type';
@@ -11,7 +12,7 @@ import { readServerOptions } from './read-server-options';
 
 const createLobbyServer = (deps: LobbyServerDeps) => {
   const { files, automation, canStoreSecrets, lanHost, version } = deps;
-  const cell = createListenerCell(deps);
+  const cell = createListenerCell({ ...deps, listen: listenAtHome(deps) });
   const enqueue = createSerialQueue();
   let options: LobbyServerOptions = DEFAULT_SERVER_OPTIONS;
   let serverId: string | undefined;

@@ -11,7 +11,7 @@ const parseHead = (text: string): RequestHead => {
     const colon = line.indexOf(':');
     if (colon > 0) headers[line.slice(0, colon).trim().toLowerCase()] = line.slice(colon + 1).trim();
   }
-  return { method, path, headers };
+  return { method, path, headers, raw: text };
 };
 
 const readHead = (socket: Duplex): Promise<RequestHead> =>

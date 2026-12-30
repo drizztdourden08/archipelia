@@ -1,6 +1,6 @@
 /* @layer server @kind logic */
 import { hostname, networkInterfaces } from 'node:os';
-import type { SubjectNames } from './tls-identity.type';
+import type { SubjectNames } from '@archipelia/server/node';
 
 const subjectNames = (): SubjectNames => {
   const host = hostname() || 'archipelia';

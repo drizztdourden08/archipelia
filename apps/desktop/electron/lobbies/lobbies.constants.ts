@@ -17,4 +17,11 @@ const RETRY_FIRST_MS = 5000;
 
 const RETRY_MAX_MS = 60000;
 
-export { BAD_ACCESS, BAD_ENTRY, BAD_OPTIONS, BAD_PIN, MISSING_TOKEN, NOT_LISTED, PRODUCT_NAME, RETRY_FIRST_MS, RETRY_MAX_MS };
+const HOME_CERTIFICATE = {
+  keyFile: 'tls/home-key.pem',
+  certFile: 'tls/home-cert.pem',
+  validDays: 365,
+  names: () => ({ host: PRODUCT_NAME, dns: [], ips: [] }),
+};
+
+export { BAD_ACCESS, BAD_ENTRY, BAD_OPTIONS, BAD_PIN, HOME_CERTIFICATE, MISSING_TOKEN, NOT_LISTED, PRODUCT_NAME, RETRY_FIRST_MS, RETRY_MAX_MS };

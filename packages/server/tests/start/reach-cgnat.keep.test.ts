@@ -4,11 +4,11 @@ import { startReach } from '../../src/start/reach/start-reach';
 import { createFakeNetwork } from '../network/fake-network';
 import { createFakeRouter, createFakeUpnp } from '../network/fake-router';
 
-const reachOn = async (externalIp: string, secure: boolean) => {
+const reachOn = async (externalIp: string, internetTls: boolean) => {
   const router = createFakeRouter({ externalIp, natpmp: true });
   const net = createFakeNetwork({ gateway: router.reply });
   return startReach({
-    port: 38290, secure, mode: 'lan-and-internet', automation: false,
+    port: 38290, internetTls, mode: 'lan-and-internet', automation: false,
     ports: {
       network: net.ports,
       mapping: { openUdp: net.ports.openUdp, interfaces: net.ports.interfaces, createUpnp: createFakeUpnp().create, retryDelaysMs: [2, 2] },

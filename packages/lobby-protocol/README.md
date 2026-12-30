@@ -63,6 +63,25 @@ The pure entry point is safe for a renderer. The other two use `node:` modules a
 - Unknown fields MUST be ignored by both sides. An unknown `type` from the client gets an `error` with code `bad-message`, not fatal once the member is welcomed. An unknown `type` from the server MUST be ignored by the client.
 - The server sends a WebSocket ping every 30 s. A connection silent for 90 s is closed. A member survives a closed connection for the life of the lobby and comes back with the token it was given (see the section on the member token).
 
+## Home network over TLS
+
+A host with a certificate, one it made itself included, adds two paths to the lobby port. Both exist over TLS only. A certificate the desktop app made for itself does not open the lobby port to the internet.
+
+`GET /archipelia/home`, with no upgrade and no `Origin` header, answers only to private and loopback addresses. The reply is JSON of at most 16 KB, then the connection closes:
+
+```json
+{ "v": 1, "salt": "<32 hex>", "proofs": ["<64 hex>"] }
+```
+
+`salt` is 16 random bytes, made new at each start of the listener. `proofs` holds one entry per lobby that is not closed, 64 at most, in no meaningful order. For a lobby code of 8 characters, written as ASCII capitals without the dash:
+
+- `key = PBKDF2-HMAC-SHA256(code, salt bytes, 1000000 rounds, 32 bytes)`
+- `proof = HMAC-SHA256(key, "archipelia-home/1" + LF + fingerprint)`, where `fingerprint` is the SHA-256 of the certificate in DER as 64 lowercase hex characters
+
+A client computes the proof of its own code with the fingerprint of the certificate it was shown. When the list holds it, the client trusts that certificate and no other for this lobby.
+
+A WebSocket upgrade on `/archipelia/room/<port>` reaches the Archipelago room on that port of the host, over the same certificate. The request goes on to the room with the path `/`, and bytes then flow both ways. Only rooms the host runs itself are reachable. Any other port answers `404`.
+
 ## Versioning of the protocol
 
 - The protocol name is `archipelia-lobby`. This document is major version `1`, exported as `PROTOCOL_VERSION`.

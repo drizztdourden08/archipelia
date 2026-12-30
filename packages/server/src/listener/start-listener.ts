@@ -6,9 +6,14 @@ import { createRateLimiter } from '../lobby/link/create-rate-limiter';
 import { SERVER_NAME } from '../lobby/lobby.constants';
 import { noTools } from './admin/no-tools';
 import { countConnections } from './count-connections';
+import { createHomeAnswer } from './home/create-home-answer';
 import { PRUNE_INTERVAL_MS, SWEEP_INTERVAL_MS } from './listener.constants';
 import type { AdminDeps, ListenerOptions, RunningListener } from './listener.type';
 import { routeSocket } from './route-socket';
+
+const homeOf = ({ tls, service, homeRounds }: ListenerOptions) => (tls
+  ? { home: { answer: createHomeAnswer({ cert: tls.cert, lobbies: service.list, ...(homeRounds ? { rounds: homeRounds } : {}) }), roomPorts: service.localRoomPorts } }
+  : {});
 
 const startListener = (options: ListenerOptions): Promise<RunningListener> =>
   new Promise((resolve, reject) => {
@@ -17,7 +22,7 @@ const startListener = (options: ListenerOptions): Promise<RunningListener> =>
     const info = () => ({ name: SERVER_NAME, version: options.serverVersion, port: bound, sandbox, tls: options.tls !== undefined });
     const admin: AdminDeps = { ...options.admin, tools: options.admin.tools ?? noTools(), service: options.service, info, sandbox };
     const limiter = createRateLimiter();
-    const deps = { admin, limiter, log: options.log ?? (() => undefined), ...(options.upgradeTimeoutMs ? { upgradeTimeoutMs: options.upgradeTimeoutMs } : {}) };
+    const deps = { admin, limiter, ...homeOf(options), log: options.log ?? (() => undefined), ...(options.upgradeTimeoutMs ? { upgradeTimeoutMs: options.upgradeTimeoutMs } : {}) };
     const secure = options.tls ? createSecureContext(options.tls) : undefined;
     const connections = countConnections();
     const server = createServer((socket) => {

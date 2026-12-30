@@ -6,7 +6,7 @@ type ReachPorts = { network: NetworkPorts; mapping: MappingPorts; lookup?: Publi
 
 type ReachInput = {
   port: number;
-  secure: boolean;
+  internetTls: boolean;
   mode: NetworkMode;
   automation: boolean;
   ports: ReachPorts;

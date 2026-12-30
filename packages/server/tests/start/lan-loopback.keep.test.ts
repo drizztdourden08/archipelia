@@ -8,8 +8,7 @@ import { connectWebSocket } from '@drizztdourden08/archipelia-lobby-protocol/tes
 import type { CoreDomains } from '../../src';
 import { startCore } from '../../src';
 import { createNodeDomains, createNodeRest } from '../../src/node';
-import { createFakeNetwork } from '../network/fake-network';
-import { createFakeUpnp } from '../network/fake-router';
+import { fakeReachPorts } from './fake-reach-ports';
 
 const HASH = 'a'.repeat(64);
 
@@ -42,11 +41,7 @@ describe('K2 the lobby server in LAN mode', { tags: ['standard'] }, () => {
   test('listens on the network, announces itself and still lets a client on the same computer join an open lobby', async () => {
     const host: ServerHost<CoreDomains> = { dataDir, args: [], log: () => undefined, domains: createNodeDomains(dataDir) };
     const server = startCore(host, createNodeRest(host, { automation: false, lanHost: () => '192.168.1.20' }));
-    const net = createFakeNetwork({});
-    const endpoint = await server.listen({
-      port: 0, mode: 'lan',
-      reachPorts: { network: net.ports, mapping: { openUdp: net.ports.openUdp, interfaces: net.ports.interfaces, createUpnp: createFakeUpnp().create, retryDelaysMs: [2, 2] }, lookup: null },
-    });
+    const endpoint = await server.listen({ port: 0, mode: 'lan', reachPorts: fakeReachPorts() });
     expect(endpoint.host).toBe('0.0.0.0');
     expect(endpoint.reach()).toMatchObject({ mode: 'lan', advertising: true });
     const lobby = await server.core.lobbies.create({
