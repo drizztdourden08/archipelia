@@ -18,6 +18,11 @@ const routerText = (status: LobbyServerStatus): string => {
 const roomFacts = (status: LobbyServerStatus, names: Record<string, string>): FactsPanelFact[] =>
   Object.entries(status.reach?.rooms ?? {}).map(([lobbyId, message]) => ({ label: `Room of ${names[lobbyId] ?? 'a lobby'}`, value: message }));
 
+const tlsFacts = ({ secure, homeOnly }: LobbyServerStatus): FactsPanelFact[] => [
+  { label: 'TLS', value: secure ? REACH_TEXT.tlsOn : REACH_TEXT.tlsOff },
+  ...(homeOnly ? [{ label: 'Home network TLS', value: REACH_TEXT.homeOnly }] : []),
+];
+
 const reachFacts = (status: LobbyServerStatus, names: Record<string, string>): FactsPanelFact[] => {
   if (status.state !== 'listening' || status.port === undefined) return [];
   const address = lobbyAddress(status) ?? '';
@@ -28,7 +33,7 @@ const reachFacts = (status: LobbyServerStatus, names: Record<string, string>): F
     { label: 'Seen on your network', value: advertisedText(status) },
     { label: 'Router port', value: routerText(status) },
     { label: 'Public address check', value: status.reach?.publicAddress ?? REACH_TEXT.noLookup },
-    { label: 'TLS', value: status.secure ? REACH_TEXT.tlsOn : REACH_TEXT.tlsOff },
+    ...tlsFacts(status),
     ...roomFacts(status, names),
   ];
 };

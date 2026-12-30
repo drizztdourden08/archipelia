@@ -20,6 +20,7 @@ type LobbyServerStatus = {
   lanAddress: string;
   port?: number;
   secure?: boolean;
+  homeOnly?: boolean;
   serverId?: string;
   reach?: ReachStatus;
 };
@@ -28,7 +29,7 @@ type LobbyAccess = { mode: AccessMode; passwordSet: boolean };
 
 type LobbyAccessPatch = { mode: AccessMode; password?: string };
 
-type ServerInfo = { name: string; version: string; port: number; sandbox: string; tls: boolean };
+type ServerInfo = { name: string; version: string; port: number; sandbox: string; tls: boolean; homeOnly?: boolean };
 
 type LobbyServerView = { info: ServerInfo; engine?: SessionEngine };
 

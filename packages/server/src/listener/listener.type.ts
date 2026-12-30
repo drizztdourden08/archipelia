@@ -46,7 +46,7 @@ type AdminDeps = {
 
 type AcceptDeps = { admin: AdminDeps; limiter: RateLimiter; log: (message: string) => void; upgraded: () => void; home?: HomeDeps };
 
-type AdminConnectionDeps = AdminDeps & { limiter: RateLimiter };
+type AdminConnectionDeps = AdminDeps & { limiter: RateLimiter; homeOnly?: boolean };
 
 type ListenerOptions = {
   service: LobbyService;
@@ -59,8 +59,9 @@ type ListenerOptions = {
   log?: (message: string) => void;
   upgradeTimeoutMs?: number;
   homeRounds?: number;
+  onHomeProof?: (code: string) => void;
 };
 
-type RunningListener = { host: string; port: number; secure: boolean; stop: () => Promise<void> };
+type RunningListener = { host: string; port: number; secure: boolean; homeOnly?: boolean; stop: () => Promise<void> };
 
 export type { AcceptDeps, AdminConnectionDeps, AdminDeps, AdminTools, JobUpdate, ListenerOptions, ListenerTls, Peer, RequestHead, RunningListener };

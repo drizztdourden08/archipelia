@@ -3,6 +3,7 @@ import { createHash, X509Certificate } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { Lobby } from '@archipelia/model';
 import type { ServerHost } from '@drizztdourden08/brock-electron/server';
 import { afterEach, describe, expect, test } from 'vitest';
 import type { CoreDomains } from '../../src';
@@ -26,22 +27,45 @@ afterEach(async () => {
   for (const stop of stops.splice(0).reverse()) await stop();
 });
 
+const proofSignals = () => {
+  const signals = new Map<string, { done: Promise<void>; finish: () => void }>();
+  return (code: string) => {
+    const known = signals.get(code);
+    if (known) return known;
+    let finish = () => undefined as void;
+    const done = new Promise<void>((resolve) => { finish = resolve; });
+    const made = { done, finish: () => finish() };
+    signals.set(code, made);
+    return made;
+  };
+};
+
 const serve = async () => {
   let made = 0;
-  const kit = await startService({ deps: { newCode: () => `K7QM4XT${(made += 1)}` } });
+  const watchers = new Set<(lobby: Lobby) => void>();
+  const signalOf = proofSignals();
+  const kit = await startService({ deps: { newCode: () => `K7QM4XT${(made += 1)}`, emit: (lobby) => watchers.forEach((watcher) => watcher(lobby)) } });
   stops.push(kit.stop);
-  const tls = await certificate();
-  const listener = await startListener({ service: kit.service, host: '127.0.0.1', port: 0, serverVersion: 't', admin, tls, homeRounds: ROUNDS });
+  const tls = { ...(await certificate()), homeOnly: true };
+  const watch = (watcher: (lobby: Lobby) => void) => {
+    watchers.add(watcher);
+    return () => void watchers.delete(watcher);
+  };
+  const listener = await startListener({
+    service: kit.service, host: '127.0.0.1', port: 0, serverVersion: 't', admin: { ...admin, watch }, tls, homeRounds: ROUNDS,
+    onHomeProof: (code) => signalOf(code).finish(),
+  });
   stops.push(listener.stop);
-  return { service: kit.service, port: listener.port, cert: tls.cert };
+  return { service: kit.service, port: listener.port, cert: tls.cert, proven: (code: string) => signalOf(code).done };
 };
 
 describe('I-274 the home routes of the lobby port', { tags: ['critical'] }, () => {
   test('answers over TLS with one proof for each open lobby', async () => {
-    const { service, port, cert } = await serve();
+    const { service, port, cert, proven } = await serve();
     const open = await service.create({ name: 'Open', engine });
     const closed = await service.create({ name: 'Closed', engine });
     await service.close(closed.id);
+    await proven(open.code);
     const [head = '', body = ''] = (await ask(port, HOME)).split('\r\n\r\n');
     expect(head).toContain('200 OK');
     expect(head).toContain('Content-Type: application/json');

@@ -31,8 +31,9 @@ const startLobbyListener = async ({ core, network, log, domain }: ListenPorts, o
     ...(options.tls ? { tls: options.tls } : {}),
     log,
   });
+  const homeOnly = listener.homeOnly === true;
   const reach = await startReach({
-    port: listener.port, internetTls: listener.secure && options.tls?.homeOnly !== true, mode: options.mode ?? DEFAULT_NETWORK_MODE, automation: network.automation, log,
+    port: listener.port, internetTls: listener.secure && !homeOnly, mode: options.mode ?? DEFAULT_NETWORK_MODE, automation: network.automation, log,
     ports: options.reachPorts ?? nodeReachPorts(options.publicAddressLookup !== false),
     server: await serverIdentity(domain(DOMAIN.server)),
     lobbies: () => core.lobbies.list(),
@@ -43,7 +44,7 @@ const startLobbyListener = async ({ core, network, log, domain }: ListenPorts, o
     await reach.stop();
     await listener.stop();
   };
-  return { host: listener.host, port: listener.port, secure: listener.secure, reach: reach.status, stop };
+  return { host: listener.host, port: listener.port, secure: listener.secure, ...(homeOnly ? { homeOnly } : {}), reach: reach.status, stop };
 };
 
 export { startLobbyListener };

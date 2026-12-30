@@ -50,6 +50,7 @@ const REACH_TEXT = {
   noLookup: 'Not used in this mode.',
   tlsOff: 'Off. The lobby is LAN-only until the server has TLS.',
   tlsOn: 'On',
+  homeOnly: 'Home network only',
   advertised: 'Yes, other computers on your network can see it.',
   notAdvertised: 'No.',
   notAdvertisedOff: 'No, the mode is Off.',

@@ -11,18 +11,25 @@ import { PRUNE_INTERVAL_MS, SWEEP_INTERVAL_MS } from './listener.constants';
 import type { AdminDeps, ListenerOptions, RunningListener } from './listener.type';
 import { routeSocket } from './route-socket';
 
-const homeOf = ({ tls, service, homeRounds }: ListenerOptions) => (tls
-  ? { home: { answer: createHomeAnswer({ cert: tls.cert, lobbies: service.list, ...(homeRounds ? { rounds: homeRounds } : {}) }), roomPorts: service.localRoomPorts } }
-  : {});
+const homeOf = ({ tls, service, admin, homeRounds, onHomeProof }: ListenerOptions) => (tls?.homeOnly
+  ? createHomeAnswer({
+    cert: tls.cert, lobbies: service.list, watch: admin.watch,
+    ...(homeRounds ? { rounds: homeRounds } : {}), ...(onHomeProof ? { onProof: onHomeProof } : {}),
+  })
+  : null);
 
 const startListener = (options: ListenerOptions): Promise<RunningListener> =>
   new Promise((resolve, reject) => {
     let bound = options.port;
     const sandbox = options.sandbox ?? 'none';
-    const info = () => ({ name: SERVER_NAME, version: options.serverVersion, port: bound, sandbox, tls: options.tls !== undefined });
+    const homeOnly = options.tls?.homeOnly === true;
+    const own = homeOnly ? { homeOnly } : {};
+    const info = () => ({ name: SERVER_NAME, version: options.serverVersion, port: bound, sandbox, tls: options.tls !== undefined && !homeOnly, ...own });
     const admin: AdminDeps = { ...options.admin, tools: options.admin.tools ?? noTools(), service: options.service, info, sandbox };
     const limiter = createRateLimiter();
-    const deps = { admin, limiter, ...homeOf(options), log: options.log ?? (() => undefined), ...(options.upgradeTimeoutMs ? { upgradeTimeoutMs: options.upgradeTimeoutMs } : {}) };
+    const home = homeOf(options);
+    const homeDeps = home ? { home: { answer: home.answer, roomPorts: options.service.localRoomPorts } } : {};
+    const deps = { admin, limiter, ...homeDeps, log: options.log ?? (() => undefined), ...(options.upgradeTimeoutMs ? { upgradeTimeoutMs: options.upgradeTimeoutMs } : {}) };
     const secure = options.tls ? createSecureContext(options.tls) : undefined;
     const connections = countConnections();
     const server = createServer((socket) => {
@@ -35,13 +42,15 @@ const startListener = (options: ListenerOptions): Promise<RunningListener> =>
     server.listen(options.port, options.host, () => {
       const { port } = server.address() as AddressInfo;
       bound = port;
+      home?.start();
       const stop = () => new Promise<void>((done) => {
         clearInterval(sweep);
         clearInterval(prune);
+        home?.stop();
         connections.destroyAll();
         server.close(() => done());
       });
-      resolve({ host: options.host, port, secure: options.tls !== undefined, stop });
+      resolve({ host: options.host, port, secure: options.tls !== undefined, ...own, stop });
     });
   });
 

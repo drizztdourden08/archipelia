@@ -27,14 +27,16 @@ const createLobbyServer = (deps: LobbyServerDeps) => {
       automation,
       roomPasswords: canStoreSecrets() ? 'vault' : 'memory',
       lanAddress: lanHost(),
-      ...(endpoint ? { port: endpoint.port, secure: endpoint.secure, reach: endpoint.reach() } : {}),
+      ...(endpoint ? { port: endpoint.port, secure: endpoint.secure && !endpoint.homeOnly, reach: endpoint.reach() } : {}),
+      ...(endpoint?.homeOnly ? { homeOnly: true } : {}),
       ...(serverId ? { serverId } : {}),
     };
   };
 
   const info = (): ServerInfo => {
     const endpoint = cell.endpoint();
-    return { name: PRODUCT_NAME, version, port: endpoint?.port ?? 0, sandbox: 'none', tls: endpoint?.secure ?? false };
+    const home = endpoint?.homeOnly ? { homeOnly: true } : {};
+    return { name: PRODUCT_NAME, version, port: endpoint?.port ?? 0, sandbox: 'none', tls: (endpoint?.secure ?? false) && !endpoint?.homeOnly, ...home };
   };
 
   const start = () => enqueue(async () => {

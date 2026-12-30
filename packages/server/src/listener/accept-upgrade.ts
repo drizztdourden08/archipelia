@@ -27,7 +27,7 @@ const acceptUpgrade = (socket: Duplex, head: RequestHead, peer: Peer, deps: Acce
   deps.upgraded();
   const limit = { bytes: head.path === ADMIN_PATH ? ADMIN_MAX_BYTES : PRE_WELCOME_MAX_MESSAGE_BYTES };
   const transport = createSocketTransport(socket, { maxMessageBytes: () => limit.bytes });
-  if (head.path === ADMIN_PATH) createAdminConnection({ ...deps.admin, limiter: deps.limiter }, transport, peer);
+  if (head.path === ADMIN_PATH) createAdminConnection({ ...deps.admin, limiter: deps.limiter, homeOnly: deps.home !== undefined }, transport, peer);
   else createLobbyConnection({
     protocol: deps.admin.service.protocol, limiter: deps.limiter, transport, address: peer.address, reachedHost: reachedHost(head.headers.host),
     keepAlive: transport, limit, drained: transport.drained, log: deps.log,
