@@ -3,6 +3,7 @@ import type { LobbyOpen } from '@drizztdourden08/archipelia-lobby-protocol';
 import { hashToken, newToken } from '@drizztdourden08/archipelia-lobby-protocol/node';
 import type { Lobby } from '@archipelia/model';
 import type { LobbyContext } from '../lobby-context.type';
+import { allowsUnlisted } from './allows-unlisted';
 import { createLobby } from './create-lobby';
 
 const openGameLobby = async (ctx: LobbyContext, { lobby: wanted, setup }: LobbyOpen): Promise<{ lobby: Lobby; hostToken: string }> => {
@@ -14,7 +15,7 @@ const openGameLobby = async (ctx: LobbyContext, { lobby: wanted, setup }: LobbyO
     setup,
     ...(builds ? { builds } : {}),
     hostTokenHash: hashToken(hostToken),
-    options: { admission: 'open', allowUnlisted: room !== 'archipelago', listed: listed === true },
+    options: { admission: 'open', allowUnlisted: allowsUnlisted(wanted), listed: listed === true },
   });
   return { lobby, hostToken };
 };
