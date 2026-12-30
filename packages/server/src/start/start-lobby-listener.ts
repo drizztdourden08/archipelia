@@ -18,10 +18,8 @@ const nodeReachPorts = (lookupOn: boolean): ReachPorts => {
   return { network: createNodeNetworkPorts(), mapping: createNodeMappingPorts(lookup), lookup };
 };
 
-const startLobbyListener = async ({ core, network, log, domain }: ListenPorts, options: LobbyListen = {}): Promise<LobbyEndpoint> => {
-  core.setLobbyNetworkMode(options.mode ?? DEFAULT_NETWORK_MODE);
-  await core.adminToken();
-  const listener = await startListener({
+const openListener = async ({ core, network, log }: ListenPorts, options: LobbyListen) =>
+  startListener({
     service: core.lobbies,
     admin: { token: core.adminToken, watch: core.watchLobbies, engines: () => core.engine.overview(), files: core.sessionFiles, tools: adminTools(core) },
     host: options.mode === 'off' ? LOOPBACK_HOST : hostBinding(network.automation, network.lanHost).bindHost,
@@ -31,6 +29,12 @@ const startLobbyListener = async ({ core, network, log, domain }: ListenPorts, o
     ...(options.tls ? { tls: options.tls } : {}),
     log,
   });
+
+const startLobbyListener = async (ports: ListenPorts, options: LobbyListen = {}): Promise<LobbyEndpoint> => {
+  const { core, network, log, domain } = ports;
+  core.setLobbyNetworkMode(options.mode ?? DEFAULT_NETWORK_MODE);
+  await core.adminToken();
+  const listener = await openListener(ports, options);
   const homeOnly = listener.homeOnly === true;
   const reach = await startReach({
     port: listener.port, internetTls: listener.secure && !homeOnly, mode: options.mode ?? DEFAULT_NETWORK_MODE, automation: network.automation, log,

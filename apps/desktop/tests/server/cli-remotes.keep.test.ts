@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { DOMAIN } from '@archipelia/model';
 import { ADMIN_TOKEN_FILE } from '@archipelia/server';
-import { createNodeDomains } from '@archipelia/server/node';
+import { createNodeDomains, makeCertificate } from '@archipelia/server/node';
 import { resolveTarget } from '../../server/cli/target/resolve-target';
 import { fingerprintOf } from '../../server/tls/fingerprint-of';
 import { subjectNames } from '../../server/tls/subject-names';

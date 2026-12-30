@@ -24,7 +24,7 @@ const createHomeAnswer = ({ cert, lobbies, watch, rounds, onProof }: HomeAnswerI
   const answer = async (): Promise<string> => {
     const open = (await lobbies()).filter(({ phase }) => phase !== 'closed');
     const found = open.flatMap(({ code }) => proofs.get(code) ?? []).slice(0, HOME_MAX_PROOFS);
-    return JSON.stringify({ v: HOME_VERSION, salt: salt.toString('hex'), proofs: found.toSorted((first, second) => first.localeCompare(second)) });
+    return JSON.stringify({ v: HOME_VERSION, salt: salt.toString('hex'), proofs: [...found].sort((first, second) => first.localeCompare(second)) });
   };
 
   return { answer, start, stop };
